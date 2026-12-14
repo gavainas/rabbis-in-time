@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+game.js
+Rabbis.html
+check.html
+check.js
+check.min.js
+demo.js
+demo.min.js
+demo.html
+run.cjs
+.godot/

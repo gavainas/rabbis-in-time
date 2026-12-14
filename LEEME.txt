@@ -1,0 +1,17 @@
+RABBIS IN TIME   /   EL LADO B
+Edición Jabad
+
+Para jugar, abrí Rabbis-Jabad.html en Chrome o Edge con aceleración gráfica. El juego funciona sin conexión. Enter empieza la campaña y C muestra las teclas.
+
+Para modificar el juego, editá main.js. Instalá las dependencias con npm ci y ejecutá python build.py desde esta carpeta. El resultado se llama Rabbis.html.
+
+Pruebas opcionales para Linux con Chromium en /usr/bin/chromium y Playwright instalado en Node
+python check.py
+node sweep.cjs
+node verify.cjs
+
+Para generar la secuencia de prueba con Chromium y Playwright en Linux, después de compilar ejecutá
+mkdir -p /tmp/jabad
+python weight.py
+node weight.cjs 0 72
+Los cuadros quedan en /tmp/jabad. La prueba reduce el suavizado y las sombras para acelerar la captura.
