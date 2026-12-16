@@ -13,7 +13,6 @@ Lista compartida entre la tarea nocturna de Claude y el trabajo diurno (a mano o
 
 Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se genera como `Leon.html` y tiene dos protagonistas, Bórem y Shlomi. La campaña de cuatro jugadores de `Rabbis.html` se conserva aparte. Respetá el dibujo, las proporciones y la paleta aprobados. Cada identificador corresponde a un cambio comprobable.
 
-- [ ] **EG-01 · Selector táctil.** Corregir la selección accidental descrita en [QA inicial](equipo/qa/EG-01.md). Tocar ayuda o fondo debe dejar el selector abierto. Verificar ambos botones, teclado y las dos tarjetas.
 - [ ] **EG-02 · Mensajes táctiles.** Al pausar o perder, ofrecer una instrucción válida para pantalla táctil. Confirmar que el toque reanuda o reintenta y que Enter sigue funcionando.
 - [ ] **EG-03 · Frenada y apoyo.** Revisar carrera → freno → guardia de los dos protagonistas. Grabar a velocidad normal y media. El pie plantado debe mantenerse en el piso y la capa asentarse después del torso.
 - [ ] **EG-04 · Carrera a combo.** Al atacar durante una zancada, conservar la dirección y el apoyo. Comprobar que la animación y el daño coinciden al primer contacto, sin alterar el daño ni perder el primer golpe.
@@ -28,3 +27,5 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 - [ ] **EG-13 · Rutas portables.** Admitir CHROMIUM como ruta configurable en las pruebas, conservando la ruta actual como alternativa. Probar ambas configuraciones.
 
 ## Hecho
+
+- [x] **EG-01 · Selector táctil.** Corregir la selección accidental descrita en [QA inicial](equipo/qa/EG-01.md). Tocar ayuda o fondo debe dejar el selector abierto. Verificar ambos botones, teclado y las dos tarjetas. Hecho en [PR #2](https://github.com/gavainas/rabbis-in-time/pull/2): el toque se compara con los límites de tarjetas y botones; el resto se ignora. Prueba táctil en `evidencia/2026-12-16/`.
