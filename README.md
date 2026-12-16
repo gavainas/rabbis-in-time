@@ -1,6 +1,6 @@
 # Rabbis in Time · León de Judá
 
-[Descargar la demo ilustrada v0.6.2](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Video de movimiento](Movimiento-v062.mp4)
+**[Índice de niveles y checklist](NIVELES.md)** · [Descargar la demo ilustrada v0.6.2](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Video de movimiento](Movimiento-v062.mp4)
 
 Extraé el ZIP y abrí Leon.html en un navegador. Elegí a Bórem o Shlomi con las flechas. Enter inicia una partida individual y 2 activa el cooperativo local.
 
