@@ -1,9 +1,13 @@
+import {mandos} from './mandos.js'
+const cover = new Image()
+if(!document.body.hasAttribute('data-leon'))cover.src = 'https://media.app.layer.ai/workspaces/2a6cfe75-4044-47e3-9b36-de1476f3216d/files/d584a3c6-e818-4a08-a8a1-d0ee5c4ca226/square_full_bleed_premium_hand_inked_arcade_game_cover_illustration-2026-12-14-185706.png'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 const W=1280,H=720, pi=Math.PI,{sin,cos,abs,max,min,random:r}=Math,clamp=(v,a,b)=>max(a,min(v,b))
 function canvas(){let c=document.createElement('canvas');c.width=W;c.height=H;return c}
-let bg=canvas(),ui=canvas(),g=bg.getContext('2d'),c=ui.getContext('2d'),gl=new T.WebGLRenderer({alpha:true,antialias:true})
-gl.setSize(1280,720,false);document.body.append(bg,gl.domElement,ui)
+const pilot=document.body.hasAttribute('data-leon')
+let bg=canvas(),ui=canvas(),g=bg.getContext('2d'),c=ui.getContext('2d'),gl=pilot?{domElement:canvas(),shadowMap:{}}:new T.WebGLRenderer({alpha:true,antialias:true})
+if(!pilot)gl.setSize(1280,720,false);document.body.append(bg,gl.domElement,ui)
 let scene=new T.Scene(),cam=new T.OrthographicCamera(-8,8,4.5,-4.5,.1,100)
 cam.position.set(0,9,24);cam.lookAt(0,1.6,0)
 const ink='#0b0e29',gold='#ffcc49',white='#fff5df',red='#ff3e58',aqua='#45f1df'
@@ -60,13 +64,70 @@ o.quaternion.setFromUnitVectors(V(0,1,0),u.sub(v).normalize());return o}
 function lock(p,col,x,y,z,len,w,dx,dz,rot=0){
 let l=silk(p,col,[[-len,.003,.003,dz,dx],[-len*.49,w*.74,w*.55,dz*.4,dx*.32],[-len*.1,w,w*.69],[0,w*.73,w*.52]],9)
 l.position.set(x,y,z);l.rotation.z=rot;return l}
+// Curved profiles for Bórem's hair, tailored jacket and sleeve folds.
+const portraitInks=new Map()
+function finishBorem(root){
+  root.traverse(m=>{
+    if(!m.isMesh || !m.material.uniforms?.dye)return
+    let base=m.material
+    if(!portraitInks.has(base)){
+      let mat=base.clone()
+      mat.fragmentShader=`uniform vec3 dye; varying vec3 n;
+      void main(){
+        vec3 N=normalize(n);
+        float sun=dot(N,normalize(vec3(-.52,.73,.58)));
+        float edge=pow(1.-max(0.,N.z),3.);
+        float gloss=pow(max(0.,dot(N,normalize(vec3(-.38,.52,.82)))),15.);
+        vec3 light=mix(vec3(.26,.18,.26),vec3(1.24,1.07,.93),smoothstep(-.47,.94,sun));
+        vec3 col=dye*light+vec3(.008,.009,.021)*(.5+sun*.35)+.045*gloss;
+        col+=edge*mix(vec3(.035,.05,.094),vec3(.91,.39,.13),smoothstep(.25,.95,N.x+.3*N.y));
+        gl_FragColor=vec4(col,1.);
+        #include <colorspace_fragment>
+      }`
+      portraitInks.set(base,mat)
+    }
+    m.material=portraitInks.get(base)
+  })
+}
+function sculpt(parent,color,rows){
+  let curves=rows[0].map((_,i)=>new T.CatmullRomCurve3(rows.map(r=>V(r[i],0,0)),false,'catmullrom',.42))
+  return silk(parent,color,Array.from({length:4*rows.length+1},(_,n)=>curves.map(c=>c.getPoint(n/(4*rows.length)).x)),32)
+}
+function boremFace(head,beard,eyes,skin){
+  head.scale.setScalar(1.105)
+  sculpt(head,skin,[[-.25,.09,.1,.084],[-.17,.189,.168,.05],[-.063,.234,.214,.028],[.018,.228,.205,.018],[.084,.239,.228,.012],[.19,.222,.19,0],[.26,.159,.16,0]])
+  sculpt(head,skin,[[-.107,.016,.02,.26],[-.082,.04,.034,.276],[-.052,.031,.035,.261],[.038,.026,.018,.231],[.083,.04,.015,.223]])
+  sculpt(beard,'#572220',[[-.445,.03,.039,.253],[-.362,.119,.09,.216],[-.231,.188,.134,.157],[-.125,.213,.142,.113],[-.045,.219,.115,.093],[.011,.207,.072,.073]])
+  for(let j of [-1,1]){
+    cel(head,'#a65239',.033*j,-.092,.28,.032,.015,.022)
+    let eye=group(head,j*.094,.002,.209)
+    eyes.push(eye);eye.rotation.y=j*.42;eye.rotation.z=j*.13
+    cel(eye,'#823e32',0,.01,.002,.167,.102,.037)
+    cel(eye,'#341c24',0,.002,.012,.149,.068,.037)
+    cel(eye,'#fff1de',0,-.004,.018,.138,.059,.034)
+    cel(eye,'#58311f',-.012*j,-.002,.034,.058,.059,.014)
+    cel(eye,'#150f18',-.012*j,0,.04,.034,.044,.01)
+    cel(eye,'#ffffff',-.012*j-.009,.01,.046,.013,.013,.006)
+    stroke3(eye,'#58211d',[-j*.078,.032,.032],[j*.047,.067,.021],.042,.038)
+    stroke3(eye,'#58211d',[j*.032,.066,.02],[j*.09,.047,.003],.029)
+    stroke3(eye,'#af5e40',[j*.026,-.046,.018],[j*.07,-.03,.001],.009)
+    for(let n=0;n<7;n++){
+      let x=j*(.014+n*.03),y=-.458+.026*n+.014*sin(n*4+j),z=.266-.0036*n*n
+      sculpt(beard,n%2?'#793326':'#65251f',[[y,.002,.003,z,x*.65],[y+.085,.04,.034,z+.016,x*.84],[y+.158,.048,.041,z,x*1.04],[-.17+.017*n,.047,.039,z-.027,x],[-.124+.014*n,.034,.02,z-.058,x]])
+      sculpt(beard,'#a94b2a',[[y+.035,.001,.001,z+.042,x*.69],[y+.092,.006,.005,z+.05,x*.81],[y+.147,.002,.002,z+.041,x]])
+    }
+    sculpt(head,'#58201a',[[-.214,.009,.009,.298,j*.154],[-.153,.041,.038,.31,j*.113],[-.127,.056,.045,.307,j*.065],[-.104,.022,.024,.277,j*.029]])
+  }
+}
+
 function doll(i){
 let eyes=[],root=group(scene),spine=group(root),body=group(spine),head=group(body,0,1.21,.07),arms=[],legs=[],tails=[]
 let mass=[1.23,1.08,.96,1.02,.95,1.13,1.04][i],skin=['#e49869','#be7048','#eaa274','#ae664b','#b76c4a','#b46640','#302449'][i],hair=['#57232b','#21182a','#7a3024','#ece3cf','#21162b','#181438','#251539'][i]
 let coat=['#24223a','#10626d','#1948b3','#523087','#206580','#152f64','#372958'][i],accent=vivid[i],hero=i<4
 let curls=[],fringes=[]
 if(hero){coat=['#191b21','#23252a','#14161b','#212226'][i];accent='#36373d'}
-let cloth=silk(body,coat,[[-.14,.265,.19],[.09,.284,.181],[.29,.296,.19],[.55,.404,.231,.016],[.72,.45,.235,.025],[.86,.395,.185],[.958,.158,.133]])
+if(i===0){head.position.y+=.024;coat='#1e2031';accent='#84303a'}
+let cloth=i===0?sculpt(body,coat,[[-.18,.34,.218,0],[.08,.33,.212,0],[.23,.323,.206,0],[.27,.35,.218,0],[.31,.339,.211,0],[.58,.438,.254,.007],[.72,.46,.26,.008],[.844,.387,.193,0],[.96,.155,.13,0]]):silk(body,coat,[[-.14,.265,.19],[.09,.284,.181],[.29,.296,.19],[.55,.404,.231,.016],[.72,.45,.235,.025],[.86,.395,.185],[.958,.158,.133]])
 cloth.scale.x=mass
 cel(body,skin,0,1,0,.301,.44,.275)
 for(let j of [-1,1]){
@@ -99,18 +160,18 @@ for(let j=0;j<3;j++)cel(body,'#89898a',0,.206+j*.09,.235,.036,.036,.026)
 }
 if(!hero){
 for(let j=0;j<3;j++)silk(body,j===1?accent:G,[[.75+j*.051,.42-.053*j,.31-.042*j,.018],[.81+j*.051,.37-.053*j,.27-.042*j,.018]])}
-let face=silk(head,skin,[[-.265,.081,.082,.086],[-.214,.152,.155,.051],[-.112,.217,.19,.034],[0,.234,.221,.016],[.133,.23,.216],[.226,.196,.18],[.294,.08,.084]],16)
+if(i!==0){let face=silk(head,skin,[[-.265,.081,.082,.086],[-.214,.152,.155,.051],[-.112,.217,.19,.034],[0,.234,.221,.016],[.133,.23,.216],[.226,.196,.18],[.294,.08,.084]],16)}
 cel(head,hair,0,.127,-.072,.512,.445,.434)
 for(let j of [-1,1]){
 cel(head,skin,.23*j,-.035,-.003,.084,.158,.104,-.2*j)
 cel(head,'#904039',.244*j,-.043,.028,.038,.086,.054)
-let eye=group(head,j*.093,.001,.218);eyes.push(eye);eye.rotation.y=j*.36;eye.rotation.z=j*.21
+if(i!==0){let eye=group(head,j*.093,.001,.218);eyes.push(eye);eye.rotation.y=j*.36;eye.rotation.z=j*.21
 cel(eye,K,0,.002,.004,.164,.076,.029)
 cel(eye,i===6?gold:cream3,.001,-.005,.012,.144,.062,.028)
 cel(eye,K,-j*.014,.001,.029,.051,.066,.019)
 cel(eye,white,-.014*j,.011,.039,.012,.013,.009)
 stroke3(eye,i===3?'#78716b':hair,[-j*.076,.034,.026],[j*.083,.071,.011],.039,.028)
-stroke3(eye,hair,[j*.055,.067,.015],[j*.093,.06,.004],.023)
+stroke3(eye,hair,[j*.055,.067,.015],[j*.093,.06,.004],.023)}
 if(hero){
 let curl=group(head,j*.219,.134,.094);curls.push(curl)
 let path=[]
@@ -120,11 +181,12 @@ path.push(V(j*(.016+u*.033+.025*sin(phi)), -u*[.472,.403,.36,.51][i],.049*u+.027
 let m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(path),30,.029,7,false),pigment(hair));curl.add(m)
 lock(head,hair,j*.215,.132,.069,.22,.054,.006*j,.029)
 }}
-silk(head,skin,[[-.109,.026,.021,.24],[-.084,.045,.042,.258],[.03,.021,.019,.219]],10)
+if(i!==0)silk(head,skin,[[-.109,.026,.021,.24],[-.084,.045,.042,.258],[.03,.021,.019,.219]],10)
 cel(head,'#4b1721',0,-.164,.228,.175,.046,.024)
 cel(head,cream3,0,-.16,.238,.115,.021,.012)
 let beard=group(head,0,-.077,.008)
-if(hero||i===5){
+if(i===0)boremFace(head,beard,eyes,skin)
+else if(hero||i===5){
 let length=[.461,.353,.261,.552,0,.246][i]
 for(let j=-3;j<=3;j++){
 let x=j*.055,l=length*(1-.17*abs(j))
@@ -138,7 +200,7 @@ silk(head,'#45474e',[[.191,.251,.243,-.038],[.204,.25,.243,-.038]],24)
 if(i===0||i===3){
 let hat=group(head,0,.03,0);hat.rotation.z=i===0?.07:-.035
 silk(hat,'#121316',[[.156,.301,.284],[.216,.294,.274],[.431,.262,.238],[.475,.232,.21],[.454,.186,.151]],32)
-silk(hat,'#34353a',[[.186,.305,.292],[.261,.295,.279]],32)
+silk(hat,i===0?'#882739':'#34353a',[[.186,.305,.292],[.261,.295,.279]],32)
 silk(hat,'#131417',[[.149,.465,.427],[.171,.469,.43],[.183,.278,.299]],36)}
 if(i===3){
 for(let q of [-1,1]){
@@ -160,19 +222,43 @@ for(let j of [-1,1]){
 let arm=group(root),fore=group(root),hand=group(root),leg=group(root),shin=group(root),foot=group(root)
 arms.push(arm);legs.push(leg);joints.push({j,arm,fore,hand,leg,shin,foot})
 let sleeve=hero?coat:skin
+if(i===0){
+sculpt(arm,coat,[[-.51,.098,.107,0],[-.448,.159,.15,0],[-.404,.145,.147,0],[-.37,.17,.163,.008],[-.33,.152,.15,.02],[-.22,.184,.185,.028],[-.069,.21,.218,0],[.066,.202,.186,0],[.143,.144,.135,0],[.175,.038,.039,0]])
+sculpt(fore,coat,[[-.45,.1,.11],[-.29,.136,.136],[-.196,.163,.159],[-.13,.147,.146],[-.099,.166,.159],[-.057,.148,.151],[.005,.149,.132],[.103,.066,.072]])
+}else{
 silk(arm,sleeve,[[-.48,.103,.111],[-.35,.142,.141,.017],[-.208,.15,.15],[-.097,.163,.163],[.019,.146,.14],[.105,.081,.094]])
 cel(arm,hero?coat:G,0,-.018,0,.355*mass,.348,.343)
 silk(fore,sleeve,[[-.455,.091,.089],[-.372,.102,.107],[-.168,.14,.132],[0,.131,.118],[.059,.097,.102]])
+}
 for(let v=0;v<3;v++)silk(fore,hero?(v===0?"#fffaf2":coat):v===1?accent:G,[[-.436+v*.053,.109+v*.007,.11+v*.007],[-.379+v*.053,.114+v*.007,.115+v*.007]])
-if(hero){
+if(hero&&i!==0){
 for(let k=0;k<3;k++)silk(arm,k===1?accent:coat,[[-.352+k*.035,.15,.16,.011],[-.326+k*.035,.152,.162,.011]])
 }
+if(i===0){
+  silk(fore,'#ab2937',[[-.377,.123,.124],[-.269,.14,.142]])
+  silk(fore,'#ffba51',[[-.301,.139,.142],[-.279,.142,.144]])
+  hand.scale.setScalar(1.02)
+}
 let glove=hero?skin:K
+if(i===0){
+cel(hand,skin,0,.019,.037,.237,.249,.223)
+for(let f=0;f<4;f++){
+  let bend=abs(f-1.3)
+  cel(hand,skin,-.013*j,.111-.052*f,.115-.011*bend,.212-.02*bend,.086,.107,.08*j)
+  cel(hand,skin,.059*j,.112-.052*f,.111-.009*bend,.077,.077,.093)
+}
+cel(hand,skin,-j*.093,.049,.094,.099,.17,.112,.63*j)
+}else{
 cel(hand,glove,0,.025,.036,.233,.243,.242)
 for(let n=0;n<4;n++)cel(hand,glove,-.021*j,.119-.055*n,.121,.193,.076,.103)
-cel(hand,glove,-j*.086,.052,.075,.103,.159,.131,.5*j)
+cel(hand,glove,-j*.086,.052,.075,.103,.159,.131,.5*j)}
+if(i===0){
+sculpt(leg,'#202030',[[-.71,.072,.08,0],[-.64,.143,.148,0],[-.58,.159,.163,.011],[-.54,.15,.152,0],[-.49,.173,.176,0],[-.444,.16,.17,0],[-.27,.197,.216,.012],[-.1,.203,.212,0],[.084,.148,.156,0]])
+sculpt(shin,'#202030',[[-.63,.097,.096,0],[-.35,.127,.137,-.02],[-.25,.156,.163,-.03],[-.174,.15,.151,-.03],[-.126,.173,.154,-.01],[-.084,.149,.141,0],[0,.151,.16,0],[.095,.109,.113,0]])
+}else{
 silk(leg,hero?"#1a1b1e":coat,[[-.633,.103,.112],[-.542,.128,.137],[-.273,.173,.182,.015],[-.086,.185,.199],[.083,.137,.144]])
 silk(shin,hero?"#17171b":skin,[[-.63,.08,.09],[-.364,.109,.118,-.02],[-.175,.143,.152,-.03],[-.037,.139,.133],[.071,.116,.111]])
+}
 silk(shin,K,[[-.627,.105,.124],[-.355,.128,.157,-.012],[-.273,.138,.166,-.022]])
 silk(shin,hero?accent:G,[[-.34,.138,.165,-.018],[-.28,.146,.176,-.02]])
 cel(foot,K,0,-.077,.106,.241,.212,.515,0,.068)
@@ -193,6 +279,7 @@ cel(b,n?coat:accent,0,0,-.102,.106-.009*j,.036,.274)
 scarf.push(b);p=b}}
 let shadow=S(root,'#25153c',0,.031,0,1.2,.023,1.89)
 shadow.material.transparent=true;shadow.material.opacity=.37
+if(i===0)finishBorem(root)
 root.scale.setScalar(sizes[i])
 return {i,curls,fringes,eyes,root,spine,body,head,beard,arms,legs,joints,tails,scarf,shadow,mass,dir:1,phase:0,pace:0}}
 const down=V(0,-1,0)
@@ -225,6 +312,12 @@ if(kick)force=ease((u-.16)/.19)*(1-ease((u-.57)/.42))
 let dodge=a.roll>0?sin(pi*clamp(a.roll/.25,0,1)):0
 let upper=k===5&&a.atk,slam=k===6&&a.atk
 if(upper||slam){drawBack=ease(u/.28)*(1-ease((u-.29)/.16));force=ease((u-.29)/(upper?.18:.23))*(1-ease((u-.62)/.38))}
+// Bórem plants the lead foot and drives from the rear leg at contact.
+let straight=i===0 && !stage && !airborne && a.atk>0 && (k===0||k===1)
+if(straight){
+  drawBack=ease(u/.14)*(1-ease((u-.14)/.14))
+  force=ease((u-.14)/.15)*(1-ease((u-.39)/.56))
+}
 let balance=showcase?.047*sin(t*1.58+i):0
 let twist=dir*(.22+.31*sin(phase)*run)+attackSide*(drawBack*.34-force*.91)
 if(upper||slam)twist=dir*(.18-.74*drawBack+1.05*force)
@@ -234,6 +327,7 @@ if(a.caught)twist=-dir*.24
 if(throwing)twist=dir*(-.74*drawBack+.85*force)
 let landing=(a.landed||0)>t?sin(pi*(a.landed-t)/.19):0
 let h=1.218+.033*sway+.06*run*abs(sin(phase))-.101*run-.094*drawBack-.24*dodge-.135*wind-.19*landing-.1*stagger
+if(straight)h-=.075*drawBack+.055*force
 if(upper)h+=.11*force-.32*drawBack
 if(slam)h-=.24*force
 if(kick)h+=.094*force
@@ -241,6 +335,7 @@ if(special&&i===0)h-=.23*force
 if(a.caught)h-=.22
 if(throwing)h-=.21*drawBack
 spine.position.set(-dir*(.033*sway+.06*run),h,balance+.085*run+.16*force-.105*drawBack)
+if(straight)spine.position.z+=.085*force-.09*drawBack
 spine.rotation.set(0,twist*.28,-dir*.057*run*cos(phase))
 body.rotation.set((a.caught?.47:0)+.12+run*.29+.44*dodge+.09*wind+.19*force-(kick?.5*force:0)-.64*stagger+.17*landing,twist*.72,dir*(.036*sway+.06*run)+attackSide*force*.095)
 head.rotation.set(-body.rotation.x*.74+.075*sway,-twist*.81-dir*(showcase?.025:.048),-.06*dir)
@@ -259,6 +354,10 @@ let hip=V(.156*j,0,0).applyMatrix4(spine.matrix)
 let ankle=V(j*(.21+.12*(1-run)),.18,side*(.43+.055*drawBack+.087*force)*(1-run)+.477*stride*run)
 ankle.y+=run*(lift*.42+.15*max(0,-stride))
 let angle=run*max(0,-stride)*.71
+if(straight){
+  ankle.z=side*.43*(1-run)+.477*stride*run
+  if(!front){angle+=.42*force;ankle.y+=.09*force;ankle.z+=.06*force}
+}
 if(flight){ankle.z=side*.45;ankle.y+=flight*(front?.21:.57);angle=.32+flight*.47}
 if(kick&&front){ankle.z+=drawBack*.075;ankle.y+=drawBack*.64
 ankle.lerp(V(.042*j,h+.42,1.42),force);angle-=force*1.23}
@@ -275,6 +374,10 @@ if(i===2){wrist.set(j*.473,h+(front?.786:.41)+balance,front?.83:.17)}
 if(i===3){wrist.set(j*.152,h+.722+balance,.608)}
 if(i>=4)wrist.x*=1.42}
 wrist.lerp(V(j*.51,h+.6-.31*stride,.18-.665*stride),run)
+if(i===0&&!stage){
+  wrist.y-=front?.23:.14;wrist.x+=j*.073
+  if(straight&&!punch)wrist.lerp(V(j*.29,h+1.04,.52),force)
+}
 if(airborne)wrist.lerp(V(j*.56,h+(front?.97:.41),front?.46:-.22),flight)
 if(punch){wrist.z-=.26*drawBack;wrist.y-=.17*drawBack
 wrist.lerp(V(j*.06,h+(k===1?.95:.8),1.67),force)}
@@ -720,7 +823,7 @@ c.fillStyle=f;c.fillText(s,x,y)}
 function panel(x,y,w,h,f){c.save();c.translate(x,y);c.transform(1,0,-.12,1,0,0);rect(0,0,w,h,f);c.restore()}
 let slot=0,wave=0,scroll=0,checkpoint=0,chief=null,burst=[];let state='menu',time=0,age=0,n=1,choices=[0,1,2,3],heroes=[],foes=[],step=0,score=0,team=[],cursor=0,editing=false,back,held=new Set,press=new Set,fx=[],shake=0,msg='',ttl=0,boss,lives=2,damage=0
 let controls=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','KeyC','KeyV'],['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH','KeyJ'],['KeyI','KeyP','Digit9','KeyO','KeyK','KeyL','Comma','Period'],['Numpad4','Numpad6','Numpad8','Numpad5','Numpad1','Numpad2','Numpad3','Numpad0']]
-try{controls=JSON.parse(localStorage.rabbis)||controls}catch{}
+if(!pilot)try{controls=JSON.parse(localStorage.rabbis)||controls}catch{}
 const key=v=>v.replace('Key','').replace('Digit','').replace('Numpad','N').replace('ArrowLeft','←').replace('ArrowRight','→').replace('ArrowUp','↑').replace('ArrowDown','↓').replace('Comma',',').replace('Period','.')
 function show(s){state=s;age=0;press.clear();held.clear()}
 function clear(){resetFight();for(let a of [...heroes,...foes,...team])scene.remove(a.root);heroes=[];foes=[];team=[];fx=[];boss=null}
@@ -1658,29 +1761,47 @@ if(step<4&&a===chief&&(a.dash>0||a.wind>0)){pop(a,'¡BLOQUEO!',aqua);return}
 rings=rings.filter(o=>o.source!==a);a.air=0
 if(a.i<4){rush=streak=0}else{
 streak++;rush=1.85;peak=max(streak,peak);score+=min(15,streak)*10
-freeze=max(freeze,force>=1?.084:.038)
+freeze=max(freeze,pilot?(force>=1?.048:.022):(force>=1?.084:.038))
 if(a.hp<=d&&a!==chief&&loot.length<2&&foes.filter(b=>b.hp>0).length===3)loot.push({x:a.x,z:a.z,power:(wave+step)%2===1})
 }
 a.hp-=d;if(a===chief&&a.hp<=0)resetFight();a.stun=a===chief?(step>=4?0:.19):.32;a.atk=0;a.pending=null;a.wind=0;a.dash=0;a.vx=a===chief&&step>=4?0:dir*force*9
-if(a.i<4){a.inv=1.1;drop(a)}
-else {score+=d*5;if(a.hp<=0){a.dead=.48;a.vy=5;a.vx=dir*6}}
+if(a.i<4){
+ if(pilot&&d>=15){a.stun=.62;a.vy=3.4;a.down=time+.64}
+ a.inv=1.1;drop(a)
+}
+else {
+if(pilot){a.bodyBlow=force<1&&!a.bodyBlow;a.hitDuration=a.stun;a.dir=-dir}
+score+=d*5;if(a.hp<=0){a.dead=pilot?.76:.48;a.vy=5;a.vx=dir*6}}
 pop(a,a.i<4?'¡OY!':['¡PÁF!','¡TAC!','¡PUM!'][~~(r()*3)],a.i<4?red:gold)
 shake=.095;thud(a,dir,force>=1||a.hp<=0);sound(147,.105,.105,'triangle',33)}
 function drop(a){if(a.grip){a.grip.caught=false;a.grip.stun=.6;a.grip=null}}
 function near(a,b,x,z){return abs(a.x-b.x)<x&&abs(a.z-b.z)<z}
 function attack(a,k){
-a.kind=k;a.atk=a.len=k===5?.54:k===6?.43:k===4?.61:k===2?.39:.26;a.cd=a.len-.035
+a.kind=k;a.atk=a.len=k===5?.54:k===6?.43:k===4?.61:k===2?(pilot?.48:.39):pilot&&k<2?.34:.26;a.cd=a.len-.035
 let special=k===4,range=k>=5?2.45:special?[3.9,3,3.4,5.3][a.i]:k===2?2.32:1.89
 sound(special?145:322,special?.5:.1,.11,'triangle',special?1190:54)
 if(special){
 if(a.i===2){a.roll=.23;a.inv=.6}
 if(a.i===3)for(let ally of heroes)if(ally.hp>0)ally.hp=min(120,ally.hp+13)
 burst.push({a,t:.64,range});a.mp=0;a.inv=.72;pop(a,['¡GEFILTE!','¡JALÁ!','¡DALE!','¡MAZAL TOV!'][a.i],aqua)}
-a.pending={k,delay:a.len*(k===5?.44:k===6?.5:k===2?.32:.29),range}
+// Close the small gap left by the two jabs before planting the kicking foot.
+if(pilot&&k===2&&!a.y&&a.vy===0){
+ const gaps=foes.filter(b=>b.hp>0&&!b.fly&&!b.caught&&near(a,b,3.04,1.13))
+  .map(b=>(b.x-a.x)*a.dir).filter(x=>x>0)
+ a.stride=gaps.length?clamp(min(...gaps)-leonSpacing,0,1.14):0
+}else a.stride=0
+a.pending={k,delay:a.len*(pilot?contactAt(k):k===5?.44:k===6?.5:k===2?.32:.29),range}
 if(k>=5){a.vx=a.dir*3.5;a.inv=max(a.inv,.17);sound(90,.22,.14,'triangle',480)}
 }
 function connect(a,k,range){
 let special=k===4
+if(pilot){
+ if(a.i===1&&k!==2)range+=.72
+ for(const jar of jars)if(!jar.broken&&near(a,jar,range,special?3:1.13)&&(special||a.dir*(jar.x-a.x)>-.52)){
+  jar.broken=true;loot.push({x:jar.x,z:jar.z,power:jar.power});score+=100
+  thud(jar,a.dir,true);sound(680,.17,.12,'square',85)
+ }
+}
 for(let b of foes){
 if(b===boss||b.fly||b.caught||b.hp<=0)continue
 if(near(a,b,range,special?3:1.13)&&(special||a.dir*(b.x-a.x)>-.52)){
@@ -1700,6 +1821,10 @@ if(b.hp<before&&b!==chief&&b.hp>0){
 if(k===5){b.vy=8.1;b.vx=a.dir*2;b.stun=.82;a.follow=.64}
 else{b.vy=-13;b.stun=.53}}
 continue}
+if(pilot&&b.partner!==undefined&&b.partner!==a.id&&time-b.contact<.85){
+ hit(b,24,a.dir,.38);score+=300;duo=time+1
+}
+if(pilot){b.partner=a.id;b.contact=time}
 hit(b,special?[60,72,49,42][a.i]:[18,15,13,16][a.i]+(k===2?14:0),b.x>a.x?1:-1,k>=2?1.55:.25)
 if(special&&b!==chief&&!b.dead){
 if(a.i===0)b.vy=7
@@ -1739,6 +1864,11 @@ sound(120,.55,.17,'sawtooth',800)
 return}
 if(dx&&!a.atk)a.dir=dx
 let speed=[4,5,6,4.5][a.i]*(a.atk?.42:1)
+if(pilot&&a.stride&&a.pending&&a.kind===2&&dx!==-a.dir){
+ const strideAt=t=>.5-.5*cos(pi*clamp(t/.15,0,1))
+ const t=a.len-a.atk
+ a.x+=a.dir*a.stride*(strideAt(t)-strideAt(t-d))
+}
 a.x+=dx*d*speed;a.z+=dz*d*speed;a.walk=dx||dz?sin(time*14):0
 if(press.has(x)&&a.y===0){a.vy=8.9;sound(233,.2,.1,'triangle',641)}
 a.buffer=max(0,(a.buffer||0)-d);a.power=max(0,(a.power||0)-d)
@@ -1746,11 +1876,13 @@ if(a.cd>0)return
 if(a.heavy&&!a.y&&!a.grip){a.heavy=0;a.follow=0;attack(a,5);return}
 if(a.buffer&&a.y===0){a.buffer=0
 let e=foes.filter(e=>e!==boss&&e!==chief&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
-if(e){a.grip=e;e.caught=true;e.air=0;rings=rings.filter(o=>o.source!==e);e.vx=e.vy=e.wind=e.dash=0;a.hold=3;a.dir=e.x>a.x?1:-1;sound(384);pop(a,boss?'¡OTRA VEZ!':'¡TIRÁ!',aqua)}
+if(e){a.grip=e;e.caught=true;if(pilot){e.dir=e.x>a.x?-1:1;e.atk=0;}e.air=0;rings=rings.filter(o=>o.source!==e);e.vx=e.vy=e.wind=e.dash=0;a.hold=3;a.dir=e.x>a.x?1:-1;sound(384);pop(a,boss?'¡OTRA VEZ!':'¡TIRÁ!',aqua)}
 else say('Acercate más y alineate con el guardia',1)
 }else if(a.power&&a.mp>=100){a.power=0;attack(a,4)}
 else if(held.has(z)||press.has(z)){a.combo=a.chain>0?(a.combo+1)%3:0;a.chain=.72;attack(a,a.y>.1||a.vy>0?2:a.combo)}
 }
+// Keep the 2D guard stance inside both the wind-up and hit ranges.
+const leonSpacing=1.73
 function enemy(a,d){
 if(a.caught||a.dead>0)return
 if(a.fly){
@@ -1758,6 +1890,7 @@ a.fly=max(0,a.fly-d);let t=1-a.fly/.68
 a.x=a.from+((boss?.x??a.target)-a.from)*t;a.z=a.depth+(7-a.depth)*t;a.y=sin(pi*t)*3.34
 a.root.scale.setScalar(1+t*t*(boss?1:3))
 if(!a.fly){a.root.visible=false;a.hp=0;a.dead=.001;if(objective()&&step===4){goal++;award()}score+=500;shake=.24;sound(225,.36,.34,'sawtooth',30)
+if(pilot&&chapter===2&&crown>0){crown--;recoil=.77;hazard=null;curse=.85;score+=1000}
 if(boss&&boss.shield>0){pop(boss,'¡BLOQUEO!')}
 else if(boss){boss.hp--;boss.stun=.52;boss.wind=0;boss.cd=0;boss.shield=5.8;boss.round=0;say(['¡Shalom, Faraón!','¡Uno más!','¡Dos más!'][boss.hp],1.5)}
 else say('¡Hasta la vista, javer!',1)}
@@ -1781,12 +1914,26 @@ if(a.wind>0){
 a.wind-=d
 if(a.wind<=0){a.cd=a===chief?1.85:1.34;a.len=.34;a.atk=.232;a.kind=0
 if(jack)a.dash=a===chief?.82:.56
-else for(let b of heroes)if(near(a,b,1.78,.96)&&b.y<.75)hit(b,10,a.dir,.64)}
+else for(let b of heroes)if(near(a,b,pilot?leonSpacing+.17:1.78,.96)&&b.y<.75)hit(b,10,a.dir,.64)}
 return}
 a.dir=dx>0?1:-1;a.walk=0
-if(abs(dx)<(a===chief?10:jack?4.64:1.48)&&abs(dz)<.8&&a.cd<=0){a.wind=jack?.81:.51;return}
+if(pilot){
+ if(a.flank&&Math.sign(dx)===a.side&&abs(target.x)<5){
+  const lane=target.z>0?-2.4:2.4
+  a.z+=clamp(lane-a.z,-3*d,3*d)
+  if(abs(dz)>1.25||abs(dx)>2.2)a.x+=a.dir*d*3.1
+  a.walk=sin(time*10);return
+ }
+ a.flank=false
+ if(a.evade&&target.atk&&abs(dx)<2.7&&abs(dz)<1){
+  a.evade=false;a.dip=.28
+ }
+ if(a.dip>0){a.dip-=d;a.z+=d*(target.z>0?-5:5);a.walk=sin(time*13);return}
+ if(nextStrike>time&&abs(dx)<1.9&&abs(dz)<.8)return
+}
+if(abs(dx)<(a===chief?10:jack?4.64:pilot?leonSpacing+.09:1.48)&&abs(dz)<.8&&a.cd<=0){if(pilot)nextStrike=time+(n===1?.78:.43);a.wind=jack?.81:.51;return}
 let speed=jack?2.74:1.97+step*.21
-if(abs(dx)>1.11){a.x+=a.dir*d*speed;a.walk=sin(time*9)}
+if(abs(dx)>(pilot?leonSpacing:1.11)){a.x+=a.dir*d*speed;a.walk=sin(time*9)}
 if(abs(dz)>.39)a.z+=Math.sign(dz)*d*speed*.85
 for(let e of foes)if(e!==a&&near(a,e,.94,.68))a.z+=(a.z>e.z?1:-1)*d*1.1
 }
@@ -1810,11 +1957,16 @@ if(a.dead>0){a.dead-=d;if(a.dead<=0){scene.remove(a.root);foes.splice(foes.index
 if(a.hp<=0&&a.i<4){a.root.visible=false;continue}
 for(let k of ['cd','inv','stun','atk'])a[k]=max(0,a[k]-d)
 if(!a.fly&&!a.caught){a.x+=a.vx*d;a.vx*=Math.exp(-9*d);a.vy-=22*d;a.y=max(0,a.y+a.vy*d);if(!a.y)a.vy=0}
+const prevX=a.x,prevZ=a.z
 if(a.i<4)player(a,d);else enemy(a,upbeat>0?.32*d:d)
 if(!a.fly&&a!==boss){a.x=clamp(a.x,-7.25,7.25);a.z=clamp(a.z,-3.3,3.26)}
 if(a.pending&&(a.pending.delay-=d)<=0){let hit=a.pending;a.pending=null;connect(a,hit.k,hit.range)}
 if(a.y>.001)a.raised=true
-else if(a.raised){if(a.slammed){thud(a,-a.dir,true);a.slammed=false}else if(a.kind===6||a.stun>0)dust.push({x:a.x,z:a.z,t:time});a.landed=time+.19;a.raised=false}
+else if(a.raised){if(a.slammed){thud(a,-a.dir,true);a.slammed=false}else if(a.kind===6||a.stun>0||pilot&&(a.i<4||a.dead))dust.push({x:a.x,z:a.z,t:time});a.landed=time+.19;a.raised=false}
+if(pilot){
+ if(a.i<4)updateMotion(a,d,travel?4*d:a.x-prevX,a.z-prevZ)
+ continue
+}
 let p=a.atk?sin(pi*a.atk/a.len):0
 a.root.position.set(a.x,a.y,a.z);a.facing??=a.dir*1.31;a.facing+=(a.dir*(a===boss?.16:1.31)-a.facing)*min(1,31*d);a.root.rotation.y=a.facing+(a.atk&&a.kind===4&&(a.i===1||a.i===2)?a.dir*pi*2*ease(1-a.atk/a.len):0)
 a.root.rotation.z=a.fly?(a.fly-.68)*9.24:a.dead?-a.dir*(1.43-a.dead*1.7):0
@@ -1823,6 +1975,7 @@ a.shadow.visible=!a.fly&&!a.dead;a.shadow.position.y=.006-a.y/a.root.scale.x
 pose(a,time,a.y>.1?.63:a.walk,a.grip?.78:a.wind?.35:p,a.grip?3:a.kind)
 }
 if(heroes.every(a=>a.hp<=0)){show('lost');sound(300,.9,.2,'triangle',51)}
+else if(pilot)advanceEgypt(d)
 else if(!boss&&wave<(step===1||step>=4?2:1)&&!foes.length)gate()
 else if(boss?boss.hp<=0:!foes.length){page=taps=0;if(!duel&&step===3){passover(9);return}if(!duel&&step>=4){openLeaf(leaves.findIndex(v=>v[0]===step));return}if(duel&&step===9)saveTime();show('win');for(let j=0;j<6;j++)sound(293*2**([0,4,7,12,16,19][j]/12),.52,.13,'triangle',undefined,ac.currentTime+j*.106)}
 else if(boss&&foes.length<2+n)spawn(~~(r()*5))
@@ -1871,6 +2024,11 @@ txt(step>=4?villains[step-4]:['GUARDIA DEL NILO','GUARDIA DEL PALACIO','CAPITÁN
 function draw(){
 c.clearRect(0,0,W,H);aura()
 if(state==='menu'){
+if(cover.complete && cover.naturalWidth){
+  rect(0,0,W,H,'#10102c')
+  c.drawImage(cover,W-H,0,H,H)
+  fillPath(gold,[554,0],[591,0],[566,H],[553,H])
+}
 fillPath('#090a21eb',[0,0],[551,0],[446,H],[0,H])
 let f=c.createLinearGradient(0,412,0,709);f.addColorStop(0,'#06091a00');f.addColorStop(1,'#06081c');rect(0,412,W,310,f)
 for(let i=0;i<36;i++){
@@ -1985,7 +2143,8 @@ if(inStory()){c.clearRect(0,0,W,H);tape()}
 if(age<.32)rect(0,0,W*(1-age/.32),H,ink)
 }
 function input(k){
-if(!ac){ac=new AudioContext();master=ac.createGain();master.gain.value=.56;master.connect(ac.destination)}
+if(!ac&&window.AudioContext){ac=new AudioContext();master=ac.createGain();master.gain.value=.56;master.connect(ac.destination)}
+if(pilot)return leonInput(k)
 if(editing){
 editing=false
 if(!['Escape','Enter','KeyM','KeyQ','Tab','F11'].includes(k)&&!k.startsWith('Meta')){
@@ -2019,14 +2178,317 @@ else if(ok){if(state==='intro'){if(!duel&&step<3)passover(step*3);else start()}e
 }
 onkeydown=e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.code==='F11')return;e.preventDefault();if(!e.repeat)input(e.code)}
 onkeyup=e=>held.delete(e.code)
-onblur=()=>{held.clear();press.clear();if(state==='play')show('pause')}
+onblur=()=>{if(pilot){if(leonMode==='live')leonInput('Escape');return}held.clear();press.clear();if(state==='play')show('pause')}
 ui.onclick=e=>{if(['menu','intro','lost','win','pesaj','sea'].includes(state))input('Enter')}
+import {updateMotion} from './movimiento.js'
+import {contactAt} from './combo.js'
+import {createBorem,drawGuard,drawFlight} from './borem2d.js'
+import {illustrate} from './leon.js'
+
+import {shlomi,royal} from './egipto.js'
+let art2,drawBorem,leonMode='ready',pick=0,chapter=0,travel=0,crown=3
+let hazard=null,curse=3,recoil=0,jars=[],nextStrike=0,duo=0,opening=0
+const places=['MUELLE DEL NILO','EL MERCADO','EL FARAÓN','MAR ROJO']
+function resetLeon(){
+ clear();n=1;choices=[0,1];duel=false;score=step=wave=scroll=0
+ burst=[];chief=null;leonMode='ready';start()
+ art2=illustrate(c);drawBorem=createBorem(c);gl.domElement.hidden=true
+}
+function enterEgypt(index){
+ chapter=index;travel=0;checkpoint=score
+ crown=3;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
+ for(const a of foes)scene.remove(a.root)
+ foes=[];loot=[];burst=[];fx=[];dust=[];jars=[]
+ for(const a of heroes){
+  drop(a);a.x=-4.3+a.id*1.5;a.z=n===1?1:a.id?1.7:-1.35;a.dir=1
+  a.running=false;a.landed=a.gait=a.lift=a.flutter=0;a.down=0;a.hp=max(a.hp,52);a.inv=1;a.vx=a.vy=a.y=a.atk=a.stun=a.walk=a.roll=0;a.pending=null
+ }
+ if(index===3){sound(330,1.7,.17,'triangle',990);return}
+ for(let j=0;j<n+(index===1?3:2);j++){
+  spawn(j)
+  const e=foes[j];e.x=[-.48,3.6,5.65,1.7,6.8][j];e.z=[1,-2.45,2.6,-.45,-1.45][j]
+  e.flank=j===1;e.side=-1;e.evade=index===1&&j%2
+ }
+ if(index===1)jars=[{x:-6,z:2},{x:5,z:-2.8,power:true}]
+}
+function advanceEgypt(d){
+ dust=dust.filter(o=>time-o.t<.4)
+ const alive=heroes.filter(a=>a.hp>0)
+ if(chapter===3){
+  opening+=d
+  if(opening>1.6&&alive.some(a=>a.x>5.2)){leonMode='finished';score+=2000;sound(392,.8,.19,'triangle',784)}
+  return
+ }
+ if(chapter===2){
+  recoil-=d
+  if(!crown){if(recoil<=0)enterEgypt(3);return}
+  if(foes.length<n+2){spawn(0);const a=foes.at(-1);a.x=alive[0].x>0?-7:7;a.z=alive[0].z}
+  curse-=d
+  if(curse<=0&&!hazard){
+   const a=alive[~~(r()*alive.length)]
+   hazard={x:a.x,z:a.z,t:1.28,vertical:crown===2}
+   sound(220,.42,.11,'triangle',720)
+  }
+  if(hazard&&(hazard.t-=d)<0){
+   for(const a of alive)if(a.y<.52&&(hazard.vertical?abs(a.x-hazard.x)<1.6:abs(a.z-hazard.z)<1.18))hit(a,15,-1,.82)
+   hazard=null;curse=.7+crown*.44;shake=.15;sound(124,.26,.19,'sawtooth',31)
+  }
+  return
+ }
+ if(foes.length)return
+ if(!travel&&!alive.some(a=>a.x>1&&held.has(controls[a.id][1])))return
+ travel+=d*695
+ for(const a of alive){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
+ if(travel>=1280)enterEgypt(chapter+1)
+}
+function leonInput(k){
+ if([...document.images].some(img=>!img.complete))return
+ if(k==='KeyR'){resetLeon();return}
+ if(leonMode==='finished'){if(k==='Enter')resetLeon();return}
+ if(leonMode==='lost'){
+  if(k==='Enter'){score=checkpoint;clear();start();enterEgypt(chapter);leonMode='live'}
+  return
+ }
+ if(leonMode==='ready'){
+  if(k==='ArrowLeft'||k==='ArrowRight'){pick=1-pick;return}
+  if(k==='Digit2')n=2
+  else if(!['Enter','Digit1','KeyZ'].includes(k))return
+  clear();choices=[pick,1-pick];start();enterEgypt(0);leonMode='live';return
+ }
+ if(k==='Escape'){leonMode=leonMode==='pause'?'live':'pause';held.clear();press.clear();return}
+ if(leonMode==='pause'&&k!=='Enter')return
+ leonMode='live';held.add(k);press.add(k)
+}
+function backdrop(d){
+ const {bar,nile}=art2
+ let view=0
+ function paint(i,x){
+  c.save();c.translate(x,0);c.beginPath();c.rect(0,0,W,H);c.clip()
+  if(!i)view=nile(time,heroes[0].x,leonMode==='live'?d:0)||0
+  else{
+   const img=document.getElementById(['','mercado','palacio','mar'][i])
+   if(img.naturalWidth){
+    const parallax=travel?0:heroes[0].x*3
+    c.drawImage(img,-25-parallax,0,1330,720)
+    if(i===3){
+     // Feather the foam into the opening, with the near water receding first.
+     const k=min(1,opening/1.6)
+     if(k<1){
+      for(const side of [-1,1]){
+       c.save();c.translate(640,0);c.scale(side,1)
+       for(let line=0;line<720;line+=4){
+        const wobble=9*sin(line*.06+time*4)+4*cos(line*.17-time*6)
+        const dx=max(0,(435+line*.55)*k*k+wobble-17)
+        c.globalAlpha=min(1,(1-k)*3)
+        c.drawImage(img,img.naturalWidth*.69,line*img.naturalHeight/720,img.naturalWidth*.31,4*img.naturalHeight/720,dx,line,680,4)
+        if(dx>0){bar(dx,line,6,4,'#fff8cecc');bar(dx+6,line,12,4,'#62f8f876')}
+       }
+       c.restore()
+      }
+     }
+     for(let j=0;j<45;j++){
+      const y=410+(j*59)%254,x=637+sin(j*52)*y*.37
+      bar(x+sin(time*2+j)*13,y,7+8*cos(j+time*3),2,'#fffce39f')
+     }
+    }
+   }
+  }
+  c.restore()
+ }
+ paint(chapter,-travel)
+ if(travel){paint(chapter+1,W-travel);bar(W-travel-6,0,12,H,ink);bar(W-travel-2,0,4,H,gold)}
+ return view
+}
+function warning(){
+ const {bar,oval}=art2
+ const {x,z,t,vertical}=hazard
+ const left=vertical?640+x*74-118:0,top=vertical?411:539+31*z-37,w=vertical?236:W,h=vertical?246:74
+ bar(left,top,w,h,sin(t*24)>0?'#fa133993':'#b5004266')
+ c.strokeStyle='#ffeb90';c.lineWidth=4;c.strokeRect(left,top,w,h)
+ for(let i=0;i<29;i++){
+  const u=left+(i*93+time*39)%w,v=top+((i*23+time*150)%h)
+  if(crown===3)oval(u,v,6,9,'#baffff')
+  else if(crown===2){oval(u,v,9,4,ink);oval(u-3,v-4,5,3,gold)}
+  else oval(u,v,12,6,'#180a32')
+ }
+}
+function leonFrame(d){
+ if(leonMode==='live'){
+  time+=d;age+=d;music()
+  if(freeze>0&&!press.size)freeze-=d;else tick(d)
+  // Keep a small gap for the illustrated silhouettes in the same lane.
+  for(const hero of heroes)if(hero.hp>0)for(const guard of foes){
+   if(hero.grip||hero.roll>0||hero.y>.3||guard.fly||guard.dead||guard.caught||abs(hero.z-guard.z)>.8)continue
+   const dx=guard.x-hero.x,side=Math.sign(dx)||hero.dir
+   if(abs(dx)<leonSpacing){
+    guard.x=clamp(hero.x+side*leonSpacing,-7.25,7.25)
+    hero.x=guard.x-side*leonSpacing
+   }
+  }
+  press.clear()
+  if(state==='lost')leonMode='lost'
+ }
+ const {nile,foreground,fighter,face,bar,oval,local,path}=art2
+ const a=heroes[0],X=b=>640+74*b.x,Y=b=>539+b.z*31
+ if([...document.images].some(img=>!img.complete)){
+  bar(0,0,W,H,ink);txt('CARGANDO EGIPTO…',640,360,34,gold);return
+ }
+ if(leonMode==='ready'){selection();return}
+ const view=backdrop(d)
+ if(chapter===2){
+  royal(c,recoil>0?2:hazard?1:0,640,385+sin(time*4)*3,250)
+  if(hazard)warning()
+ }
+ c.save()
+ c.translate(-view,0)
+ if(shake>0&&leonMode==='live')c.translate(4*sin(time*145),2*cos(time*85))
+ for(const b of jars)if(!b.broken){oval(X(b),Y(b),46,9,'#42133088');royal(c,3,X(b),Y(b),104)}
+ for(let b of loot){
+  oval(X(b),Y(b),22,7,'#39163269')
+  const y=Y(b)-25+4*sin(time*6)
+  if(b.power)txt('★',X(b),y,39,aqua,'center','B',5)
+  else local(X(b),y,-.25,()=>{
+   oval(0,0,27,15,ink);oval(0,0,24,12,'#db7026');oval(-2,-3,21,8,gold)
+   for(let i=-11;i<=11;i+=11)path('M'+i+' -9l-5 11',null,3,'#993916')
+  })
+ }
+ const cast=[...heroes.filter(b=>b.hp>0),...foes.filter(e=>!e.fly&&e.dead!==.001)].sort((u,v)=>u.z-v.z)
+ for(let b of cast){
+  const ground=b.y<.05&&!b.fly
+  const width=(b.i?85:99)*(1-.13*min(3,b.y))
+  oval(X(b)-10,Y(b),width,11,ground?'#39163269':'#4a204441')
+  if(ground)oval(X(b),Y(b),width*.86,6,'#2c102b94')
+ }
+ for(let b of cast){
+  let x=X(b),y=Y(b)-b.y*75
+  local(x,y,0,()=>{
+   if(b.inv>.1&&b.hp<120&&sin(time*28)>0)c.globalAlpha=.65
+   if(b.caught)return
+   c.save()
+   if(b.down>time){
+    const u=1-(b.down-time)/.64
+    c.rotate(-b.dir*1.28*sin(pi*u))
+   }
+   if(!(b.i===1?shlomi(c,b,time):b.i?drawGuard(c,b,time):drawBorem(b,time)))fighter(b,time)
+   c.restore()
+   if(b.i>=4&&b.hp>0){
+    bar(-28,-221,56,7,ink);bar(-26,-219,52*b.hp/72,3,red)
+    if(b.wind>0)txt('!',0,-244,31,gold,'center','A',5)
+   }
+  })
+ }
+ for(const o of dust){
+  const k=(time-o.t)/.4
+  if(k>=0&&k<1)for(let j=0;j<6;j++){
+   c.save();c.globalAlpha=(1-k)*.64
+   oval(X(o)+(j-2.5)*(10+k*19),Y(o)-k*(j%2?28:51),7+k*8,6+k*4,'#fff2bc')
+   c.restore()
+  }
+ }
+ for(let o of burst){
+  const a=o.a
+  let r=o.range*74*Math.sqrt(1-o.t/.64)
+  c.save();c.globalAlpha=min(1,o.t*4)
+  for(let j=0;j<3;j++){
+   c.beginPath();c.ellipse(X(a),Y(a)-29,r*(1-j*.1),r*.3,0,0,7)
+   c.lineWidth=3+j;c.strokeStyle=j===1?white:a.i?aqua:gold;c.stroke()
+  }
+  txt(a.i?'PULSO DEL NILO':'LEÓN DE JUDÁ',clamp(X(a),130,1150),Y(a)-244,36,gold,'center','A',7);c.restore()
+ }
+ for(let b of fx)if(b.impact&&!b.hide)local(640+(b.x-640)*74/80,b.y+57,0,()=>{
+  c.globalAlpha=min(1,b.t*4)
+  if(b.t>.49){
+   c.translate(heroes[0].dir*10,6);c.scale(b.t*.62,b.t*.62)
+   path('M0 -57L8 -15 33 -39 16 -6 58 -2 16 6 30 31 3 15 -20 44 -13 10 -55 20 -18 -4 -40 -32 -6 -17Z',gold,3,'#dc4512')
+   oval(0,0,12,12,white)
+  }
+  txt(b.s,0,-107+95*b.t,30,white,'center','A',5)
+ })
+ c.restore()
+ if(!chapter&&!travel)foreground()
+ for(const a of heroes)if(a.grip){
+  drawFlight(c,a.grip,view)
+  txt('OTRA VEZ PARA LANZAR',clamp(X(a)-view,150,1130),Y(a)-245,23,gold,'center','B',5)
+ }
+ for(const e of foes)if(e.fly)drawFlight(c,e,view)
+ if(heroes.some(b=>b.stun>.17)){
+  const edge=c.createLinearGradient(0,0,W,0)
+  edge.addColorStop(0,'#ff19369c');edge.addColorStop(.2,'#ff193600')
+  edge.addColorStop(.8,'#ff193600');edge.addColorStop(1,'#ff19369c')
+  bar(0,0,W,H,edge)
+ }
+ const label=chapter===2?['¡LIBRES!','OSCURIDAD','LANGOSTAS','GRANIZO'][crown]:places[chapter]
+ panel(412,9,467,78,'#170f27ef')
+ txt(label,640,33,28,gold)
+ txt(chapter===2?'FARAÓN    '+crown+' / 3':String(score).padStart(6,'0'),640,67,23,white,'center','B')
+ for(const a of heroes)local(a.id?872:8,0,0,()=>{
+  path('M18 15H394L372 96H18Z',ink,3,gold)
+  const portrait=document.getElementById(a.i?'shlomi':'golpe')
+  const badge=new Path2D('M6 56L29 10H90L111 56 87 102H29Z')
+  c.save();c.clip(badge)
+  bar(5,9,110,95,a.i?'#007074':'#941633')
+  if(portrait.naturalWidth)c.drawImage(portrait,a.i?260:235,4,174,145,0,9,115,96)
+  c.restore();c.strokeStyle=gold;c.lineWidth=3;c.stroke(badge)
+  txt('J'+(a.id+1)+'   '+(a.i?'SHLOMI':'BÓREM'),114,39,26,white,'left','A')
+  for(let [y,w,f] of [[60,a.hp/120,gold],[78,a.mp/100,aqua]]){
+   bar(112,y,246,11,'#493045');bar(112,y,246*max(0,w),11,f)
+   bar(112,y,246*max(0,w),3,'#ffffff63')
+  }
+ })
+ if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
+ let hint=chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ if(hint)txt(hint,640,115,25,white,'center','B',6)
+ bar(0,670,1280,50,'#130f25f5')
+ txt(n===1?'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar':'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
+ if(leonMode!=='live'){
+  bar(343,236,594,149,'#16132cf2');bar(343,236,594,4,gold)
+  txt(leonMode==='pause'?'PAUSA':leonMode==='lost'?'CAÍSTE EN EGIPTO':'¡CRUZASTE EL MAR!',640,287,43,gold)
+  txt(leonMode==='pause'?'Enter para seguir':leonMode==='lost'?'Enter para reintentar   •   R para elegir':score+' puntos   •   Enter para volver',640,351,26,white,'center','B')
+ }
+}
+function selection(){
+ const {bar,local,nile,oval}=art2
+ nile(time,0,0);bar(0,0,W,H,'#1a082856')
+ bar(0,0,W,115,'#140e26ee')
+ txt('EGIPTO    /    V0.6.2',640,25,22,gold,'center','B')
+ txt('ELEGÍ TU RABINO',640,75,55,white)
+ for(let i=0;i<2;i++){
+  const x=i?892:388,color=i?aqua:'#ff4a3c'
+  panel(x-209,141,465,385,i===pick?'#180c29ec':'#160e2ab0')
+  panel(x-209,141,465,i===pick?9:3,i===pick?gold:color)
+  oval(x,422,151,15,'#09051caf')
+  local(x,424,0,()=>{
+   c.scale(1.22,1.22)
+   const actor={dir:i?-1:1,y:0}
+   if(i)shlomi(c,actor,0);else drawBorem(actor,0)
+  })
+  txt(i?'SHLOMI':'BÓREM',x,459,39,i===pick?gold:white)
+  txt(i?'Alcance   /   Pulso del Nilo':'Fuerza   /   León de Judá',x,501,23,white,'center','B')
+  if(i===pick){panel(x-218,162,74,43,gold);txt('J1',x-184,183,25,ink)}
+  panel(x-204,553,416,67,i?ink:gold)
+  txt(i?'2   COOPERATIVO LOCAL':'1   JUGAR SOLO',x,587,30,i?gold:ink)
+ }
+ bar(0,646,W,74,ink)
+ txt('←  →   Cambiar personaje         Enter   Jugar solo         2   Dos en el mismo teclado',640,683,25,white,'center','B')
+}
 let last=performance.now()
 function frame(now){
-let d=min(.05,(now-last)/1000);last=now;time+=d;age+=d;music()
+let d=min(.05,(now-last)/1000);last=now;if(pilot){leonFrame(d);requestAnimationFrame(frame);return}time+=d;age+=d;music()
 if(state==='sea')crossing(d);if(team.length)display(time)
 if(state==='play'){if(freeze>0&&!press.size)freeze-=d;else tick(d)}
 press.clear()
 frameFight(d)
 art();feature();breeze();if(state==='album'&&templePage())museumView();else if(inStory())cassette();else if(state==='sea')water3();else gl.render(scene,cam);draw();requestAnimationFrame(frame)}
-menu();requestAnimationFrame(frame)
+if(pilot){
+ resetLeon()
+ mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip)
+ ui.onclick=e=>{
+  if(leonMode==='live')return
+  if(leonMode==='ready'){
+   const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
+   if(y<535){pick=x<640?0:1;return}
+   n=x<640?1:2
+  }
+  input('Enter')
+ }
+}else menu();requestAnimationFrame(frame)
