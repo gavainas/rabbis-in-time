@@ -9,7 +9,7 @@ Lista compartida entre la tarea nocturna de Claude y el trabajo diurno (a mano o
 - Al terminar, la tarea pasa a `- [x]` con el enlace al PR y una nota breve. Si queda a medias, sigue en `- [ ]` con una nota `Avance:` al final.
 - Podés agregar, borrar o reescribir tareas cuando quieras. Cuanto más concreta sea la tarea, mejor sale.
 
-## Demo de Egipto · León de Judá
+## Rabbids in Time · Egipto
 
 Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se genera como `Leon.html` y tiene dos protagonistas, Bórem y Shlomi. La campaña de cuatro jugadores de `Rabbis.html` se conserva aparte. Respetá el dibujo, las proporciones y la paleta aprobados. Cada identificador corresponde a un cambio comprobable.
 
@@ -25,6 +25,26 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 - [ ] **EG-11 · Cruce del mar.** Revisar apertura y llegada. Mantener visible el camino, suavizar los bordes del agua y asegurar que el cartel de victoria aparece una sola vez.
 - [ ] **EG-12 · Recorrido automático.** Automatizar una partida de la demo con entradas reales, guardar capturas de cada zona y detectar bloqueos. Cubrir ambos modos. No modificar la vida, las posiciones ni el progreso para declarar victoria.
 - [ ] **EG-13 · Rutas portables.** Admitir CHROMIUM como ruta configurable en las pruebas, conservando la ruta actual como alternativa. Probar ambas configuraciones.
+
+## Adaptación de la campaña ilustrada
+
+**Rabbids in Time** es el nombre del juego. León de Judá es el poder de Bórem. Todo el contenido nuevo va a la edición ilustrada con Bórem y Shlomi. La versión 3D queda como referencia de [guion](Guion.md) y mecánicas. Contar cada tramo como jugable solo después de probarlo en la edición ilustrada.
+
+| Nivel | Estado | Próximo paso |
+|---|---|---|
+| Egipto | Jugable, en revisión | Cerrar el recorrido y definir la salida del Mar Rojo |
+| Shushán | Diseño pendiente | Adaptar «Detrás de la máscara» y definir el primer encuentro |
+| Judea | Pendiente | Revisar «La silla junto a la ventana» |
+| Roma | Pendiente | Revisar «El que vuelve» |
+| Jerusalén | Pendiente | Revisar «Cuatro segundos» |
+| Terminal | Pendiente | Revisar «Dos boletos de vuelta» |
+| La Grieta | Pendiente | Revisar «La última pieza» y el epílogo |
+
+- [ ] **CAM-01 · Identidad.** Verificar en la versión compartida el título Rabbids in Time en selector, pestaña y descarga. Conservar el acceso anterior.
+- [ ] **EG-14 · Alcance de Egipto.** Comparar el guion con muelle, mercado, palacio y Mar Rojo. Acordar si esas cuatro zonas completan el nivel, la duración objetivo, cómo se enseña el lanzamiento contra el faraón y qué escena conecta con Shushán.
+- [ ] **SH-01 · Diseño de Shushán.** Se puede preparar en paralelo desde ahora. Documentar la escena de Ester, el objetivo de los dos protagonistas, el primer escenario y una mecánica propia.
+- [ ] **EG-15 · Validar el paso de nivel.** Registrar una partida completa con Bórem, otra con Shlomi y otra en cooperativo local. Verificar controles, combate, cámara, faraón, plagas y llegada al otro lado del mar. Probar también el recorrido individual táctil. Adjuntar evidencia y distinguir bloqueos de retoques visuales.
+- [ ] **SH-02 · Primer tramo jugable.** Empezar cuando estén definidos EG-14 y SH-01 y EG-15 confirme que se puede terminar sin bloqueos. Probar la transición desde Egipto y un encuentro en Shushán en ambos modos antes de ampliar el nivel. Los retoques menores de Egipto pueden continuar en paralelo.
 
 ## Hecho
 
