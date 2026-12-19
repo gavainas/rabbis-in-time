@@ -2486,8 +2486,14 @@ if(pilot){
   if(leonMode==='live')return
   if(leonMode==='ready'){
    const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
-   if(y<535){pick=x<640?0:1;return}
-   n=x<640?1:2
+   // Solo cuentan los límites visibles que dibuja selection(): tarjetas y botones
+   const hit=(cx,cy,w,h)=>x>=cx&&x<=cx+w&&y>=cy&&y<=cy+h
+   for(let i=0;i<2;i++){
+    const cx=i?892:388
+    if(hit(cx-209,141,465,385)){pick=i;return}
+    if(hit(cx-204,553,416,67)){n=i+1;input('Enter');return}
+   }
+   return
   }
   input('Enter')
  }
