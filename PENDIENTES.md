@@ -14,7 +14,6 @@ Lista compartida entre la tarea nocturna de Claude y el trabajo diurno (a mano o
 Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se genera como `Leon.html` y tiene dos protagonistas, Bórem y Shlomi. La campaña de cuatro jugadores de `Rabbis.html` se conserva aparte. Respetá el dibujo, las proporciones y la paleta aprobados. Cada identificador corresponde a un cambio comprobable.
 
 - [ ] **EG-02 · Mensajes táctiles.** Al pausar o perder, ofrecer una instrucción válida para pantalla táctil. Confirmar que el toque reanuda o reintenta y que Enter sigue funcionando.
-- [ ] **EG-03 · Frenada y apoyo.** Revisar carrera → freno → guardia de los dos protagonistas. Grabar a velocidad normal y media. El pie plantado debe mantenerse en el piso y la capa asentarse después del torso.
 - [ ] **EG-04 · Carrera a combo.** Al atacar durante una zancada, conservar la dirección y el apoyo. Comprobar que la animación y el daño coinciden al primer contacto, sin alterar el daño ni perder el primer golpe.
 - [ ] **EG-05 · Recuperación.** Revisar la salida de la patada y el aterrizaje. Probar mantener golpe, soltarlo y cambiar de dirección con ambos protagonistas. Evitar patinaje, saltos de postura y golpes duplicados.
 - [ ] **EG-06 · Guardias.** Verificar aviso, ataque, retroceso y caída en tres profundidades. El guardia debe poder golpear a un jugador quieto y fallar ante una esquiva a tiempo. Conservar oportunidad de reacción cuando aparecen varios.
@@ -49,3 +48,4 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 ## Hecho
 
 - [x] **EG-01 · Selector táctil.** Corregir la selección accidental descrita en [QA inicial](equipo/qa/EG-01.md). Tocar ayuda o fondo debe dejar el selector abierto. Verificar ambos botones, teclado y las dos tarjetas. Hecho en [PR #2](https://github.com/gavainas/rabbis-in-time/pull/2): el toque se compara con los límites de tarjetas y botones; el resto se ignora. Prueba táctil en `evidencia/2026-12-16/`.
+- [x] **EG-03 · Frenada y apoyo.** Revisar carrera → freno → guardia de los dos protagonistas. Grabar a velocidad normal y media. El pie plantado debe mantenerse en el piso y la capa asentarse después del torso. Hecho en [PR #2](https://github.com/gavainas/rabbis-in-time/pull/2): al frenar tras 0,18 s de carrera, 100 ms de flexión con los dos pies apoyados (el cuadro de aterrizaje) antes de la guardia; la capa sigue levantada y se asienta después. Video y tiras en `evidencia/2026-12-19/`.

@@ -14,15 +14,27 @@ const strides=[
  [[0,836,650,418,337,1244],[660,836,594,418,939,1249]]
 ]
 const cycle=[0,1,3,2,-1,-2]
+// Same crouch and similar length as the landing (landed > t + .085 ≈ 105 ms).
+// Short taps under brakeAfter seconds of running go straight to guard.
+const brakeTime=.1,brakeAfter=.18
 export function updateMotion(a,d,dx,dz){
  const distance=Math.hypot(dx,dz)
  const air=a.y>0||a.vy>0
  const moving=distance>.0001&&!a.stun&&!a.atk&&!a.grip
+ const wasRunning=a.running
  a.running=moving&&!air
  if(a.running)a.gait=((a.gait??0)+distance/(a.roll>0?4.1:2.35))%1
  else if(!air)a.gait=0
+ // EG-03: stopping after a real run plants both boots in the landing crouch
+ // for a moment instead of jumping from full stride to guard in one frame.
+ const ranFor=a.runFor||0
+ a.runFor=a.running?ranFor+d:0
+ a.brake=Math.max(0,(a.brake||0)-d)
+ if(wasRunning&&!a.running&&ranFor>=brakeAfter)a.brake=brakeTime
+ if(a.running||air||a.stun||a.atk||a.grip)a.brake=0
  // The lining catches up after a change of pace, including a landing.
- const lift=air?Math.min(1.35,.65-a.vy*.09):moving?1:a.atk?.63:0
+ // While braking it keeps trailing, so it settles after the torso has stopped.
+ const lift=air?Math.min(1.35,.65-a.vy*.09):moving?1:a.brake>0?.9:a.atk?.63:0
  // A damped spring lets the hem swing past rest when the player stops.
  a.lift??=0
  a.flutter??=0
@@ -47,7 +59,7 @@ export function drawMotion(c,a,t){
   // Offset the hip while the boots extend, keeping the head on its arc.
   if(a.vy>7.3)bob=12*(a.vy-7.3)
   if(a.vy< -7.2)bob=3*(a.vy+7.2)
- }else if(a.landed>t+.085){
+ }else if(a.landed>t+.085||a.brake>0){
   frame=4
  }else if(a.running||a.roll>0){
   frame=cycle[Math.floor(phase*cycle.length)]
