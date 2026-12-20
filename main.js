@@ -1863,7 +1863,11 @@ sound(120,.55,.17,'sawtooth',800)
 }else a.hold-=d
 return}
 if(dx&&!a.atk)a.dir=dx
-let speed=[4,5,6,4.5][a.i]*(a.atk?.42:1)
+// EG-04: the opening punch cel plants the rear boot, so on the ground the demo
+// only carries the run's momentum into its wind-up. Later combo hits keep
+// following the guard they pushed back, or the chain would whiff.
+const glide=pilot&&a.atk&&a.kind===0&&!a.y&&a.vy===0?Math.max(0,1-(a.len-a.atk)/.1):1
+let speed=[4,5,6,4.5][a.i]*(a.atk?.42*glide:1)
 if(pilot&&a.stride&&a.pending&&a.kind===2&&dx!==-a.dir){
  const strideAt=t=>.5-.5*cos(pi*clamp(t/.15,0,1))
  const t=a.len-a.atk
@@ -2486,8 +2490,14 @@ if(pilot){
   if(leonMode==='live')return
   if(leonMode==='ready'){
    const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
-   if(y<535){pick=x<640?0:1;return}
-   n=x<640?1:2
+   // Solo cuentan los límites visibles que dibuja selection(): tarjetas y botones
+   const hit=(cx,cy,w,h)=>x>=cx&&x<=cx+w&&y>=cy&&y<=cy+h
+   for(let i=0;i<2;i++){
+    const cx=i?892:388
+    if(hit(cx-209,141,465,385)){pick=i;return}
+    if(hit(cx-204,553,416,67)){n=i+1;input('Enter');return}
+   }
+   return
   }
   input('Enter')
  }

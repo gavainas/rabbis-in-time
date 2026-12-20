@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd /home/user/rabbis-in-time)",
+      "Bash(npm ci *)",
+      "Bash(npm ci)",
+      "Bash(python3 build.py)",
+      "Bash(python3 check.py)",
+      "Bash(python3 weight.py)",
+      "Bash(node sweep.cjs)",
+      "Bash(node verify.cjs)",
+      "Bash(node test.cjs)",
+      "Bash(node review.cjs)",
+      "Bash(node weight.cjs *)",
+      "Bash(node evidencia/*)",
+      "Bash(node /tmp/claude-0/*)",
+      "Bash(python3 /tmp/claude-0/*)",
+      "Bash(ln -sf /opt/pw-browsers/chromium /usr/bin/chromium)",
+      "Bash(git fetch *)",
+      "Bash(git checkout *)",
+      "Bash(git merge *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push -u origin claude/*)",
+      "Bash(git push origin claude/*)",
+      "Bash(git push -u --force-with-lease origin claude/*)",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git show *)",
+      "Bash(git stash *)",
+      "Bash(git rev-parse *)",
+      "Bash(gh api *)",
+      "Bash(mkdir *)",
+      "Bash(cp *)",
+      "Bash(ls *)",
+      "Bash(du *)",
+      "Bash(ffmpeg *)"
+    ]
+  }
+}
