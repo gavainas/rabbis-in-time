@@ -1863,7 +1863,11 @@ sound(120,.55,.17,'sawtooth',800)
 }else a.hold-=d
 return}
 if(dx&&!a.atk)a.dir=dx
-let speed=[4,5,6,4.5][a.i]*(a.atk?.42:1)
+// EG-04: the opening punch cel plants the rear boot, so on the ground the demo
+// only carries the run's momentum into its wind-up. Later combo hits keep
+// following the guard they pushed back, or the chain would whiff.
+const glide=pilot&&a.atk&&a.kind===0&&!a.y&&a.vy===0?Math.max(0,1-(a.len-a.atk)/.1):1
+let speed=[4,5,6,4.5][a.i]*(a.atk?.42*glide:1)
 if(pilot&&a.stride&&a.pending&&a.kind===2&&dx!==-a.dir){
  const strideAt=t=>.5-.5*cos(pi*clamp(t/.15,0,1))
  const t=a.len-a.atk
