@@ -1868,12 +1868,15 @@ if(dx&&!a.atk)a.dir=dx
 // following the guard they pushed back, or the chain would whiff.
 const glide=pilot&&a.atk&&a.kind===0&&!a.y&&a.vy===0?Math.max(0,1-(a.len-a.atk)/.1):1
 let speed=[4,5,6,4.5][a.i]*(a.atk?.42*glide:1)
+// EG-05: every recovery cel keeps both boots on the floor, and the hero faces
+// the attack, so on the ground nothing slides after contact or backwards.
+const planted=pilot&&a.atk&&!a.y&&a.vy===0&&(!a.pending||dx===-a.dir)
 if(pilot&&a.stride&&a.pending&&a.kind===2&&dx!==-a.dir){
  const strideAt=t=>.5-.5*cos(pi*clamp(t/.15,0,1))
  const t=a.len-a.atk
  a.x+=a.dir*a.stride*(strideAt(t)-strideAt(t-d))
 }
-a.x+=dx*d*speed;a.z+=dz*d*speed;a.walk=dx||dz?sin(time*14):0
+a.x+=dx*d*(planted?0:speed);a.z+=dz*d*speed;a.walk=dx||dz?sin(time*14):0
 if(press.has(x)&&a.y===0){a.vy=8.9;sound(233,.2,.1,'triangle',641)}
 a.buffer=max(0,(a.buffer||0)-d);a.power=max(0,(a.power||0)-d)
 if(a.cd>0)return
