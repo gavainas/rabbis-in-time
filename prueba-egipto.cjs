@@ -3,7 +3,7 @@
 const {chromium}=require('playwright')
 const fs=require('fs'),os=require('os'),path=require('path')
 const [mode='todos',seeds='1',source='main.js',shots]=process.argv.slice(2)
-const executablePath=process.env.CHROMIUM||(fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':'/usr/bin/chromium')
+const executablePath=require('./navegador.cjs')
 const KEYS=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','KeyC','KeyV'],['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH','KeyJ']]
 const LIMIT=60*600 // diez minutos de juego: desde la v0.10 la campaña completa (22 zonas) dura entre 4 y 6 minutos
 function page(){

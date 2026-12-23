@@ -5,7 +5,7 @@ Para jugar, abrí Rabbis-Jabad.html en Chrome o Edge con aceleración gráfica. 
 
 Para modificar el juego, editá main.js. Instalá las dependencias con npm ci y ejecutá python build.py desde esta carpeta. El resultado se llama Rabbis.html.
 
-Pruebas opcionales para Linux con Chromium en /usr/bin/chromium y Playwright instalado en Node
+Pruebas opcionales con Chromium y Playwright instalado en Node. navegador.cjs busca el navegador en la variable CHROMIUM, después en /usr/bin/chromium y en /opt/pw-browsers/chromium, y si no hay ninguno usa el de Playwright. Ejemplo: CHROMIUM=/ruta/a/chromium node sweep.cjs
 python check.py
 node sweep.cjs
 node verify.cjs

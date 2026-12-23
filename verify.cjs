@@ -1,4 +1,4 @@
 const {chromium}=require('playwright');
-(async()=>{let b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});let p=await b.newPage();p.on('pageerror',console.error);
+(async()=>{let b=await chromium.launch({executablePath:require('./navegador.cjs'),args:['--no-sandbox','--enable-unsafe-swiftshader']});let p=await b.newPage();p.on('pageerror',console.error);
 await p.route('https://game.test/**',r=>r.fulfill({contentType:'text/html',body:require('fs').readFileSync('check.html','utf8')+'<script></script>'}))
 await p.goto('https://game.test/');console.log(await p.evaluate(()=>verify()));for(let j of [-1,4,8]){if(j>=0)await p.evaluate(j=>viewWave(j,j===4?4:1),j);await p.waitForTimeout(950);await p.screenshot({path:'/tmp/v'+j+'.png'})}await b.close()})()
