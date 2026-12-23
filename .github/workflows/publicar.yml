@@ -1,6 +1,7 @@
-# Compila la demo y la publica en GitHub Pages cada vez que algo entra a main.
-# Requiere, una sola vez: Settings → Pages → Build and deployment → Source: «GitHub Actions».
-name: Publicar demo online
+# Prepara la demo para el único sitio online (https://rabbis-nilo-leon.batistutu.chatgpt.site/).
+# Con cada push a main compila y deja el paquete listo como artefacto «sitio» de la ejecución.
+# No publica en GitHub Pages: el sitio es uno solo y se despliega por Sites (ver PUBLICACION.md).
+name: Preparar sitio
 
 on:
   push:
@@ -9,15 +10,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  compilar:
+  preparar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,22 +22,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: python3 build.py
-      - name: Armar el sitio
-        run: |
-          mkdir _site
-          cp web/index.html Leon.html Rabbis.html _site/
-          echo "$(git log -1 --format='%h · %cd' --date=format:'%d/%m/%Y %H:%M') UTC" > _site/version.txt
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - run: python3 preparar-web.py dist
+      - uses: actions/upload-artifact@v4
         with:
-          path: _site
-
-  publicar:
-    needs: compilar
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          name: sitio
+          path: dist
+          retention-days: 14
