@@ -2,7 +2,7 @@
 
 <a id="indice"></a>
 
-**León de Judá · v0.8** · [Shushán](SHUSHAN.md) · [Descargar v0.7](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Pendientes](PENDIENTES.md) · [Campaña 3D](#original)
+**León de Judá · v0.9** · [Judea](JUDEA.md) · [Shushán](SHUSHAN.md) · [Descargar v0.7](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Pendientes](PENDIENTES.md) · [Campaña 3D](#original)
 
 Las **cuatro zonas de Egipto son jugables**. La tabla indica qué tiene cada una y qué falta revisar. Elegí una fila para abrir su checklist.
 
@@ -95,7 +95,7 @@ Revisión del 16 de diciembre de 2026 sobre [8f93a4d](https://github.com/gavaina
 <a id="original"></a>
 ## Campaña 3D · El lado B
 
-Estos diez tramos pertenecen a `Rabbis.html`. La columna de la derecha permite comparar qué contenido llegó a la demo ilustrada. Las épocas posteriores a Shushán quedan como referencia para la siguiente etapa.
+Estos diez tramos pertenecen a `Rabbis.html`. La columna de la derecha permite comparar qué contenido llegó a la demo ilustrada. Las épocas posteriores a Judea quedan como referencia para la siguiente etapa.
 
 | Tramo | Objetivo o mecánica en la campaña 3D | En León de Judá |
 |---|---|---|
@@ -104,7 +104,7 @@ Estos diez tramos pertenecen a `Rabbis.html`. La columna de la derecha permite c
 | 03 · La guardia del Jacal | Esquivar la carga del capitán y contraatacar | El capitán solo está en 3D |
 | 04 · El faraón | Lanzar guardias en las ventanas del escudo | [Palacio](#palacio) con plagas y tres impactos, sin ese escudo |
 | 05 · Shushán | Reconocer al verdadero Hamán por la sombra | Tres zonas y combate final. Pista de sombras pendiente |
-| 06 · Judea | Superar la guardia de Antíoco | Solo en 3D |
+| 06 · Judea | Superar la guardia de Antíoco | Tres zonas y jefe con escudo |
 | 07 · Roma | Esquivar las tres marcas del Prefecto | Solo en 3D |
 | 08 · Jerusalén medieval | Evitar el salto del Relojero | Solo en 3D |
 | 09 · Presente alterado | Variar los golpes contra la Inspectora | Solo en 3D |

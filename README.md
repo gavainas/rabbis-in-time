@@ -1,6 +1,6 @@
 # Rabbis in Time · León de Judá
 
-**[Jugar online](https://rabbis-nilo-leon.batistutu.chatgpt.site/) · [Empezar en Shushán](https://rabbis-nilo-leon.batistutu.chatgpt.site/#shushan)** · v0.8 · [Publicación compartida](PUBLICACION.md)
+**[Jugar online](https://rabbis-nilo-leon.batistutu.chatgpt.site/) · [Empezar en Shushán](https://rabbis-nilo-leon.batistutu.chatgpt.site/#shushan) · [Empezar en Judea](https://rabbis-nilo-leon.batistutu.chatgpt.site/#judea)** · v0.9 · [Publicación compartida](PUBLICACION.md)
 
 **[Índice de niveles y checklist](NIVELES.md)** · [Descargar la demo ilustrada v0.7](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Video de movimiento](Movimiento-v062.mp4)
 
@@ -35,6 +35,10 @@ La versión jugable usa Three.js. El próximo objetivo propuesto es una demo de 
 
 ## Shushán · v0.8
 
-Tras compilar, abrí Leon.html. Pulsá 5 en la selección para alternar entre Egipto y las calles de Shushán. Elegí con las flechas y arrancá con Enter o 2. También se llega al terminar el cruce del Mar Rojo. Superá las calles y la puerta avanzando a la derecha. En el patio vencé a Hamán y sus dobles en tres rondas.
+Tras compilar, abrí Leon.html. Pulsá 5 en la selección para elegir Egipto, Shushán o Judea. Elegí con las flechas y arrancá con Enter o 2. También se llega al terminar el cruce del Mar Rojo. Superá las calles y la puerta avanzando a la derecha. En el patio vencé a Hamán y sus dobles en tres rondas.
 
 El ZIP de la versión 0.7 no incluye este cambio. Ver [diseño y arte pendiente](SHUSHAN.md). Con Playwright y Chromium disponibles, ejecutá `node prueba-shushan.cjs` después de compilar.
+
+## Judea · v0.9
+
+[Seis oleadas, tres escenarios y Antíoco](JUDEA.md). Tras vencer a Hamán, avanzá hacia la derecha.

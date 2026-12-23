@@ -35,8 +35,8 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 | Nivel | Estado | Próximo paso |
 |---|---|---|
 | Egipto | Jugable, en revisión | Cerrar el recorrido y definir la salida del Mar Rojo |
-| Shushán | Tres zonas jugables | Arte provisorio. Seguir con Judea antes de los puzzles |
-| Judea | Pendiente | Revisar «La silla junto a la ventana» |
+| Shushán | Tres zonas jugables | Arte provisorio. Avanzar hacia Judea tras vencer a Hamán |
+| Judea | [Tres zonas jugables](JUDEA.md) | Arte provisorio. Continuar con Roma |
 | Roma | Pendiente | Revisar «El que vuelve» |
 | Jerusalén | Pendiente | Revisar «Cuatro segundos» |
 | Terminal | Pendiente | Revisar «Dos boletos de vuelta» |
