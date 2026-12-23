@@ -68,7 +68,7 @@ Revisión del 16 de diciembre de 2026 sobre [8f93a4d](https://github.com/gavaina
 - [x] Lanzamiento con C para J1, H para J2 o «Agarrar» y «Lanzar» en pantalla.
 - [x] Granizo, langostas y oscuridad. La franja avisa antes de hacer daño y permite saltar o salir de la zona.
 - [x] **Probado · EG-07** · Cada lanzamiento válido descuenta una vida, también con los dos jugadores lanzando casi al mismo tiempo, y el paso al mar ocurre una sola vez. El acierto se anuncia en pantalla ([prueba](evidencia/2026-12-23/lanzar.cjs)).
-- [ ] **Por probar · EG-08** · Distinguir las tres plagas y el área de peligro aunque los personajes se superpongan.
+- [x] **Probado · EG-08** · Granizo, langostas y oscuridad se distinguen por forma y movimiento, y el área de peligro se ve aunque los dos personajes estén superpuestos ([antes y ahora](evidencia/2026-12-23/EG-08-plagas.jpg)).
 
 [Ver escenario](arte/palacio.png) · [Ver lanzamiento](Lanzamiento-v06.gif) · [Reglas del jefe](main.js#L2214-L2239)
 

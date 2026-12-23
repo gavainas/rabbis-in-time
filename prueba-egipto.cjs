@@ -5,7 +5,7 @@ const fs=require('fs'),os=require('os'),path=require('path')
 const [mode='todos',seeds='1',source='main.js',shots]=process.argv.slice(2)
 const executablePath=process.env.CHROMIUM||(fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':'/usr/bin/chromium')
 const KEYS=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','KeyC','KeyV'],['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH','KeyJ']]
-const LIMIT=60*240 // cuatro minutos de juego
+const LIMIT=60*600 // diez minutos de juego: desde la v0.10 la campaña completa (22 zonas) dura entre 4 y 6 minutos
 function page(){
  const extra='\nwindow.__see=()=>({mode:leonMode,chapter,travel,crown,ward:typeof ward==="undefined"?0:ward,hazard:hazard&&{...hazard},heroes:heroes.map(a=>({i:a.i,x:a.x,z:a.z,y:a.y,hp:a.hp,mp:a.mp,cd:a.cd,dir:a.dir,grip:!!a.grip})),foes:foes.filter(e=>e.hp>0&&!e.fly&&!e.caught).map(e=>({x:e.x,z:e.z,wind:e.wind,captain:!!e.captain}))})\n'
  const out=require(path.resolve('node_modules/esbuild')).buildSync({stdin:{contents:fs.readFileSync(source,'utf8')+extra,resolveDir:process.cwd(),sourcefile:'juego.js'},bundle:true,minify:true,write:false}).outputFiles[0].text
