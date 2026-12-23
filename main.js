@@ -1914,8 +1914,11 @@ a.root.scale.setScalar(1+t*t*(boss?1:3))
 if(!a.fly){a.root.visible=false;a.hp=0;a.dead=.001;if(objective()&&step===4){goal++;award()}score+=500;shake=.24;sound(225,.36,.34,'sawtooth',30)
 if(pilot&&chapter===2&&crown>0){
  // Each hit raises a longer ward: one, two and then three plagues to survive.
- if(ward)notice='¡EL ESCUDO LO PROTEGE!',cue=time+1.3
- else{crown--;ward=4-crown;recoil=.77;hazard=null;curse=.85;score+=1000}
+ // EG-07: a valid throw says so. A second guard landing while the pharaoh still
+ // reels (two players throwing together) keeps that message instead of the shield's.
+ if(ward){if(recoil<=0)notice='¡EL ESCUDO LO PROTEGE!',cue=time+1.3}
+ else{crown--;ward=4-crown;recoil=.77;hazard=null;curse=.85;score+=1000
+  notice=crown?'¡LE DISTE AL FARAÓN!  ·  '+crown+' / 3':'¡EL FARAÓN CAE!';cue=time+1.5}
 }
 if(boss&&boss.shield>0){pop(boss,'¡BLOQUEO!')}
 else if(boss){boss.hp--;boss.stun=.52;boss.wind=0;boss.cd=0;boss.shield=5.8;boss.round=0;say(['¡Shalom, Faraón!','¡Uno más!','¡Dos más!'][boss.hp],1.5)}

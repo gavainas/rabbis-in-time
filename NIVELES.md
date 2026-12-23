@@ -67,7 +67,7 @@ Revisión del 16 de diciembre de 2026 sobre [8f93a4d](https://github.com/gavaina
 - [x] Faraón con tres vidas, reacción al impacto y guardias de reemplazo.
 - [x] Lanzamiento con C para J1, H para J2 o «Agarrar» y «Lanzar» en pantalla.
 - [x] Granizo, langostas y oscuridad. La franja avisa antes de hacer daño y permite saltar o salir de la zona.
-- [ ] **Por probar · EG-07** · Cada lanzamiento válido descuenta una vida. Repetir con los dos jugadores lanzando casi al mismo tiempo y verificar el paso al mar una sola vez.
+- [x] **Probado · EG-07** · Cada lanzamiento válido descuenta una vida, también con los dos jugadores lanzando casi al mismo tiempo, y el paso al mar ocurre una sola vez. El acierto se anuncia en pantalla ([prueba](evidencia/2026-12-23/lanzar.cjs)).
 - [ ] **Por probar · EG-08** · Distinguir las tres plagas y el área de peligro aunque los personajes se superpongan.
 
 [Ver escenario](arte/palacio.png) · [Ver lanzamiento](Lanzamiento-v06.gif) · [Reglas del jefe](main.js#L2214-L2239)
