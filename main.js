@@ -1806,7 +1806,9 @@ if(k>=5){a.vx=a.dir*3.5;a.inv=max(a.inv,.17);sound(90,.22,.14,'triangle',480)}
 function connect(a,k,range){
 let special=k===4
 if(pilot){
- if(!special)range+=k===2?kits[a.i].kickReach:kits[a.i].reach
+ // EG-06: the cross also covers the step the jab just pushed the guard back,
+ // or Bórem's standing combo whiffs its second hit.
+ if(!special)range+=k===2?kits[a.i].kickReach:kits[a.i].reach+(k===1?kits[a.i].push:0)
  for(const jar of jars)if(!jar.broken&&near(a,jar,range,special?3:1.13)&&(special||a.dir*(jar.x-a.x)>-.52)){
   jar.broken=true;loot.push({x:jar.x,z:jar.z,power:jar.power});score+=100
   thud(jar,a.dir,true);sound(680,.17,.12,'square',85)
