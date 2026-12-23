@@ -2427,18 +2427,51 @@ function backdrop(d){
  if(travel){paint(chapter+1,W-travel);bar(W-travel-6,0,12,H,ink);bar(W-travel-2,0,4,H,gold)}
  return view
 }
-function warning(){
- const {bar,oval}=art2
+// EG-08: each plague has its own silhouette and motion, and the danger zone is
+// drawn twice: tinted on the floor under the fighters and outlined above them,
+// so it stays readable when both players stand inside it.
+function plagueZone(){
  const {x,z,t,vertical}=hazard
- const left=vertical?640+x*74-118:0,top=vertical?411:539+31*z-37,w=vertical?236:W,h=vertical?246:74
- bar(left,top,w,h,sin(t*24)>0?'#fa133993':'#b5004266')
- c.strokeStyle='#ffeb90';c.lineWidth=4;c.strokeRect(left,top,w,h)
- for(let i=0;i<29;i++){
-  const u=left+(i*93+time*39)%w,v=top+((i*23+time*150)%h)
-  if(crown===3)oval(u,v,6,9,'#baffff')
-  else if(crown===2){oval(u,v,9,4,ink);oval(u-3,v-4,5,3,gold)}
-  else oval(u,v,12,6,'#180a32')
+ return vertical?[640+x*74-118,411,236,246]:[0,539+31*z-37,W,74]
+}
+function warning(){
+ const {bar}=art2
+ const [left,top,w,h]=plagueZone()
+ bar(left,top,w,h,crown===1?'#12052e99':sin(hazard.t*24)>0?'#fa133993':'#b5004266')
+}
+function plagueOver(){
+ const {oval}=art2
+ const [left,top,w,h]=plagueZone(),late=hazard.t<.3,u=1-hazard.t/1.28
+ c.save()
+ c.beginPath();c.rect(left,top-(hazard.vertical?0:150),w,h+(hazard.vertical?0:150));c.clip()
+ if(crown===3){
+  // Hail: round stones dropping straight down, bursting on the floor line.
+  for(let i=0;i<40;i++){
+   const px=left+(i*97+i*i*13)%w,fall=(time*2.4+i*.137)%1,py=top-150+(h+150)*fall
+   if(hazard.vertical||py<top+h-8){oval(px,py+2,10,10,'#5d7c9a');oval(px,py,10,10,'#e9ffff');oval(px-3,py-3,4,4,white)}
+   else{c.globalAlpha=.8;c.beginPath();c.ellipse(px,top+h-6,10+12*fall,4,0,0,7);c.strokeStyle='#e9ffff';c.lineWidth=2;c.stroke();c.globalAlpha=1}
+  }
+ }else if(crown===2){
+  // Locusts: a swarm crossing sideways in waves, wings beating.
+  for(let i=0;i<18;i++){
+   const drift=(time*.9+i*.071)%1,px=left+w*drift,py=top+h*((i*.383)%1)+18*sin(time*5+i)
+   const flap=sin(time*42+i)*.5+.5
+   c.save();c.translate(px,py);c.rotate(.25*sin(time*5+i));c.scale(1.7,1.7)
+   oval(0,0,12,4,'#3d5a12');oval(10,-1,4,3,ink);oval(-6,4,7,2,'#3d5a12')
+   c.globalAlpha=.8;oval(-2,-5-5*flap,9,3+3*flap,'#f6e7a6');oval(3,-4-4*flap,8,2+3*flap,'#f6e7a6')
+   c.restore()
+  }
+ }else{
+  // Darkness: slow curls of shadow gathering over the strip.
+  for(let i=0;i<9;i++){
+   const px=left+w*((i*.121+time*.04)%1),py=top+h*((i*.57)%1),r=26+18*sin(time*1.3+i)+30*u
+   c.globalAlpha=.55;oval(px,py,r*1.6,r*.7,'#0c0420');c.globalAlpha=1
+  }
  }
+ c.restore()
+ c.save();c.setLineDash(late?[]:[16,10]);c.lineDashOffset=-time*60
+ c.strokeStyle=late?red:'#ffeb90';c.lineWidth=late?6:4;c.strokeRect(left,top,w,h)
+ c.restore()
 }
 function leonFrame(d){
  if(leonMode==='live'){
@@ -2563,6 +2596,7 @@ function leonFrame(d){
   txt(b.s,0,-107+95*b.t,30,white,'center','A',5)
  })
  c.restore()
+ if(chapter===2&&hazard)plagueOver()
  if(!chapter&&!travel)foreground()
  for(const a of heroes)if(a.grip){
   drawFlight(c,a.grip,view)
