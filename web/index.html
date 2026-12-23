@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rabbids in Time · Jugar online</title>
+<style>
+ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#100c21;color:#fff5df;font:18px/1.45 system-ui,sans-serif}
+ main{max-width:640px;padding:32px 22px;text-align:center}
+ h1{margin:0 0 4px;font-size:40px;color:#ffcc49;letter-spacing:.02em}
+ p{margin:10px 0}
+ a.play{display:block;margin:22px 0 10px;padding:18px;border-radius:14px;background:#ffcc49;color:#0b0e29;font-size:24px;font-weight:800;text-decoration:none}
+ a.alt{color:#45f1df}
+ table{margin:18px auto;border-collapse:collapse;font-size:15px}
+ td,th{padding:4px 12px;border-bottom:1px solid #ffffff22}
+ small{display:block;margin-top:18px;color:#fff5df99}
+</style>
+<main>
+ <h1>Rabbids in Time</h1>
+ <p>León de Judá · demo ilustrada con Bórem y Shlomi</p>
+ <a class="play" href="Leon.html">Jugar la demo</a>
+ <p>La primera vez tarda unos segundos en cargar: los dibujos vienen dentro de la página.</p>
+ <table>
+  <tr><th>Acción</th><th>J1</th><th>J2</th></tr>
+  <tr><td>Mover</td><td>Flechas</td><td>WASD</td></tr>
+  <tr><td>Combo</td><td>Z</td><td>F</td></tr>
+  <tr><td>Salto</td><td>X</td><td>G</td></tr>
+  <tr><td>Agarrar y lanzar</td><td>C</td><td>H</td></tr>
+  <tr><td>Poder</td><td>V</td><td>J</td></tr>
+ </table>
+ <p>Enter juega solo y 2 suma al segundo jugador en el mismo teclado. Esc pausa y R vuelve al selector. En el celular, tocá un retrato y después «Jugar solo».</p>
+ <p><a class="alt" href="Rabbis.html">Campaña 3D original</a> · <a class="alt" href="https://github.com/gavainas/rabbis-in-time">Código y pendientes</a></p>
+ <small>Se actualiza sola con cada cambio que entra a main. Versión: <span id="v">—</span></small>
+</main>
+<script>fetch('version.txt').then(r=>r.ok?r.text():'').then(t=>{if(t)document.getElementById('v').textContent=t.trim()})</script>
