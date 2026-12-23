@@ -35,7 +35,7 @@ Las hojas carrera.png, agil.png y reaccion.png se generaron a partir de los dise
 
 Movimiento-v062.mp4 muestra la partida cooperativa a velocidad normal y después ampliada a media velocidad. Para repetirla, seleccioná dos jugadores, avanzá con flecha derecha y D, saltá con X y G, soltá las direcciones antes de aterrizar, mantené Z y F y terminá con V y J.
 
-## En desarrollo · Dos maneras de pelear y oleadas
+## v0.7 · Dos maneras de pelear y oleadas
 
 | | Bórem antes | Bórem ahora | Shlomi antes | Shlomi ahora |
 |---|---|---|---|---|

@@ -2519,7 +2519,7 @@ function selection(){
  const {bar,local,nile,oval}=art2
  nile(time,0,0);bar(0,0,W,H,'#1a082856')
  bar(0,0,W,115,'#140e26ee')
- txt('EGIPTO    /    V0.6.3',640,25,22,gold,'center','B')
+ txt('EGIPTO    /    V0.7',640,25,22,gold,'center','B')
  txt('ELEGÍ TU RABINO',640,75,55,white)
  for(let i=0;i<2;i++){
   const x=i?892:388,color=i?aqua:'#ff4a3c'

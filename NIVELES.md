@@ -2,7 +2,7 @@
 
 <a id="indice"></a>
 
-**León de Judá · v0.6.3** · [Descargar la demo](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Pendientes](PENDIENTES.md) · [Campaña 3D](#original)
+**León de Judá · v0.7** · [Descargar la demo](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Pendientes](PENDIENTES.md) · [Campaña 3D](#original)
 
 Las **cuatro zonas de Egipto son jugables**. La tabla indica qué tiene cada una y qué falta revisar. Elegí una fila para abrir su checklist.
 
