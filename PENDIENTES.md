@@ -36,11 +36,11 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 |---|---|---|
 | Egipto | Jugable, en revisión | Cerrar el recorrido y definir la salida del Mar Rojo |
 | Shushán | Tres zonas jugables | Arte provisorio. Avanzar hacia Judea tras vencer a Hamán |
-| Judea | [Tres zonas jugables](JUDEA.md) | Arte provisorio. Continuar con Roma |
-| Roma | Pendiente | Revisar «El que vuelve» |
-| Jerusalén | Pendiente | Revisar «Cuatro segundos» |
-| Terminal | Pendiente | Revisar «Dos boletos de vuelta» |
-| La Grieta | Pendiente | Revisar «La última pieza» y el epílogo |
+| Judea | [Tres zonas jugables](JUDEA.md) | Arte provisorio. Avanzar hacia Roma tras vencer a Antíoco |
+| Roma | [Tres zonas jugables](EPOCAS.md) | Arte propio del jefe pendiente · Prefecto |
+| Jerusalén | [Tres zonas jugables](EPOCAS.md) | Arte propio del jefe pendiente · Relojero |
+| Terminal | [Tres zonas jugables](EPOCAS.md) | Arte propio del jefe pendiente · Inspectora |
+| La Grieta | [Tres zonas jugables](EPOCAS.md) | Arte propio del jefe pendiente · Coleccionista |
 
 - [ ] **CAM-01 · Identidad.** Verificar en la versión compartida el título Rabbids in Time en selector, pestaña y descarga. Conservar el acceso anterior.
 - [ ] **EG-14 · Alcance de Egipto.** Comparar el guion con muelle, mercado, palacio y Mar Rojo. Acordar si esas cuatro zonas completan el nivel, la duración objetivo, cómo se enseña el lanzamiento contra el faraón y qué escena conecta con Shushán.

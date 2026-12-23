@@ -1757,6 +1757,7 @@ rect(x,y,3+j%6,2+j%4,j%3?'#663423':'#ffe496')}
 c.restore()}}
 function hit(a,d,dir,force=.33){
 if(a.inv>0||a.hp<=0||a.fly||a===boss||a.caught)return
+if(a.leader&&a.mark&&(a.mark.shadow||a.mark.leap))return
 if(a.antiochus&&dir===-a.dir&&(a.wind>0||a.dash>0)){pop(a,'¡ESCUDO!',aqua);return}
 if(step<4&&a===chief&&(a.dash>0||a.wind>0)){pop(a,'¡BLOQUEO!',aqua);return}
 rings=rings.filter(o=>o.source!==a);a.air=0
@@ -1818,6 +1819,11 @@ if(pilot){
 for(let b of foes){
 if(b===boss||b.fly||b.caught||b.hp<=0)continue
 if(near(a,b,range,special?3:1.13)&&(special||a.dir*(b.x-a.x)>-.52)){
+if(b.leader==='INSPECTORA'){
+ const current=style(k,special)
+ if(b.memory===current){pop(b,'¡BLOQUEO!',aqua);continue}
+ if(!b.inv)b.memory=current
+}
 if(b===chief&&step>=4){
 let style=special?2:k===2?1:0
 if((b.guard&&b.dir*(a.x-b.x)>0)||(mode===4&&b.last===style)||b.y>1){pop(b,'¡BLOQUEO!',aqua);continue}
@@ -1922,9 +1928,10 @@ if(boss&&boss.shield>0){pop(boss,'¡BLOQUEO!')}
 else if(boss){boss.hp--;boss.stun=.52;boss.wind=0;boss.cd=0;boss.shield=5.8;boss.round=0;say(['¡Shalom, Faraón!','¡Uno más!','¡Dos más!'][boss.hp],1.5)}
 else say('¡Hasta la vista, javer!',1)}
 return}
-if(a.stun>0)return
+if(a.stun>0&&!a.leader)return
 let target=heroes.filter(b=>b.hp>0).sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z))[0]
 if(!target)return
+if(a.leader&&(moveBoss(a,target,d,heroes,hit)||a.stun>0))return
 if(step>=4&&a===chief)return pattern(a,d,target)
 if(a!==boss&&a!==chief&&tactic(a,target,d))return
 let dx=target.x-a.x,dz=target.z-a.z,jack=a.i===6||a.antiochus
@@ -2224,6 +2231,8 @@ let hazard=null,curse=3,recoil=0,jars=[],nextStrike=0,duo=0,opening=0
 const hordes=3
 let horde=1,ward=0,notice='',cue=0
 import {drawPlaza,drawBasket} from './shushan.js'
+import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
+import {panorama} from './panorama.js'
 import {judea} from './judea.js'
 const oliveIndex=7,windowIndex=8,templeIndex=9
 const wavesHere=()=>chapter>=oliveIndex?2:hordes
@@ -2253,9 +2262,11 @@ function persianGroup(){
   }else e.evade=chapter===gateIndex&&j%2===1
  }
 }
-const starts=[0,plazaIndex,oliveIndex]
-let startAt=location.hash==='#judea'?2:location.hash==='#shushan'?1:0
-const places=['MUELLE DEL NILO','EL MERCADO','EL FARAÓN','MAR ROJO',...districts,'LOS OLIVOS','LA VENTANA','ATRIO DE JUDEA']
+const starts=[0,plazaIndex,oliveIndex,...erasFinales.map((_,i)=>first+i*3)]
+const startNames=['EGIPTO','SHUSHÁN','JUDEA',...erasFinales.map(e=>e.name)]
+const hashes=['egipto','shushan','judea',...erasFinales.map(e=>e.id)]
+let startAt=Math.max(0,hashes.indexOf(location.hash.slice(1)))
+const places=['MUELLE DEL NILO','EL MERCADO','EL FARAÓN','MAR ROJO',...districts,'LOS OLIVOS','LA VENTANA','ATRIO DE JUDEA',...erasFinales.flatMap(e=>e.areas)]
 function resetLeon(){
  clear();n=1;choices=[0,1];duel=false;score=step=wave=scroll=0
  burst=[];chief=null;leonMode='ready';start()
@@ -2276,7 +2287,10 @@ function enterEgypt(index){
   const e=foes[j];e.x=[-.48,3.6,5.65,1.7,6.8][j];e.z=[1,-2.45,2.6,-.45,-1.45][j]
   e.flank=j===1;e.side=-1;e.evade=index===1&&j%2
  }
- if(index>=oliveIndex){
+ if(index>=first){
+  notice=lateGroup(index,foes,n,horde);cue=time+1.55
+  if((index-first)%3===1)jars=[{x:-6,z:2},{x:5,z:-2,power:true}]
+ }else if(index>=oliveIndex){
   judeanGroup()
   notice=['JUDEA  ·  JANUCÁ','LA SILLA JUNTO A LA VENTANA','¡ABRÍ PASO AL ATRIO!'][index-oliveIndex]
   cue=time+2
@@ -2300,7 +2314,8 @@ function reinforce(){
   if(last&&!j){e.captain=true;e.total=e.hp=150;e.evade=false}
  }
  notice=last?'¡LLEGA EL CAPITÁN!':'OLEADA '+horde+' / '+hordes;cue=time+1.8
- if(chapter>=oliveIndex){
+ if(chapter>=first)notice=lateGroup(chapter,foes,n,horde)
+ else if(chapter>=oliveIndex){
   judeanGroup()
   if(chapter===templeIndex)notice='¡ANTÍOCO!'
  }else if(chapter>=plazaIndex){
@@ -2338,7 +2353,7 @@ function advanceEgypt(d){
  }
  if(foes.length)return
  if(horde<wavesHere()){reinforce();return}
- if(chapter===templeIndex){
+ if(chapter===finalZone){
   cue=0;score+=1500;leonMode='finished';sound(392,.8,.19,'triangle',784)
   return
  }
@@ -2371,7 +2386,8 @@ function backdrop(d){
  let view=0
  function paint(i,x){
   c.save();c.translate(x,0);c.beginPath();c.rect(0,0,W,H);c.clip()
-  if(i>=oliveIndex)judea(c,i-oliveIndex,time)
+  if(i>=first)panorama(c,i-first,time)
+  else if(i>=oliveIndex)judea(c,i-oliveIndex,time)
   else if(i>=plazaIndex)drawPlaza(c,i-plazaIndex)
   else if(!i)view=nile(time,heroes[0].x,leonMode==='live'?d:0)||0
   else{
@@ -2427,7 +2443,7 @@ function leonFrame(d){
   if(freeze>0&&!press.size)freeze-=d;else tick(d)
   // Keep a small gap for the illustrated silhouettes in the same lane.
   for(const hero of heroes)if(hero.hp>0)for(const guard of foes){
-   if(hero.grip||hero.roll>0||hero.y>.3||guard.fly||guard.dead||guard.caught||guard.dash>0||abs(hero.z-guard.z)>.8)continue
+   if(hero.grip||hero.roll>0||hero.y>.3||guard.fly||guard.dead||guard.caught||guard.dash>0||guard.mark||abs(hero.z-guard.z)>.8)continue
    const dx=guard.x-hero.x,side=Math.sign(dx)||hero.dir
    if(abs(dx)<leonSpacing){
     guard.x=clamp(hero.x+side*leonSpacing,-7.25,7.25)
@@ -2467,6 +2483,7 @@ function leonFrame(d){
    for(let i=-11;i<=11;i+=11)path('M'+i+' -9l-5 11',null,3,'#993916')
   })
  }
+ for(const e of foes)if(e.mark&&e.hp>0)marker(c,e.mark)
  for(const e of foes)if(e.antiochus&&e.wind>0&&e.hp>0){
   const x=X(e),y=Y(e)
   bar(x,y-26,e.dir*373,52,'#d72848aa')
@@ -2575,14 +2592,32 @@ function leonFrame(d){
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
  let hint=chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ const leader=foes.find(e=>e.leader&&e.hp>0)
+ if(leader){
+  const action=leader.mark?(leader.mark.leap?'¡SALÍ DEL RECUADRO!':leader.mark.shadow?'¡SALÍ DE LA SOMBRA!':'¡MOVETE DE COSTADO!'):
+   leader.memory?'BLOQUEA '+leader.memory:leader.phase?'FASE '+leader.phase+' / 3':''
+  hint=leader.leader+(action?'   ·   '+action:'')
+  bar(468,136,344,11,ink);bar(471,139,338*leader.hp/leader.total,5,red)
+ }
  if(foes.some(e=>e.antiochus&&e.wind>0))hint='¡CAMBIÁ DE FILA!'
  if(hint)txt(hint,640,115,25,white,'center','B',6)
- if(cue>time)txt(notice,640,205,52,gold,'center','A',8)
+ if(cue>time){
+  if(chapter>=first){
+   bar(422,149,436,53,'#151129ee');bar(422,200,436,3,gold)
+   txt(notice,640,174,32,gold,'center','A',4)
+  }else txt(notice,640,205,52,gold,'center','A',8)
+ }
  bar(0,670,1280,50,'#130f25f5')
  txt(n===1?'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar':'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
  if(leonMode!=='live'){
   bar(343,236,594,149,'#16132cf2');bar(343,236,594,4,gold)
-  txt(leonMode==='pause'?'PAUSA':leonMode==='lost'?'CAÍSTE EN COMBATE':'¡JUDEA LIBERADA!',640,287,43,gold)
+  txt(leonMode==='pause'?'PAUSA':leonMode==='lost'?'CAÍSTE EN COMBATE':'¡VOLVIMOS A CASA!',640,287,43,gold)
+  if(leonMode==='finished'){
+   bar(285,396,710,117,'#16132cf2')
+   txt('MONTEVIDEO   ·   CUATRO SEGUNDOS DE CINTA',640,419,20,gold,'center','B')
+   txt('Dani   «¿Desde dónde arrancamos?»',640,454,26,white,'center','B')
+   txt('Flash   «Desde donde te guste. Yo te sigo.»',640,487,26,aqua,'center','B')
+  }
   const resume=touchHints?'Tocá para seguir':'Enter para seguir'
   const retry=touchHints?'Tocá para reintentar   •   Reiniciar para elegir':'Enter para reintentar   •   R para elegir'
   const back=touchHints?'Tocá para volver':'Enter para volver'
@@ -2593,7 +2628,7 @@ function selection(){
  const {bar,local,nile,oval}=art2
  nile(time,0,0);bar(0,0,W,H,'#1a082856')
  bar(0,0,W,115,'#140e26ee')
- txt('V0.9    /    '+['EGIPTO','SHUSHÁN','JUDEA'][startAt]+'    ·    TOCÁ O PULSÁ 5 PARA CAMBIAR',640,25,22,gold,'center','B')
+ txt('V0.10    /    '+startNames[startAt]+'    ·    TOCÁ O PULSÁ 5 PARA CAMBIAR',640,25,22,gold,'center','B')
  txt('ELEGÍ TU RABINO',640,75,55,white)
  for(let i=0;i<2;i++){
   const x=i?892:388,color=i?aqua:'#ff4a3c'
@@ -2626,6 +2661,10 @@ if(pilot){
  // Follow the last input on hybrid devices, including the on-screen pad.
  window.addEventListener('pointerdown',e=>{touchHints=e.pointerType==='touch'||e.pointerType==='pen'},true)
  window.addEventListener('keydown',()=>{touchHints=false},true)
+ window.addEventListener('hashchange',()=>{
+  const idx=hashes.indexOf(location.hash.slice(1))
+  if(idx>=0){startAt=idx;resetLeon()}
+ })
  resetLeon()
  mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip)
  ui.onclick=e=>{
@@ -2634,7 +2673,7 @@ if(pilot){
    const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
    // Solo cuentan los límites visibles que dibuja selection(): tarjetas y botones
    const hit=(cx,cy,w,h)=>x>=cx&&x<=cx+w&&y>=cy&&y<=cy+h
-   if(hit(370,0,540,50)){input("Digit5");return}
+   if(hit(300,0,680,50)){input("Digit5");return}
    for(let i=0;i<2;i++){
     const cx=i?892:388
     if(hit(cx-209,141,465,385)){pick=i;return}

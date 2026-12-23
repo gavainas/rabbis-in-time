@@ -2,9 +2,9 @@
 
 La fuente común de Claude y Codex es `gavainas/rabbis-in-time`, rama `main`. Antes de trabajar, actualizar las referencias, revisar cambios y PR abiertos y elegir un pendiente libre. Antes de integrar, volver a comparar con main. Si se movió, incorporar los cambios y repetir las pruebas afectadas. Nunca forzar el push. Documentar la entrega y guardar las capturas en este repositorio.
 
-## Pruebas de la v0.9
+## Pruebas de la v0.10
 
-Desde la raíz ejecutar `npm ci`, `python3 build.py` y, con Playwright y Chromium disponibles, `node prueba-shushan.cjs`. La prueba coloca al jugador al final del mar, verifica el acceso directo con 5, derrota y reintento, y acelera el combate con movimientos y golpes simulados. Comprueba quince oleadas entre Shushán y Judea en individual y cooperativo. Correr también `node prueba-judea.cjs` para verificar el escudo. No simula una partida completa desde el Nilo. Para la campaña original ejecutar `python3 check.py`, `node sweep.cjs` y `node verify.cjs`. Esperar ocho victorias y todos los indicadores verdaderos.
+Desde la raíz ejecutar `npm ci`, `python3 build.py` y, con Playwright y Chromium disponibles, `node prueba-shushan.cjs`. La prueba coloca al jugador al final del mar, verifica el acceso directo con 5, derrota y reintento, y acelera el combate con movimientos y golpes simulados. Comprueba 39 oleadas entre Shushán y La Grieta en individual y cooperativo. Correr también `node prueba-judea.cjs` para verificar el escudo y `node prueba-epocas.cjs` para los cuatro últimos jefes. No simula una partida completa desde el Nilo. Para la campaña original ejecutar `python3 check.py`, `node sweep.cjs` y `node verify.cjs`. Esperar ocho victorias y todos los indicadores verdaderos.
 
 ## Enlace y actualización
 

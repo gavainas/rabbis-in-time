@@ -32,7 +32,13 @@ const read=file=>fs.readFileSync(file,'utf8')
    return [leonMode,foes.length,horde,score]
   },
   lose:()=>heroes.forEach(a=>a.hp=0),
-  exit:()=>{heroes[0].x=5.1}
+  exit:()=>{
+   heroes[0].x=5.1
+   held.add('ArrowRight')
+   const prev=chapter
+   for(let j=0;j<140&&chapter===prev;j++)leonFrame(1/60,true)
+   held.clear()
+  }
  }`
  const js=require('esbuild').buildSync({stdin:{contents:code,resolveDir:process.cwd()},bundle:true,minify:true,write:false}).outputFiles[0].text
  const html=read('Leon.html').replace(read('game.js'),()=>js)
@@ -56,9 +62,9 @@ const read=file=>fs.readFileSync(file,'utf8')
   await page.waitForFunction(()=>testPlaza.info()[4]==='lost')
   await press('Enter')
   assert.deepEqual(await info(),[4,n,1,n+2,'live',false])
-  for(const zone of [4,5,6,7,8,9]){
-   await page.waitForTimeout(350)
-   await page.screenshot({path:'/tmp/shushan-'+zone+'-'+n+'.png'})
+  for(const zone of Array.from({length:18},(_,i)=>4+i)){
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+   if(process.env.CAPTURAS)await page.screenshot({path:'/tmp/shushan-'+zone+'-'+n+'.png'})
    const total=zone>=7?2:3
    for(let wave=1;wave<=total;wave++){
     const before=await info()
@@ -68,15 +74,13 @@ const read=file=>fs.readFileSync(file,'utf8')
     assert.equal(before[5],zone===6||wave===total)
     const result=await page.evaluate(()=>testPlaza.fight())
     console.log(result)
-    assert.equal(result[0],zone===9&&wave===total?'finished':'live')
+    assert.equal(result[0],zone===21&&wave===total?'finished':'live')
     if(wave<total)assert.equal(result[2],wave+1)
     else assert.equal(result[1],0)
    }
-   if(zone<9){
+   if(zone<21){
     await page.evaluate(()=>testPlaza.exit())
-    await page.keyboard.down('ArrowRight')
-    await page.waitForFunction(z=>testPlaza.info()[0]===z+1,zone)
-    await page.keyboard.up('ArrowRight')
+    assert.equal((await info())[0],zone+1)
    }
   }
   await press('Enter')

@@ -36,7 +36,7 @@ const patrol=[
 ]
 const uniforms=new Map()
 function uniform(img,actor){
- const hue=actor.antiochus?320:actor.judea?115:actor.haman?310:actor.double?165:220
+ const hue=actor.uniform|| (actor.antiochus?320:actor.judea?115:actor.haman?310:actor.double?165:220)
  if(!uniforms.has(hue)){
   const sheet=document.createElement('canvas')
   sheet.width=img.naturalWidth;sheet.height=img.naturalHeight
@@ -56,7 +56,7 @@ export function drawGuard(c,a,t){
  c.save()
  c.scale(-a.dir*.44,.44)
 
- c.drawImage(a.persian||a.judea?uniform(img,a):img,x,y,w,h,x-cx,y-cy,w,h)
+ c.drawImage(a.persian||a.judea||a.uniform?uniform(img,a):img,x,y,w,h,x-cx,y-cy,w,h)
  c.restore()
  return true
 }

@@ -8,8 +8,8 @@
 | [La Ventana](evidencia/judea/ventana.png) | Guardias que esquivan y dos vasijas con recompensas. La luz de Janucá evoca el capítulo 6 del guion. |
 | [Atrio de Judea](evidencia/judea/atrio.png) | Antíoco entra en la última oleada. Cuando veas la franja roja, cambiá de fila. Atacá por la espalda o después de la carga. |
 
-La victoria requiere despejar el atrio. El jefe es una adaptación arcade del manual. Los fondos son provisorios y los enemigos reutilizan el dibujo de los guardias con otra paleta. Quedan pendientes la escena de Raquel, las ilustraciones definitivas y el paso a Roma.
+Al despejar el atrio, avanzá a la derecha hacia [Roma](EPOCAS.md). El jefe es una adaptación arcade del manual. Los fondos son provisorios y los enemigos reutilizan el dibujo de los guardias con otra paleta. Quedan pendientes la escena de Raquel y las ilustraciones definitivas.
 
 ## Pruebas
 
-Con la demo compilada, correr `node prueba-shushan.cjs` para recorrer desde la salida del Mar Rojo hasta la victoria en Judea con uno y dos jugadores. La simulación acelera los combates y sitúa a los jugadores junto a las salidas. Correr `node prueba-judea.cjs` para comprobar el enlace directo, el bloqueo frontal y el golpe por la espalda en un estado controlado del jefe.
+Con la demo compilada, correr `node prueba-shushan.cjs` para recorrer desde la salida del Mar Rojo hasta el cierre en La Grieta con uno y dos jugadores. La simulación acelera los combates y sitúa a los jugadores junto a las salidas. Correr `node prueba-judea.cjs` para comprobar el enlace directo, el bloqueo frontal y el golpe por la espalda en un estado controlado del jefe.
