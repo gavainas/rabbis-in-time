@@ -30,7 +30,7 @@ async function run() {
     await page.goto('https://game.test/Leon.html', { timeout: 60000 })
     async function expect(...texts) {
       await page.waitForFunction(list => list.every(s => window.labels.includes(s)), texts,
-        { timeout: texts.includes('CAÍSTE EN EGIPTO') ? 120000 : 10000 })
+        { timeout: texts.includes('CAÍSTE EN COMBATE') ? 120000 : 10000 })
         .catch(() => { throw Error('No apareció ' + texts.join(', ')) })
       console.log('OK', ...texts)
     }
@@ -46,7 +46,7 @@ async function run() {
     const pause = () => page.getByText('Pausa', { exact: true }).tap()
     const playing = () => page.waitForFunction(() =>
       window.labels.includes('J1   SHLOMI') && !window.labels.includes('PAUSA') &&
-      !window.labels.includes('CAÍSTE EN EGIPTO'), null, { timeout: 5000 })
+      !window.labels.includes('CAÍSTE EN COMBATE'), null, { timeout: 5000 })
     await tap(892, 300)
     await tap(400, 587)
     await playing()
@@ -61,12 +61,12 @@ async function run() {
     await playing()
     await page.getByText('Golpe', { exact: true }).tap()
     // Let the guards win naturally, then retry with touch and keyboard.
-    await expect('CAÍSTE EN EGIPTO', 'Tocá para reintentar   •   Reiniciar para elegir')
+    await expect('CAÍSTE EN COMBATE', 'Tocá para reintentar   •   Reiniciar para elegir')
     await capture('EG-02-derrota')
     await tap(640, 350)
     await playing()
     await press('z')
-    await expect('CAÍSTE EN EGIPTO', 'Enter para reintentar   •   R para elegir')
+    await expect('CAÍSTE EN COMBATE', 'Enter para reintentar   •   R para elegir')
     await press('Enter')
     await playing()
     await press('r')

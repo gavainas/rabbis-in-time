@@ -46,9 +46,9 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 | Terminal | [Tres zonas jugables](EPOCAS.md) | Arte propio del jefe pendiente · Inspectora |
 | La Grieta | [Tres zonas jugables](EPOCAS.md) | Arte propio del jefe pendiente · Coleccionista |
 
-- [ ] **CAM-01 · Identidad.** Verificar en la versión compartida el título Rabbids in Time en selector, pestaña y descarga. Conservar el acceso anterior.
+- [ ] **CAM-01 · Identidad.** Verificar en la versión compartida el título Rabbids in Time en selector, pestaña y descarga. Conservar el acceso anterior. **Nota de Claude (23/12), pendiente de decisión de Gabriel:** «Rabbids» es una marca registrada de Ubisoft (*Raving Rabbids*). Usarla como título puede traer problemas legales y choca con la regla de recursos originales de AGENTS.md. Recomiendo mantener **Rabbis in Time**. No apliqué el cambio.
 - [ ] **EG-14 · Alcance de Egipto.** Comparar el guion con muelle, mercado, palacio y Mar Rojo. Acordar si esas cuatro zonas completan el nivel, la duración objetivo, cómo se enseña el lanzamiento contra el faraón y qué escena conecta con Shushán.
-- [ ] **EG-15 · Validar el paso de nivel.** Registrar una partida completa con Bórem, otra con Shlomi y otra en cooperativo local. Verificar controles, combate, cámara, faraón, plagas y llegada al otro lado del mar. Probar también el recorrido individual táctil, incluido el aviso de victoria (EG-02). Adjuntar evidencia y distinguir bloqueos de retoques visuales.
+- [x] **EG-15 · Validar el paso de nivel.** Registrar una partida completa con Bórem, otra con Shlomi y otra en cooperativo local. Verificar controles, combate, cámara, faraón, plagas y llegada al otro lado del mar. Probar también el recorrido individual táctil, incluido el aviso de victoria (EG-02). Adjuntar evidencia y distinguir bloqueos de retoques visuales. Hecho (23/12): las 22 zonas se completan con Bórem, Shlomi y en cooperativo sin derrotas; controles, pausa, derrota y victoria verificados en táctil y teclado. Arreglos: la pantalla final ya no muestra «AVANZÁ →» y `prueba-eg02.cjs` espera «CAÍSTE EN COMBATE». [Informe](equipo/qa/2026-12-23-EG-15.md).
 
 ## Hecho
 
