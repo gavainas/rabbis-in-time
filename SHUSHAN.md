@@ -16,8 +16,8 @@ El Coleccionista llenó la ciudad de **dobles enmascarados** para que la cinta n
 
 | Zona | Momento | Combate | Salida |
 |---|---|---|---|
-| **01 · Calles de Shushán** | Primera noche, faroles encendidos | 3 guardias en individual y 4 en cooperativo. Aparece el primer grupo de dobles. | Despejar y caminar hacia la derecha |
-| **02 · La puerta del rey** | Segunda tarde, el lugar donde se sentaba Mordejai | 4 guardias en individual y 5 en cooperativo, con dos grupos de dobles. Dos canastas rompibles. | Despejar y caminar hacia la derecha |
+| **01 · Calles de Shushán** | Primera noche, faroles encendidos | Tres oleadas, como en el muelle de la v0.7. El primer grupo de dobles aparece en la segunda. | Despejar y caminar hacia la derecha |
+| **02 · La puerta del rey** | Segunda tarde, el lugar donde se sentaba Mordejai | Tres oleadas con dos grupos de dobles. En la última, un capitán de la guardia con máscara. Dos canastas rompibles. | Despejar y caminar hacia la derecha |
 | **03 · Patio del palacio** | Tercer amanecer | Hamán y sus dobles, con guardias de reemplazo como en el palacio del faraón. | Desenmascararlo tres veces |
 
 Las **canastas de *mishlóaj manot*** reemplazan a las vasijas del mercado de Egipto. Al romperlas, la comida se reparte entre los dos jugadores, como en la escena «Una mesa más larga» (Ester 9, 20–22). Igual que las vasijas, cada una entrega una sola recompensa y puede hacer volver a un compañero caído.
@@ -37,7 +37,7 @@ En cada grupo enmascarado, solo el verdadero **proyecta sombra en el piso**. Los
 - **Contra Hamán:** hay que agarrar a un guardia y lanzarlo contra el que tiene sombra. Cada lanzamiento correcto le saca una máscara, o sea una vida. Lanzar contra un doble lo rompe, pero no cuenta.
 - **En cooperativo:** uno puede sostener a un guardia mientras el otro le indica a quién lanzarlo. La bonificación por golpear juntos al mismo rival en menos de 0,85 s sigue valiendo.
 
-Así se reutiliza lo que ya funciona en Egipto (agarre, lanzamiento, aviso y vidas del jefe) y la novedad queda en una sola regla fácil de ver: mirar el piso antes de pegar.
+Así se reutiliza lo que ya funciona en Egipto (oleadas, capitán, agarre, lanzamiento, aviso y vidas del jefe) y la novedad queda en una sola regla fácil de ver: mirar el piso antes de pegar. Las dos maneras de pelear de PJ-02 siguen sirviendo. A Bórem le conviene agarrar de cerca para desenmascarar. Shlomi alcanza a romper dobles desde más lejos.
 
 ## Cierre
 
