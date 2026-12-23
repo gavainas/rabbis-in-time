@@ -1757,6 +1757,7 @@ rect(x,y,3+j%6,2+j%4,j%3?'#663423':'#ffe496')}
 c.restore()}}
 function hit(a,d,dir,force=.33){
 if(a.inv>0||a.hp<=0||a.fly||a===boss||a.caught)return
+if(a.antiochus&&dir===-a.dir&&(a.wind>0||a.dash>0)){pop(a,'¡ESCUDO!',aqua);return}
 if(step<4&&a===chief&&(a.dash>0||a.wind>0)){pop(a,'¡BLOQUEO!',aqua);return}
 rings=rings.filter(o=>o.source!==a);a.air=0
 if(a.i<4){rush=streak=0}else{
@@ -1926,7 +1927,7 @@ let target=heroes.filter(b=>b.hp>0).sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math
 if(!target)return
 if(step>=4&&a===chief)return pattern(a,d,target)
 if(a!==boss&&a!==chief&&tactic(a,target,d))return
-let dx=target.x-a.x,dz=target.z-a.z,jack=a.i===6
+let dx=target.x-a.x,dz=target.z-a.z,jack=a.i===6||a.antiochus
 if(a===boss){
 a.x=4+sin(time*1.3)*1.62;
 if(a.shield>0){a.shield-=d;if(a.shield<=0){say('¡Ahora! Lanzá un guardia contra el Faraón',2);sound(910,.27,.13,'triangle',430)}}
@@ -1938,7 +1939,7 @@ return}
 if(a.dash>0){a.dash-=d;a.x+=a.dir*d*(a===chief?12:9);a.walk=sin(time*22);for(let b of heroes)if(near(a,b,1.15,.85)&&b.y<.72)hit(b,15,a.dir,1);return}
 if(a.wind>0){
 a.wind-=d
-if(a.wind<=0){a.cd=a===chief?1.85:1.34;a.len=.34;a.atk=.232;a.kind=0
+if(a.wind<=0){a.cd=a.antiochus?2.25:a===chief?1.85:1.34;a.len=.34;a.atk=.232;a.kind=0
 if(jack)a.dash=a===chief?.82:.56
 else for(let b of heroes)if(near(a,b,pilot?leonSpacing+.17:1.78,.96)&&b.y<.75)hit(b,a.captain?14:10,a.dir,.64)}
 return}
@@ -2223,6 +2224,20 @@ let hazard=null,curse=3,recoil=0,jars=[],nextStrike=0,duo=0,opening=0
 const hordes=3
 let horde=1,ward=0,notice='',cue=0
 import {drawPlaza,drawBasket} from './shushan.js'
+import {judea} from './judea.js'
+const oliveIndex=7,windowIndex=8,templeIndex=9
+const wavesHere=()=>chapter>=oliveIndex?2:hordes
+function judeanGroup(){
+ for(const [i,e] of foes.entries()){
+  e.judea=true
+  e.evade=chapter===windowIndex&&i%2===1
+  if(i===0&&chapter===templeIndex&&horde===wavesHere()){
+   e.antiochus=true
+   e.total=e.hp=180+40*(n-1)
+   e.cd=.6
+  }
+ }
+}
 const plazaIndex=4,gateIndex=5,courtIndex=6
 const districts=['CALLES DE SHUSHÁN','LA PUERTA DEL REY','PATIO DEL PALACIO']
 function persianGroup(){
@@ -2238,8 +2253,9 @@ function persianGroup(){
   }else e.evade=chapter===gateIndex&&j%2===1
  }
 }
-let startPlaza=location.hash==='#shushan'
-const places=['MUELLE DEL NILO','EL MERCADO','EL FARAÓN','MAR ROJO',...districts]
+const starts=[0,plazaIndex,oliveIndex]
+let startAt=location.hash==='#judea'?2:location.hash==='#shushan'?1:0
+const places=['MUELLE DEL NILO','EL MERCADO','EL FARAÓN','MAR ROJO',...districts,'LOS OLIVOS','LA VENTANA','ATRIO DE JUDEA']
 function resetLeon(){
  clear();n=1;choices=[0,1];duel=false;score=step=wave=scroll=0
  burst=[];chief=null;leonMode='ready';start()
@@ -2260,7 +2276,12 @@ function enterEgypt(index){
   const e=foes[j];e.x=[-.48,3.6,5.65,1.7,6.8][j];e.z=[1,-2.45,2.6,-.45,-1.45][j]
   e.flank=j===1;e.side=-1;e.evade=index===1&&j%2
  }
- if(index>=plazaIndex){
+ if(index>=oliveIndex){
+  judeanGroup()
+  notice=['JUDEA  ·  JANUCÁ','LA SILLA JUNTO A LA VENTANA','¡ABRÍ PASO AL ATRIO!'][index-oliveIndex]
+  cue=time+2
+  if(index===windowIndex)jars=[{x:-6,z:1.8},{x:5,z:-2,power:true}]
+ }else if(index>=plazaIndex){
   persianGroup()
   if(index===gateIndex)jars=[{x:-6,z:2},{x:5,z:-2.8,power:true}]
   notice=['¡ABRÍ PASO A LOS MENSAJEROS!','¡DESPEJÁ LA PUERTA!','HAMÁN  ·  MÁSCARA 1 / 3'][index-plazaIndex]
@@ -2270,7 +2291,7 @@ function enterEgypt(index){
 }
 function reinforce(){
  horde++
- const last=horde===hordes
+ const last=horde===wavesHere()
  for(let j=0;j<n+(chapter===1?2:1)+(last?1:0);j++){
   spawn(j)
   const e=foes.at(-1),left=j%2
@@ -2279,7 +2300,10 @@ function reinforce(){
   if(last&&!j){e.captain=true;e.total=e.hp=150;e.evade=false}
  }
  notice=last?'¡LLEGA EL CAPITÁN!':'OLEADA '+horde+' / '+hordes;cue=time+1.8
- if(chapter>=plazaIndex){
+ if(chapter>=oliveIndex){
+  judeanGroup()
+  if(chapter===templeIndex)notice='¡ANTÍOCO!'
+ }else if(chapter>=plazaIndex){
   persianGroup()
   if(chapter===courtIndex)notice='HAMÁN  ·  MÁSCARA '+horde+' / 3'
   else if(horde===2)notice='¡DOBLES ENMASCARADOS!'
@@ -2313,8 +2337,8 @@ function advanceEgypt(d){
   return
  }
  if(foes.length)return
- if(horde<hordes){reinforce();return}
- if(chapter===courtIndex){
+ if(horde<wavesHere()){reinforce();return}
+ if(chapter===templeIndex){
   cue=0;score+=1500;leonMode='finished';sound(392,.8,.19,'triangle',784)
   return
  }
@@ -2333,10 +2357,10 @@ function leonInput(k){
  }
  if(leonMode==='ready'){
   if(k==='ArrowLeft'||k==='ArrowRight'){pick=1-pick;return}
-  if(k==='Digit5'){startPlaza=!startPlaza;return}
+  if(k==='Digit5'){startAt=(startAt+1)%starts.length;return}
   if(k==='Digit2')n=2
   else if(!['Enter','Digit1','KeyZ'].includes(k))return
-  clear();choices=[pick,1-pick];start();enterEgypt(startPlaza?plazaIndex:0);leonMode='live';return
+  clear();choices=[pick,1-pick];start();enterEgypt(starts[startAt]);leonMode='live';return
  }
  if(k==='Escape'){leonMode=leonMode==='pause'?'live':'pause';held.clear();press.clear();return}
  if(leonMode==='pause'&&k!=='Enter')return
@@ -2347,7 +2371,8 @@ function backdrop(d){
  let view=0
  function paint(i,x){
   c.save();c.translate(x,0);c.beginPath();c.rect(0,0,W,H);c.clip()
-  if(i>=plazaIndex)drawPlaza(c,i-plazaIndex)
+  if(i>=oliveIndex)judea(c,i-oliveIndex,time)
+  else if(i>=plazaIndex)drawPlaza(c,i-plazaIndex)
   else if(!i)view=nile(time,heroes[0].x,leonMode==='live'?d:0)||0
   else{
    const img=document.getElementById(['','mercado','palacio','mar'][i])
@@ -2402,7 +2427,7 @@ function leonFrame(d){
   if(freeze>0&&!press.size)freeze-=d;else tick(d)
   // Keep a small gap for the illustrated silhouettes in the same lane.
   for(const hero of heroes)if(hero.hp>0)for(const guard of foes){
-   if(hero.grip||hero.roll>0||hero.y>.3||guard.fly||guard.dead||guard.caught||abs(hero.z-guard.z)>.8)continue
+   if(hero.grip||hero.roll>0||hero.y>.3||guard.fly||guard.dead||guard.caught||guard.dash>0||abs(hero.z-guard.z)>.8)continue
    const dx=guard.x-hero.x,side=Math.sign(dx)||hero.dir
    if(abs(dx)<leonSpacing){
     guard.x=clamp(hero.x+side*leonSpacing,-7.25,7.25)
@@ -2442,6 +2467,12 @@ function leonFrame(d){
    for(let i=-11;i<=11;i+=11)path('M'+i+' -9l-5 11',null,3,'#993916')
   })
  }
+ for(const e of foes)if(e.antiochus&&e.wind>0&&e.hp>0){
+  const x=X(e),y=Y(e)
+  bar(x,y-26,e.dir*373,52,'#d72848aa')
+  bar(x,y-26,e.dir*373,3,gold)
+  bar(x,y+23,e.dir*373,3,gold)
+ }
  const cast=[...heroes.filter(b=>b.hp>0),...foes.filter(e=>!e.fly&&e.dead!==.001)].sort((u,v)=>u.z-v.z)
  for(let b of cast){
   const ground=b.y<.05&&!b.fly
@@ -2461,15 +2492,20 @@ function leonFrame(d){
    }
    if(b.captain)c.scale(1.18,1.18)
    if(!(b.i===1?shlomi(c,b,time):b.i?drawGuard(c,b,time):drawBorem(b,time)))fighter(b,time)
+   if(b.antiochus&&b.hp>0){
+    const x=b.dir*(b.wind>0||b.dash>0?61:30)
+    oval(x,-86,31,48,ink);oval(x,-86,27,44,gold)
+    oval(x,-86,22,38,'#802237');oval(x,-86,10,16,gold)
+   }
    c.restore()
    if(b.i>=4&&b.hp>0){
     if(b.captain)c.translate(0,-36)
     bar(-28,-221,56,7,ink);bar(-26,-219,52*min(1,b.hp/(b.total||72)),3,b.captain?gold:red)
-    if(b.haman||b.double)txt(b.haman?'HAMÁN':'DOBLE',0,-236,16,b.haman?gold:white,'center','B',4)
+    if(b.haman||b.double||b.antiochus)txt(b.antiochus?'ANTÍOCO':b.haman?'HAMÁN':'DOBLE',0,-236,16,b.haman?gold:white,'center','B',4)
     // EG-06: the warning badge fills up as the swing approaches and turns red
     // for the last 150 ms, so the dodge window reads at any depth or in a crowd.
     if(b.wind>0){
-     const u=clamp(1-b.wind/(b.i===6?.81:.51),0,1),late=b.wind<.15,s=1+(late?.14:.05)*sin(time*(late?30:12))
+     const u=clamp(1-b.wind/(b.i===6||b.antiochus?.81:.51),0,1),late=b.wind<.15,s=1+(late?.14:.05)*sin(time*(late?30:12))
      c.save();c.translate(0,-252);c.scale(s,s)
      c.beginPath();c.arc(0,0,21,0,pi*2);c.fillStyle=ink;c.fill()
      c.beginPath();c.arc(0,0,18,-pi/2,-pi/2+pi*2*u);c.strokeStyle=late?red:gold;c.lineWidth=5;c.stroke()
@@ -2538,14 +2574,15 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / 3':'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ let hint=chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ if(foes.some(e=>e.antiochus&&e.wind>0))hint='¡CAMBIÁ DE FILA!'
  if(hint)txt(hint,640,115,25,white,'center','B',6)
  if(cue>time)txt(notice,640,205,52,gold,'center','A',8)
  bar(0,670,1280,50,'#130f25f5')
  txt(n===1?'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar':'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
  if(leonMode!=='live'){
   bar(343,236,594,149,'#16132cf2');bar(343,236,594,4,gold)
-  txt(leonMode==='pause'?'PAUSA':leonMode==='lost'?'CAÍSTE EN COMBATE':'¡SHUSHÁN LIBERADA!',640,287,43,gold)
+  txt(leonMode==='pause'?'PAUSA':leonMode==='lost'?'CAÍSTE EN COMBATE':'¡JUDEA LIBERADA!',640,287,43,gold)
   const resume=touchHints?'Tocá para seguir':'Enter para seguir'
   const retry=touchHints?'Tocá para reintentar   •   Reiniciar para elegir':'Enter para reintentar   •   R para elegir'
   const back=touchHints?'Tocá para volver':'Enter para volver'
@@ -2556,7 +2593,7 @@ function selection(){
  const {bar,local,nile,oval}=art2
  nile(time,0,0);bar(0,0,W,H,'#1a082856')
  bar(0,0,W,115,'#140e26ee')
- txt('V0.8    /    '+(startPlaza?'SHUSHÁN':'EGIPTO')+'    ·    TOCÁ O PULSÁ 5 PARA CAMBIAR',640,25,22,gold,'center','B')
+ txt('V0.9    /    '+['EGIPTO','SHUSHÁN','JUDEA'][startAt]+'    ·    TOCÁ O PULSÁ 5 PARA CAMBIAR',640,25,22,gold,'center','B')
  txt('ELEGÍ TU RABINO',640,75,55,white)
  for(let i=0;i<2;i++){
   const x=i?892:388,color=i?aqua:'#ff4a3c'

@@ -56,22 +56,23 @@ const read=file=>fs.readFileSync(file,'utf8')
   await page.waitForFunction(()=>testPlaza.info()[4]==='lost')
   await press('Enter')
   assert.deepEqual(await info(),[4,n,1,n+2,'live',false])
-  for(const zone of [4,5,6]){
+  for(const zone of [4,5,6,7,8,9]){
    await page.waitForTimeout(350)
    await page.screenshot({path:'/tmp/shushan-'+zone+'-'+n+'.png'})
-   for(let wave=1;wave<=3;wave++){
+   const total=zone>=7?2:3
+   for(let wave=1;wave<=total;wave++){
     const before=await info()
     console.log(before)
     assert.equal(before[0],zone)
     assert.equal(before[2],wave)
-    assert.equal(before[5],zone===6||wave===3)
+    assert.equal(before[5],zone===6||wave===total)
     const result=await page.evaluate(()=>testPlaza.fight())
     console.log(result)
-    assert.equal(result[0],zone===6&&wave===3?'finished':'live')
-    if(wave<3)assert.equal(result[2],wave+1)
+    assert.equal(result[0],zone===9&&wave===total?'finished':'live')
+    if(wave<total)assert.equal(result[2],wave+1)
     else assert.equal(result[1],0)
    }
-   if(zone<6){
+   if(zone<9){
     await page.evaluate(()=>testPlaza.exit())
     await page.keyboard.down('ArrowRight')
     await page.waitForFunction(z=>testPlaza.info()[0]===z+1,zone)
