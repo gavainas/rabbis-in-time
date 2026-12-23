@@ -1903,6 +1903,7 @@ a.buffer=max(0,(a.buffer||0)-d);a.power=max(0,(a.power||0)-d)
 if(a.cd>0)return
 if(a.heavy&&!a.y&&!a.grip){a.heavy=0;a.follow=0;attack(a,5);return}
 if(pilot&&a.buffer&&a.y===0&&courier&&!foes.length&&useCourier(a))a.buffer=0
+if(pilot&&a.buffer&&a.y===0&&seal&&!foes.length&&useSeal(a))a.buffer=0
 if(a.buffer&&a.y===0){a.buffer=0
 let e=foes.filter(e=>e!==boss&&e!==chief&&!e.captain&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
 if(e){a.grip=e;e.caught=true;if(pilot){e.dir=e.x>a.x?-1:1;e.atk=0;}e.air=0;rings=rings.filter(o=>o.source!==e);e.vx=e.vy=e.wind=e.dash=0;a.hold=3;a.dir=e.x>a.x?1:-1;sound(384);pop(a,boss?'¡OTRA VEZ!':'¡TIRÁ!',aqua)}
@@ -2236,6 +2237,7 @@ const hordes=3
 let horde=1,ward=0,notice='',cue=0
 import {drawPlaza,drawBasket} from './shushan.js'
 import {drawCourier,drawSweep} from './mensaje.js'
+import {drawSeal} from './sello.js'
 import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
@@ -2263,6 +2265,40 @@ function startCourier(){
   figures:[0,1,2].map(j=>({x:1.2+2.2*j,z:[-.9,.9,-.2][j],gone:false,fade:0,real:j===real}))}
  notice='¡LLEVÁ EL MENSAJE A MORDEJAI!';cue=time+2.4
  say(n>1?'Uno prende el farol con C, el otro entrega el mensaje':'Prendé el farol con C y mirá la pared',3)
+}
+// Janucá challenge (DESAFIOS-TEMATICOS.md): in La Ventana, find the jar whose seal
+// matches the impression on the wall, intact, and carry it to the lamp by the window.
+let seal=null
+function startSeal(){
+ const kinds=[0,1,2,3].sort(()=>r()-.5)
+ seal={done:false,errors:0,ref:{x:-6,z:-2.8},dest:{x:6.2,z:-1.6},
+  jars:kinds.map((kind,j)=>({kind,home:{x:-3.4+2.2*j,z:-2.5},x:-3.4+2.2*j,z:-2.5,held:null,look:0,lookBy:-1}))}
+ notice='¡BUSCÁ EL ACEITE SELLADO!';cue=time+2.4
+ say('Compará el sello de la pared con el de cada vasija. C para mirar de cerca.',3.4)
+}
+function useSeal(a){
+ const k=seal
+ if(!k)return false
+ if(k.done)return true
+ const carried=k.jars.find(j=>j.held===a.id)
+ if(carried){
+  if(abs(a.x-k.dest.x)<1.5&&abs(a.z-k.dest.z)<1.4){
+   if(!carried.kind){
+    k.done=true;carried.held=null;carried.x=k.dest.x-.6;carried.z=k.dest.z+.2;score+=1500
+    notice='¡EL ACEITE ESTÁ INTACTO!';cue=time+2.4;sound(392,.8,.19,'triangle',784)
+    say('La luz vuelve a la ventana. El camino al atrio está abierto.',2.6);return true
+   }
+   k.errors++;pop(a,carried.kind===1?'¡EL SELLO ESTÁ CORTADO!':'¡ES OTRO SELLO!',aqua);sound(200,.3,.12,'sine',90)
+   carried.held=null;carried.x=carried.home.x;carried.z=carried.home.z
+   if(k.errors>=2)say('Mirá la forma, los puntos y que la línea no esté cortada',3)
+   return true
+  }
+  carried.held=null;carried.x=carried.home.x;carried.z=carried.home.z;say('La vasija vuelve a su lugar',1.2);return true
+ }
+ const j=k.jars.filter(j=>j.held==null&&abs(j.x-a.x)<1.3&&abs(j.z-a.z)<1.2).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
+ if(!j){say('Acercate a una vasija y pulsá C',1.4);return true}
+ if(j.look>0&&j.lookBy===a.id){j.look=0;j.held=a.id;pop(a,'¡LA LLEVO!',gold);sound(520,.15,.1,'triangle',700);return true}
+ j.look=3;j.lookBy=a.id;sound(440,.12,.08,'triangle',560);return true
 }
 // Returns true when the grab press belongs to the challenge.
 function useCourier(a){
@@ -2310,7 +2346,7 @@ function resetLeon(){
  art2=illustrate(c);drawBorem=createBorem(c);gl.domElement.hidden=true
 }
 function enterEgypt(index){
- chapter=index;travel=0;checkpoint=score;courier=null
+ chapter=index;travel=0;checkpoint=score;courier=null;seal=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  for(const a of foes)scene.remove(a.root)
  foes=[];loot=[];burst=[];fx=[];dust=[];jars=[]
@@ -2411,6 +2447,15 @@ function advanceEgypt(d){
   courier.light=max(0,courier.light-d)
   for(const f of courier.figures)f.fade=max(0,f.fade-d)
   if(!courier.done)return
+ }
+ if(chapter===windowIndex&&!travel){
+  if(!seal)startSeal()
+  for(const j of seal.jars){
+   j.look=max(0,j.look-d)
+   const h=j.held!=null&&heroes.find(a=>a.id===j.held)
+   if(h&&h.hp<=0){j.held=null;j.x=j.home.x;j.z=j.home.z}else if(h){j.x=h.x;j.z=h.z}
+  }
+  if(!seal.done)return
  }
  if(!travel&&!alive.some(a=>a.x>1&&held.has(controls[a.id][1])))return
  travel+=d*695
@@ -2566,6 +2611,7 @@ function leonFrame(d){
  c.translate(-view,0)
  if(shake>0&&leonMode==='live')c.translate(4*sin(time*145),2*cos(time*85))
  if(chapter===plazaIndex)drawCourier(c,courier,time,X,Y,txt)
+ if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt)
  if(chapter===courtIndex&&foes.some(e=>e.haman&&e.hp>0))drawSweep(c,time,foes.filter(e=>e.haman&&e.hp>0&&!e.fly&&!e.caught).map(X))
  for(const b of jars)if(!b.broken){oval(X(b),Y(b),46,9,'#42133088');chapter===gateIndex?drawBasket(c,X(b),Y(b)):royal(c,3,X(b),Y(b),104)}
  for(let b of loot){
@@ -2657,6 +2703,7 @@ function leonFrame(d){
  })
  c.restore()
  if(chapter===2&&hazard)plagueOver()
+ if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt,true)
  if(!chapter&&!travel)foreground()
  for(const a of heroes)if(a.grip){
   drawFlight(c,a.grip,view)
@@ -2695,7 +2742,7 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
  const leader=foes.find(e=>e.leader&&e.hp>0)
  if(leader){
   const action=leader.mark?(leader.mark.leap?'¡SALÍ DEL RECUADRO!':leader.mark.shadow?'¡SALÍ DE LA SOMBRA!':'¡MOVETE DE COSTADO!'):
