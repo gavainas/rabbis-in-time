@@ -15,6 +15,8 @@ Primer prototipo con tres figuras, un farol y una carta. La luz queda encendida 
 ## Pésaj · La salida apurada
 En el mercado de Egipto, una familia está por partir con la masa sin leudar. Hay tres carros trabados en un callejón. Tirar del carro angosto hacia un hueco lateral libera el giro del carro grande y permite sacar el de la familia. Marcas de ruedas muestran los recorridos. Un gesto permite deshacer el último movimiento. Al salir, la familia acompaña al grupo y señala un atajo hacia el mar.
 
+**Jugable desde el 23/12 (PE-01)** en El mercado, después de las oleadas. Tres carros trabados: el de la familia (con la masa sin leudar), uno grande y uno angosto, más dos cajones fijos. C junto a un carro lo empuja una casilla, alejándolo de quien empuja (si no puede, tira hacia el otro lado). Las marcas de ruedas muestran el recorrido de cada uno. El poste con la flecha curva deshace el último movimiento. Solución: el angosto al hueco, el grande abajo y la familia hacia la derecha. Tras ocho movimientos aparece la pista. Al salir, la familia suma 1500 y señala un atajo hacia el palacio. Los carros son dibujo provisorio por código en `carros.js`; el fondo del mercado es el definitivo. [Prueba](evidencia/2026-12-23/carros.cjs) · [capturas](evidencia/2026-12-23/PE-01-carros.jpg).
+
 Como secreto opcional en una escena contemporánea del Séder, buscar el afikomán siguiendo pistas de los chicos. Separar esta costumbre del relato de la salida de Egipto.
 
 ## Janucá · El sello

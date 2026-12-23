@@ -1905,6 +1905,7 @@ if(a.heavy&&!a.y&&!a.grip){a.heavy=0;a.follow=0;attack(a,5);return}
 if(pilot&&a.buffer&&a.y===0&&courier&&!foes.length&&useCourier(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&seal&&!foes.length&&useSeal(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&gears&&!foes.length&&useClock(a))a.buffer=0
+if(pilot&&a.buffer&&a.y===0&&carts&&!foes.length&&useCarts(a))a.buffer=0
 if(a.buffer&&a.y===0){a.buffer=0
 let e=foes.filter(e=>e!==boss&&e!==chief&&!e.captain&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
 if(e){a.grip=e;e.caught=true;if(pilot){e.dir=e.x>a.x?-1:1;e.atk=0;}e.air=0;rings=rings.filter(o=>o.source!==e);e.vx=e.vy=e.wind=e.dash=0;a.hold=3;a.dir=e.x>a.x?1:-1;sound(384);pop(a,boss?'¡OTRA VEZ!':'¡TIRÁ!',aqua)}
@@ -2240,6 +2241,7 @@ import {drawPlaza,drawBasket} from './shushan.js'
 import {drawCourier,drawSweep} from './mensaje.js'
 import {drawSeal} from './sello.js'
 import {drawClock} from './reloj.js'
+import {drawCarts,cell as cartCell} from './carros.js'
 import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
@@ -2340,6 +2342,57 @@ function useClock(a){
  }else if(k.turns===9)say('Empezá por la rueda de la izquierda: después ya no se mueve',3.2)
  return true
 }
+// Passover challenge (DESAFIOS-TEMATICOS.md): in the market, three carts are jammed in
+// an alley. Slide the narrow cart into the side gap so the big one can roll down and
+// the family's cart can leave. C pushes a cart one cell; the post undoes the last move.
+let carts=null
+function startCarts(){
+ carts={done:false,out:0,moves:0,history:[],undoAt:{x:-1.6,z:-1.8},
+  walls:[{col:0,row:3},{col:3,row:3}],
+  carts:[{id:'family',axis:'x',row:1,len:2,pos:0,min:0,max:2},
+   {id:'big',axis:'z',col:2,len:2,pos:1,min:0,max:2},
+   {id:'narrow',axis:'x',row:3,len:1,pos:2,min:0,max:3}]}
+ for(const k of carts.carts){k.show=k.pos;k.bump=0}
+ notice='¡AYUDÁ A LA FAMILIA A SALIR!';cue=time+2.4
+ say('Están apurados: la masa no llega a leudar. Destrabá los carros con C.',3.4)
+}
+function cartCells(k,pos=k.pos){const o=[];for(let i=0;i<k.len;i++)o.push(k.axis==='x'?[pos+i,k.row]:[k.col,pos+i]);return o}
+function cartFree(k,pos){
+ if(pos<k.min||pos>k.max)return false
+ const taken=new Set(carts.walls.map(w=>w.col+','+w.row))
+ for(const o of carts.carts)if(o!==k)for(const [x,z] of cartCells(o))taken.add(x+','+z)
+ return cartCells(k,pos).every(([x,z])=>!taken.has(x+','+z))
+}
+function cartNear(a){
+ const k=carts;if(!k||k.done)return null
+ if(abs(a.x-k.undoAt.x)<.9&&abs(a.z-k.undoAt.z)<.9)return 'undo'
+ let best=null,dist=9
+ for(const o of k.carts)for(const [x,z] of cartCells(o)){const p=cartCell(x,z),dx=abs(a.x-p.x),dz=abs(a.z-p.z);if(dx<1.3&&dz<.8&&dx+dz<dist){dist=dx+dz;best=o.id}}
+ return best
+}
+function useCarts(a){
+ const k=carts
+ if(!k)return false
+ if(k.done)return true
+ const near=cartNear(a)
+ if(near==null){say('Acercate a un carro y pulsá C',1.4);return true}
+ if(near==='undo'){
+  const last=k.history.pop()
+  if(!last){say('No hay nada para deshacer',1.2);return true}
+  last.cart.pos=last.from;sound(300,.15,.08,'triangle',220);return true
+ }
+ const cart=k.carts.find(o=>o.id===near),cells=cartCells(cart).map(([x,z])=>cartCell(x,z))
+ const mid=cells.reduce((t,p)=>t+(cart.axis==='x'?p.x:p.z),0)/cells.length,me=cart.axis==='x'?a.x:a.z
+ const away=abs(mid-me)<.3?(cart.axis==='x'?(a.dir||1):1):Math.sign(mid-me)
+ const step=[away,-away].find(s=>cartFree(cart,cart.pos+s))
+ if(!step){cart.bump=.3;sound(160,.2,.1,'square',90);pop(a,'¡ESTÁ TRABADO!',aqua);return true}
+ k.history.push({cart,from:cart.pos});cart.pos+=step;k.moves++;sound(240,.18,.1,'triangle',180)
+ if(cart.id==='family'&&cart.pos===cart.max){
+  k.done=true;score+=1500;notice='¡LA FAMILIA SALE DE EGIPTO!';cue=time+2.6;sound(392,.8,.19,'triangle',784)
+  say('Nos muestran un atajo hacia el palacio. ¡Vamos!',2.8)
+ }else if(k.moves===8)say('Mové el carro angosto al hueco: así baja el grande',3.2)
+ return true
+}
 // Returns true when the grab press belongs to the challenge.
 function useCourier(a){
  const k=courier
@@ -2386,7 +2439,7 @@ function resetLeon(){
  art2=illustrate(c);drawBorem=createBorem(c);gl.domElement.hidden=true
 }
 function enterEgypt(index){
- chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null
+ chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  for(const a of foes)scene.remove(a.root)
  foes=[];loot=[];burst=[];fx=[];dust=[];jars=[]
@@ -2502,6 +2555,12 @@ function advanceEgypt(d){
   gears.pull=max(0,gears.pull-d)
   for(const g of gears.gears)g.shown+=(g.steps-g.shown)*min(1,12*d)
   if(!gears.done)return
+ }
+ if(chapter===1&&!travel){
+  if(!carts)startCarts()
+  for(const o of carts.carts){o.bump=max(0,o.bump-d);o.show+=(o.pos-o.show)*min(1,12*d)}
+  if(carts.done){const f=carts.carts[0];carts.out+=d*4;f.show=f.pos+carts.out}
+  else return
  }
  if(!travel&&!alive.some(a=>a.x>1&&held.has(controls[a.id][1])))return
  travel+=d*695
@@ -2658,6 +2717,7 @@ function leonFrame(d){
  if(shake>0&&leonMode==='live')c.translate(4*sin(time*145),2*cos(time*85))
  if(chapter===plazaIndex)drawCourier(c,courier,time,X,Y,txt)
  if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt)
+ if(chapter===1)drawCarts(c,carts,time,X,Y,txt,heroes.map(cartNear).find(v=>v!=null))
  if(chapter===workshopIndex)drawClock(c,gears,time,X,Y,txt,heroes.map(clockNear).find(v=>v!=null))
  if(chapter===courtIndex&&foes.some(e=>e.haman&&e.hp>0))drawSweep(c,time,foes.filter(e=>e.haman&&e.hp>0&&!e.fly&&!e.caught).map(X))
  for(const b of jars)if(!b.broken){oval(X(b),Y(b),46,9,'#42133088');chapter===gateIndex?drawBasket(c,X(b),Y(b)):royal(c,3,X(b),Y(b),104)}
@@ -2789,7 +2849,7 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
  const leader=foes.find(e=>e.leader&&e.hp>0)
  if(leader){
   const action=leader.mark?(leader.mark.leap?'¡SALÍ DEL RECUADRO!':leader.mark.shadow?'¡SALÍ DE LA SOMBRA!':'¡MOVETE DE COSTADO!'):
