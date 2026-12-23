@@ -16,6 +16,7 @@ La dirección es **https://gavainas.github.io/rabbis-in-time/**. Ahí están la 
 - **Cómo se actualiza:** el workflow [`.github/workflows/publicar.yml`](.github/workflows/publicar.yml) corre con cada push a `main`. Ejecuta `npm ci` y `python3 build.py` y publica en GitHub Pages la portada [`web/index.html`](web/index.html) junto con los dos HTML. La portada muestra el commit publicado.
 - **Primera vez:** en GitHub, entrá a Settings → Pages y, en «Build and deployment», elegí **Source: GitHub Actions**. Después volvé a correr el workflow desde la pestaña Actions o esperá al próximo cambio en `main`.
 - **Si algo no se ve:** revisá la pestaña Actions. Un error de compilación deja publicada la versión anterior.
+- **Un solo sitio:** es el único lugar donde se publica la demo. Claude, ChatGPT y Codex actualizan el mismo trabajo en este repo, y lo que entra a `main` aparece online. Ver las reglas en el [plan diario](PLAN-DIARIO.md).
 - **El ZIP:** `Jugar-Leon.zip` sigue sirviendo para jugar sin conexión, pero ya no hace falta para ver los cambios.
 
 ## Trabajo en equipo
