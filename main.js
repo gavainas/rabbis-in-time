@@ -2190,6 +2190,7 @@ import {createBorem,drawGuard,drawFlight} from './borem2d.js'
 import {illustrate} from './leon.js'
 
 import {shlomi,royal} from './egipto.js'
+let touchHints=false
 let art2,drawBorem,leonMode='ready',pick=0,chapter=0,travel=0,crown=3
 let hazard=null,curse=3,recoil=0,jars=[],nextStrike=0,duo=0,opening=0
 const places=['MUELLE DEL NILO','EL MERCADO','EL FARAÓN','MAR ROJO']
@@ -2447,7 +2448,10 @@ function leonFrame(d){
  if(leonMode!=='live'){
   bar(343,236,594,149,'#16132cf2');bar(343,236,594,4,gold)
   txt(leonMode==='pause'?'PAUSA':leonMode==='lost'?'CAÍSTE EN EGIPTO':'¡CRUZASTE EL MAR!',640,287,43,gold)
-  txt(leonMode==='pause'?'Enter para seguir':leonMode==='lost'?'Enter para reintentar   •   R para elegir':score+' puntos   •   Enter para volver',640,351,26,white,'center','B')
+  const resume=touchHints?'Tocá para seguir':'Enter para seguir'
+  const retry=touchHints?'Tocá para reintentar   •   Reiniciar para elegir':'Enter para reintentar   •   R para elegir'
+  const back=touchHints?'Tocá para volver':'Enter para volver'
+  txt(leonMode==='pause'?resume:leonMode==='lost'?retry:score+' puntos   •   '+back,640,351,26,white,'center','B')
  }
 }
 function selection(){
@@ -2484,6 +2488,9 @@ press.clear()
 frameFight(d)
 art();feature();breeze();if(state==='album'&&templePage())museumView();else if(inStory())cassette();else if(state==='sea')water3();else gl.render(scene,cam);draw();requestAnimationFrame(frame)}
 if(pilot){
+ // Follow the last input on hybrid devices, including the on-screen pad.
+ window.addEventListener('pointerdown',e=>{touchHints=e.pointerType==='touch'||e.pointerType==='pen'},true)
+ window.addEventListener('keydown',()=>{touchHints=false},true)
  resetLeon()
  mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip)
  ui.onclick=e=>{
