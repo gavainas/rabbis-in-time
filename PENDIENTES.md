@@ -13,7 +13,6 @@ Lista compartida entre la tarea nocturna de Claude y el trabajo diurno (a mano o
 
 Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas que se distingan. El arte lo hace ChatGPT con Layer; Claude hace gameplay y programación. Esta sección va antes que los retoques de Egipto.
 
-- [ ] **SH-01 · Diseño de Shushán.** Escribir `SHUSHAN.md`, de una o dos páginas, a partir de «Detrás de la máscara» del [guion](Guion.md): escena de Ester, objetivo de Bórem y Shlomi, tres zonas, enemigos, jefe y una mecánica propia ligada a las máscaras. Terminar con la lista de dibujos nuevos que hacen falta. Trato respetuoso de la historia de Ester.
 - [ ] **SH-02 · Primer tramo jugable de Shushán.** Empezar cuando SH-01 esté en `main`. Después del Mar Rojo se llega a la primera zona, con un encuentro completo, individual y cooperativo. Si falta un fondo, usar uno provisorio dibujado por código y marcarlo como provisorio. No hace falta esperar a EG-14 ni a EG-15.
 - [ ] [en curso: ChatGPT con Layer] **PJ-01 · Silueta y espera.** Hoy los dos comparten casi el mismo torso, saco y piernas, y esperan con la misma guardia muy abierta. Dibujar una espera propia para cada uno, con los pies al ancho de los hombros, y separar las siluetas: Bórem ancho y macizo, Shlomi alto y delgado, apoyado en el bastón. Pedido con medidas en [este issue](https://github.com/gavainas/rabbis-in-time/issues/6). Claude conecta las hojas cuando estén. La tarea nocturna no la toma.
 
@@ -49,6 +48,7 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 
 ## Hecho
 
+- [x] **SH-01 · Diseño de Shushán.** Escribir `SHUSHAN.md`, de una o dos páginas, a partir de «Detrás de la máscara» del [guion](Guion.md): escena de Ester, objetivo de Bórem y Shlomi, tres zonas, enemigos, jefe y una mecánica propia ligada a las máscaras. Terminar con la lista de dibujos nuevos que hacen falta. Trato respetuoso de la historia de Ester. Hecho en [PR #7](https://github.com/gavainas/rabbis-in-time/pull/7): [SHUSHAN.md](SHUSHAN.md) define calles, puerta del rey y patio del palacio; guardias de Hamán, dobles enmascarados y Hamán con tres vidas; solo el verdadero proyecta sombra y agarrarlo lo desenmascara. Ester no pelea y el nivel termina antes de que entre a ver al rey. Lista de diez dibujos nuevos, con los provisorios por código para SH-02.
 - [x] **PJ-02 · Dos maneras de pelear.** Bórem: tres golpes para bajar a un guardia, patada que despeja, poder corto que derriba. Shlomi: cuatro golpes, más rápido, más lejos y con un poder amplio que aturde. Valores en `kits` (`main.js`) y tabla en [Egipto-v06.md](Egipto-v06.md).
 - [x] **EG-16 · Egipto más largo.** Tres oleadas en muelle y mercado, con un capitán en la última, y un faraón con escudo que obliga a pasar por las plagas. El recorrido automático pasó de unos 17 a unos 60 segundos de juego. El capitán usa el dibujo del guardia agrandado hasta que llegue el propio.
 - [x] **EG-12 · Recorrido automático.** `node prueba-egipto.cjs` juega de punta a punta con teclas, en los dos personajes y en cooperativo, sin tocar el estado.
