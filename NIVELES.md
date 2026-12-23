@@ -97,7 +97,7 @@ Recorrido completo en el orden del juego. **Definitivo**: arte ilustrado propio.
 | 04 | Egipto | Mar Rojo | Cruce | Definitivo | — |
 | 05 | Shushán | Calles de Shushán | 3 oleadas y desafío del mensaje (farol y sombra) | Provisorio | Provisorio |
 | 06 | Shushán | La puerta del rey | Canastas, dobles | Provisorio | Provisorio |
-| 07 | Shushán | Patio del palacio | Hamán, 3 máscaras | Provisorio | Provisorio |
+| 07 | Shushán | Patio del palacio | Hamán, 3 máscaras; solo él proyecta sombra | Provisorio | Provisorio |
 | 08 | Judea | Los olivos | 2 oleadas | Provisorio | Provisorio |
 | 09 | Judea | La ventana | 2 oleadas | Provisorio | Provisorio |
 | 10 | Judea | Atrio de Judea | Antíoco | Provisorio | Provisorio |

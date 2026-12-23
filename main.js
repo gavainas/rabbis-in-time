@@ -2235,7 +2235,7 @@ let focus=0,hazard=null,curse=3,recoil=0,jars=[],nextStrike=0,duo=0,opening=0
 const hordes=3
 let horde=1,ward=0,notice='',cue=0
 import {drawPlaza,drawBasket} from './shushan.js'
-import {drawCourier} from './mensaje.js'
+import {drawCourier,drawSweep} from './mensaje.js'
 import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
@@ -2283,9 +2283,13 @@ function useCourier(a){
  return true
 }
 function persianGroup(){
+ // PU-02: in the court Hamán wears the same mask and colours as his doubles and
+ // hides in a random place; only his shadow on the lit wall gives him away.
+ const masked=chapter===courtIndex?~~(r()*foes.length):-1
  for(const [j,e] of foes.entries()){
   e.persian=true
-  if(chapter===courtIndex&&j===0){
+  if(chapter===courtIndex)e.uniform=165
+  if(j===masked){
    e.haman=e.captain=true
    e.total=e.hp=80+20*horde+20*(n-1)
    e.evade=false
@@ -2332,6 +2336,7 @@ function enterEgypt(index){
   persianGroup()
   if(index===gateIndex)jars=[{x:-6,z:2},{x:5,z:-2.8,power:true}]
   notice=['¡ABRÍ PASO A LOS MENSAJEROS!','¡DESPEJÁ LA PUERTA!','HAMÁN  ·  MÁSCARA 1 / 3'][index-plazaIndex]
+  if(index===courtIndex)say('Todos llevan la misma máscara. Mirá qué sombra pasa por la pared.',3.2)
   cue=time+2
  }
  if(index===1)jars=[{x:-6,z:2},{x:5,z:-2.8,power:true}]
@@ -2394,6 +2399,7 @@ function advanceEgypt(d){
   }
   return
  }
+ if(chapter===courtIndex)for(const e of foes)if(e.haman&&e.hp<e.total)e.uniform=310
  if(foes.length)return
  if(horde<wavesHere()){reinforce();return}
  if(chapter===finalZone){
@@ -2560,6 +2566,7 @@ function leonFrame(d){
  c.translate(-view,0)
  if(shake>0&&leonMode==='live')c.translate(4*sin(time*145),2*cos(time*85))
  if(chapter===plazaIndex)drawCourier(c,courier,time,X,Y,txt)
+ if(chapter===courtIndex&&foes.some(e=>e.haman&&e.hp>0))drawSweep(c,time,foes.filter(e=>e.haman&&e.hp>0&&!e.fly&&!e.caught).map(X))
  for(const b of jars)if(!b.broken){oval(X(b),Y(b),46,9,'#42133088');chapter===gateIndex?drawBasket(c,X(b),Y(b)):royal(c,3,X(b),Y(b),104)}
  for(let b of loot){
   oval(X(b),Y(b),22,7,'#39163269')
@@ -2594,7 +2601,7 @@ function leonFrame(d){
     const u=1-(b.down-time)/.64
     c.rotate(-b.dir*1.28*sin(pi*u))
    }
-   if(b.captain)c.scale(1.18,1.18)
+   if(b.captain&&!(b.haman&&b.hp>=b.total))c.scale(1.18,1.18)
    if(!(b.i===1?shlomi(c,b,time):b.i?drawGuard(c,b,time):drawBorem(b,time)))fighter(b,time)
    if(b.antiochus&&b.hp>0){
     const x=b.dir*(b.wind>0||b.dash>0?61:30)
@@ -2603,9 +2610,11 @@ function leonFrame(d){
    }
    c.restore()
    if(b.i>=4&&b.hp>0){
-    if(b.captain)c.translate(0,-36)
-    bar(-28,-221,56,7,ink);bar(-26,-219,52*min(1,b.hp/(b.total||72)),3,b.captain?gold:red)
-    if(b.haman||b.double||b.antiochus)txt(b.antiochus?'ANTÍOCO':b.haman?'HAMÁN':'DOBLE',0,-236,16,b.haman?gold:white,'center','B',4)
+    // PU-02: a masked Hamán shows a double's bar until he is hit.
+    const boss=b.captain&&!(b.haman&&b.hp>=b.total)
+    if(boss)c.translate(0,-36)
+    bar(-28,-221,56,7,ink);bar(-26,-219,52*min(1,b.hp/(b.total||72)),3,boss?gold:red)
+    if(b.haman&&b.hp<b.total||b.antiochus)txt(b.antiochus?'ANTÍOCO':'HAMÁN',0,-236,16,b.haman?gold:white,'center','B',4)
     // EG-06: the warning badge fills up as the swing approaches and turns red
     // for the last 150 ms, so the dodge window reads at any depth or in a crowd.
     if(b.wind>0){
