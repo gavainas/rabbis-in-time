@@ -2612,6 +2612,13 @@ function leonFrame(d){
  const label=chapter===2?['¡LIBRES!','OSCURIDAD','LANGOSTAS','GRANIZO'][crown]:places[chapter]
  panel(412,9,467,78,'#170f27ef')
  txt(label,640,33,28,gold)
+ // Zones without their own illustrations say so on screen (see NIVELES.md).
+ if(chapter>=plazaIndex&&!travel){
+  c.save();c.globalAlpha=.85
+  bar(W-292,H-84,278,26,'#0b0e29c0')
+  txt('ARTE PROVISORIO · FONDO Y ENEMIGOS',W-153,H-71,14,'#ffdb69','center','B')
+  c.restore()
+ }
  txt(chapter===2?'FARAÓN    '+crown+' / 3':String(score).padStart(6,'0'),640,67,23,white,'center','B')
  for(const a of heroes)local(a.id?872:8,0,0,()=>{
   path('M18 15H394L372 96H18Z',ink,3,gold)

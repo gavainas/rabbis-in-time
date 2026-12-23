@@ -4,7 +4,7 @@
 
 **León de Judá · v0.10** · [Roma al final](EPOCAS.md) · [Judea](JUDEA.md) · [Shushán](SHUSHAN.md) · [Descargar v0.7](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Pendientes](PENDIENTES.md) · [Campaña 3D](#original)
 
-Las **cuatro zonas de Egipto son jugables**. La tabla indica qué tiene cada una y qué falta revisar. Elegí una fila para abrir su checklist.
+La campaña se juega **de punta a punta en 22 zonas y siete épocas**, del Muelle del Nilo al Lado B. Egipto tiene arte definitivo; desde Shushán, fondos y enemigos son provisorios y el juego lo avisa en pantalla. Ver [toda la campaña y estado del arte](#campana). La tabla de abajo detalla Egipto; elegí una fila para abrir su checklist.
 
 | Zona | Qué hay que hacer | Ya está en la demo | Falta revisar |
 |---|---|---|---|
@@ -83,6 +83,41 @@ Revisión del 16 de diciembre de 2026 sobre [8f93a4d](https://github.com/gavaina
 - [ ] **Por probar · EG-02** · Llegar al final con mando táctil y volver a elegir sin teclado. Repetir con Enter.
 
 [Ver escenario](arte/mar.png) · [Apertura y reflejos](main.js#L2262-L2301)
+
+<a id="campana"></a>
+## Toda la campaña y estado del arte
+
+Recorrido completo en el orden del juego. **Definitivo**: arte ilustrado propio. **Provisorio**: fondo dibujado por código y enemigos recoloreados a partir de los guardias de Egipto. En las zonas provisorias aparece abajo a la derecha el cartel «ARTE PROVISORIO · FONDO Y ENEMIGOS». Revisión del 23/12 sobre la v0.10 ([capturas de las 22 zonas](evidencia/2026-12-23/campana-zonas.jpg)).
+
+| # | Época | Zona | Encuentro | Fondo | Enemigos |
+|---|---|---|---|---|---|
+| 01 | Egipto | Muelle del Nilo | 3 oleadas, capitán | Definitivo | Definitivo |
+| 02 | Egipto | El mercado | 3 oleadas, vasijas | Definitivo | Definitivo |
+| 03 | Egipto | El faraón | 3 lanzamientos y plagas | Definitivo | Definitivo |
+| 04 | Egipto | Mar Rojo | Cruce | Definitivo | — |
+| 05 | Shushán | Calles de Shushán | Mensajeros | Provisorio | Provisorio |
+| 06 | Shushán | La puerta del rey | Canastas, dobles | Provisorio | Provisorio |
+| 07 | Shushán | Patio del palacio | Hamán, 3 máscaras | Provisorio | Provisorio |
+| 08 | Judea | Los olivos | 2 oleadas | Provisorio | Provisorio |
+| 09 | Judea | La ventana | 2 oleadas | Provisorio | Provisorio |
+| 10 | Judea | Atrio de Judea | Antíoco | Provisorio | Provisorio |
+| 11 | Roma | Vía Apia | 2 oleadas | Provisorio | Provisorio |
+| 12 | Roma | Los arcos | 2 oleadas | Provisorio | Provisorio |
+| 13 | Roma | La arena | Prefecto | Provisorio | Provisorio |
+| 14 | Jerusalén | La muralla | 2 oleadas | Provisorio | Provisorio |
+| 15 | Jerusalén | El taller | 2 oleadas | Provisorio | Provisorio |
+| 16 | Jerusalén | Torre del reloj | Relojero | Provisorio | Provisorio |
+| 17 | Presente | Montevideo | 2 oleadas | Provisorio | Provisorio |
+| 18 | Presente | La terminal | 2 oleadas | Provisorio | Provisorio |
+| 19 | Presente | Andén 04 | Inspectora | Provisorio | Provisorio |
+| 20 | La Grieta | Los recuerdos | 2 oleadas | Provisorio | Provisorio |
+| 21 | La Grieta | La vitrina | 2 oleadas | Provisorio | Provisorio |
+| 22 | La Grieta | El lado B | Coleccionista y epílogo | Provisorio | Provisorio |
+
+- [x] Las 22 zonas se encadenan sin cortes: el recorrido automático (`node prueba-egipto.cjs`) llega al final con Bórem, Shlomi y en cooperativo, sin derrotas.
+- [x] Cartel de arte provisorio en las zonas 05 a 22.
+- [ ] **Falta · arte** · Fondos ilustrados para Shushán, Judea, Roma, Jerusalén, el presente y La Grieta (18 zonas), en el estilo de Egipto v0.6.2.
+- [ ] **Falta · arte** · Enemigos propios por época: guardias de Hamán, soldados seléucidas, legionarios, guardias medievales, inspectores y escolta del Coleccionista, y los cinco jefes.
 
 <a id="pruebas"></a>
 ## Pruebas de toda la demo
