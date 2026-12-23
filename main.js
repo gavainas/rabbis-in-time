@@ -1902,6 +1902,7 @@ if(press.has(x)&&a.y===0){a.vy=8.9;sound(233,.2,.1,'triangle',641)}
 a.buffer=max(0,(a.buffer||0)-d);a.power=max(0,(a.power||0)-d)
 if(a.cd>0)return
 if(a.heavy&&!a.y&&!a.grip){a.heavy=0;a.follow=0;attack(a,5);return}
+if(pilot&&a.buffer&&a.y===0&&courier&&!foes.length&&useCourier(a))a.buffer=0
 if(a.buffer&&a.y===0){a.buffer=0
 let e=foes.filter(e=>e!==boss&&e!==chief&&!e.captain&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
 if(e){a.grip=e;e.caught=true;if(pilot){e.dir=e.x>a.x?-1:1;e.atk=0;}e.air=0;rings=rings.filter(o=>o.source!==e);e.vx=e.vy=e.wind=e.dash=0;a.hold=3;a.dir=e.x>a.x?1:-1;sound(384);pop(a,boss?'¡OTRA VEZ!':'¡TIRÁ!',aqua)}
@@ -2234,6 +2235,7 @@ let focus=0,hazard=null,curse=3,recoil=0,jars=[],nextStrike=0,duo=0,opening=0
 const hordes=3
 let horde=1,ward=0,notice='',cue=0
 import {drawPlaza,drawBasket} from './shushan.js'
+import {drawCourier} from './mensaje.js'
 import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
@@ -2252,6 +2254,34 @@ function judeanGroup(){
 }
 const plazaIndex=4,gateIndex=5,courtIndex=6
 const districts=['CALLES DE SHUSHÁN','LA PUERTA DEL REY','PATIO DEL PALACIO']
+// Purim challenge (DESAFIOS-TEMATICOS.md): after the street fight, deliver Mordejai's
+// message to the only masked messenger whose shadow shows when the lamp sweeps the wall.
+let courier=null
+function startCourier(){
+ const real=~~(r()*3)
+ courier={real,errors:0,done:false,light:0,lit:false,lamp:{x:-6.4,z:-2.6},
+  figures:[0,1,2].map(j=>({x:1.2+2.2*j,z:[-.9,.9,-.2][j],gone:false,fade:0,real:j===real}))}
+ notice='¡LLEVÁ EL MENSAJE A MORDEJAI!';cue=time+2.4
+ say(n>1?'Uno prende el farol con C, el otro entrega el mensaje':'Prendé el farol con C y mirá la pared',3)
+}
+// Returns true when the grab press belongs to the challenge.
+function useCourier(a){
+ const k=courier
+ if(!k)return false
+ if(k.done)return true
+ if(abs(a.x-k.lamp.x)<1.4&&abs(a.z-k.lamp.z)<1.3){
+  k.light=n>1?3.6:1e9;k.lit=true;sound(660,.2,.1,'triangle',990);pop(a,'¡LUZ!',gold);return true
+ }
+ const f=k.figures.filter(f=>!f.gone&&abs(f.x-a.x)<1.4&&abs(f.z-a.z)<1.1).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
+ if(!f){say(k.lit?'Acercate a un mensajero y pulsá C':'Primero prendé el farol de la izquierda',1.4);return true}
+ if(f.real){
+  k.done=true;score+=1500;notice='¡MENSAJE ENTREGADO!';cue=time+2.2;sound(392,.8,.19,'triangle',784)
+  say('Las familias se reúnen. El camino al palacio está abierto.',2.4);return true
+ }
+ f.gone=true;f.fade=.8;k.errors++;pop(a,'¡ERA UN DOBLE!',aqua);sound(200,.3,.12,'sine',90)
+ if(k.errors>=2)say('Mirá la pared cuando pasa la luz',3)
+ return true
+}
 function persianGroup(){
  for(const [j,e] of foes.entries()){
   e.persian=true
@@ -2276,7 +2306,7 @@ function resetLeon(){
  art2=illustrate(c);drawBorem=createBorem(c);gl.domElement.hidden=true
 }
 function enterEgypt(index){
- chapter=index;travel=0;checkpoint=score
+ chapter=index;travel=0;checkpoint=score;courier=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  for(const a of foes)scene.remove(a.root)
  foes=[];loot=[];burst=[];fx=[];dust=[];jars=[]
@@ -2369,6 +2399,12 @@ function advanceEgypt(d){
  if(chapter===finalZone){
   cue=0;score+=1500;leonMode='finished';sound(392,.8,.19,'triangle',784)
   return
+ }
+ if(chapter===plazaIndex&&!travel){
+  if(!courier)startCourier()
+  courier.light=max(0,courier.light-d)
+  for(const f of courier.figures)f.fade=max(0,f.fade-d)
+  if(!courier.done)return
  }
  if(!travel&&!alive.some(a=>a.x>1&&held.has(controls[a.id][1])))return
  travel+=d*695
@@ -2523,6 +2559,7 @@ function leonFrame(d){
  c.save()
  c.translate(-view,0)
  if(shake>0&&leonMode==='live')c.translate(4*sin(time*145),2*cos(time*85))
+ if(chapter===plazaIndex)drawCourier(c,courier,time,X,Y,txt)
  for(const b of jars)if(!b.broken){oval(X(b),Y(b),46,9,'#42133088');chapter===gateIndex?drawBasket(c,X(b),Y(b)):royal(c,3,X(b),Y(b),104)}
  for(let b of loot){
   oval(X(b),Y(b),22,7,'#39163269')
@@ -2649,7 +2686,7 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
  const leader=foes.find(e=>e.leader&&e.hp>0)
  if(leader){
   const action=leader.mark?(leader.mark.leap?'¡SALÍ DEL RECUADRO!':leader.mark.shadow?'¡SALÍ DE LA SOMBRA!':'¡MOVETE DE COSTADO!'):
