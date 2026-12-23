@@ -41,7 +41,7 @@ Revisión del 16 de diciembre de 2026 sobre [8f93a4d](https://github.com/gavaina
 - [x] Carrera, salto, esquiva, combo de dos golpes y patada, agarre, lanzamiento y poder especial.
 - [x] Bonificación por golpear al mismo rival con los dos personajes en menos de 0,85 segundos.
 - [ ] **Por probar · EG-03, EG-04 y EG-05** · Correr, frenar, atacar y volver a guardia con ambos personajes. Revisar apoyo de pies, movimiento de las capas y que cada contacto cuente una vez.
-- [ ] **Por probar · EG-06** · En el fondo, el centro y el frente, comprobar que un guardia golpee al jugador quieto y falle si esquiva a tiempo.
+- [x] **Probado · EG-06** · En el fondo, el centro y el frente, el guardia golpea al jugador quieto, falla si esquiva a tiempo y cae igual en las tres profundidades ([caída](evidencia/2026-12-23/EG-06-caida.jpg)).
 - [ ] **Por probar · EG-10** · Recorrer la pantalla de lado a lado y comprobar que el reflejo siga debajo del sol.
 
 [Ver escenario](arte/nilo.png) · [Ver movimiento](Movimiento-v062.mp4) · [Ver combo](Combo-v061.mp4) · [Código del río](leon.js)
