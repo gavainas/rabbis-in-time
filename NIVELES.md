@@ -42,7 +42,7 @@ Revisión del 16 de diciembre de 2026 sobre [8f93a4d](https://github.com/gavaina
 - [x] Bonificación por golpear al mismo rival con los dos personajes en menos de 0,85 segundos.
 - [ ] **Por probar · EG-03, EG-04 y EG-05** · Correr, frenar, atacar y volver a guardia con ambos personajes. Revisar apoyo de pies, movimiento de las capas y que cada contacto cuente una vez.
 - [x] **Probado · EG-06** · En el fondo, el centro y el frente, el guardia golpea al jugador quieto, falla si esquiva a tiempo y cae igual en las tres profundidades ([caída](evidencia/2026-12-23/EG-06-caida.jpg)).
-- [ ] **Por probar · EG-10** · Recorrer la pantalla de lado a lado y comprobar que el reflejo siga debajo del sol.
+- [x] **Probado · EG-10** · De lado a lado, el reflejo sigue debajo del sol ([extremos](evidencia/2026-12-23/EG-10-rio-extremos.jpg)).
 
 [Ver escenario](arte/nilo.png) · [Ver movimiento](Movimiento-v062.mp4) · [Ver combo](Combo-v061.mp4) · [Código del río](leon.js)
 
@@ -55,7 +55,7 @@ Revisión del 16 de diciembre de 2026 sobre [8f93a4d](https://github.com/gavaina
 - [x] Dos vasijas rompibles. Una deja comida que recupera vida y la otra recarga el poder.
 - [x] Si un compañero cayó, recoger una recompensa permite que vuelva al combate.
 - [ ] **Por probar** · Romper cada vasija dos veces. Debe entregar una sola recompensa. Repetir con un compañero caído y verificar que reaparezca.
-- [ ] **Por probar · EG-09** · Completar muelle → mercado → palacio en ambos modos. Separar a los jugadores en extremos opuestos y comprobar que la cámara conserve a ambos en pantalla.
+- [x] **Probado · EG-09** · Muelle → mercado → palacio en ambos modos y con los jugadores en extremos opuestos: los dos quedan en pantalla y no hay saltos. El paralaje sigue el centro de los jugadores vivos ([paso](evidencia/2026-12-23/EG-09-paso-cooperativo.jpg)).
 
 [Ver escenario](arte/mercado.png) · [Ver vasija y faraón](arte/rey.png) · [Reglas de recogida](main.js#L1149-L1158)
 
@@ -79,7 +79,7 @@ Revisión del 16 de diciembre de 2026 sobre [8f93a4d](https://github.com/gavaina
 
 - [x] Apertura animada del agua, reflejos y camino despejado sin guardias.
 - [x] Victoria, bonificación de 2.000 puntos y regreso al selector.
-- [ ] **Por probar · EG-11** · Cruzar solo y en pareja. Dejar un personaje atrás y comprobar que el camino quede visible, el cartel aparezca una vez y el puntaje se sume una vez.
+- [x] **Probado · EG-11** · Solo y en pareja: el camino queda visible, «¡CRUZASTE/CRUZARON EL MAR!» aparece una vez, el puntaje se suma una vez y la escena se desliza hacia Shushán ([llegada](evidencia/2026-12-23/EG-11-llegada.jpg)).
 - [ ] **Por probar · EG-02** · Llegar al final con mando táctil y volver a elegir sin teclado. Repetir con Enter.
 
 [Ver escenario](arte/mar.png) · [Apertura y reflejos](main.js#L2262-L2301)

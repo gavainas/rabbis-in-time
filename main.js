@@ -2229,7 +2229,7 @@ import {illustrate} from './leon.js'
 import {shlomi,royal} from './egipto.js'
 let touchHints=false
 let art2,drawBorem,leonMode='ready',pick=0,chapter=0,travel=0,crown=3
-let hazard=null,curse=3,recoil=0,jars=[],nextStrike=0,duo=0,opening=0
+let focus=0,hazard=null,curse=3,recoil=0,jars=[],nextStrike=0,duo=0,opening=0
 // Guards arrive in three hordes; the last one brings a captain who cannot be thrown.
 const hordes=3
 let horde=1,ward=0,notice='',cue=0
@@ -2333,7 +2333,17 @@ function advanceEgypt(d){
  const alive=heroes.filter(a=>a.hp>0)
  if(chapter===3){
   opening+=d
-  if(opening>1.6&&alive.some(a=>a.x>5.2)){score+=2000;enterEgypt(plazaIndex);sound(392,.8,.19,'triangle',784)}
+  // EG-11: reaching the far shore is celebrated and slides into Shushán like
+  // every other zone change, instead of cutting straight to the next scene.
+  if(!travel&&opening>1.6&&alive.some(a=>a.x>5.2)){
+   travel=1;score+=2000;notice=n>1?'¡CRUZARON EL MAR!':'¡CRUZASTE EL MAR!';cue=time+2.2
+   sound(392,.8,.19,'triangle',784)
+  }
+  if(travel){
+   travel+=d*695
+   for(const a of alive){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
+   if(travel>=1280)enterEgypt(plazaIndex)
+  }
   return
  }
  if(chapter===2){
@@ -2387,16 +2397,20 @@ function leonInput(k){
 function backdrop(d){
  const {bar,nile}=art2
  let view=0
+ // EG-09: the backdrop follows the middle of the living players, eased, so in
+ // co-op it reacts to either of them and does not jump when one falls.
+ const alive=heroes.filter(a=>a.hp>0),target=alive.length?alive.reduce((t,a)=>t+a.x,0)/alive.length:focus
+ focus+=(target-focus)*min(1,6*d)
  function paint(i,x){
   c.save();c.translate(x,0);c.beginPath();c.rect(0,0,W,H);c.clip()
   if(i>=first)panorama(c,i-first,time)
   else if(i>=oliveIndex)judea(c,i-oliveIndex,time)
   else if(i>=plazaIndex)drawPlaza(c,i-plazaIndex)
-  else if(!i)view=nile(time,heroes[0].x,leonMode==='live'?d:0)||0
+  else if(!i)view=nile(time,target,leonMode==='live'?d:0)||0
   else{
    const img=document.getElementById(['','mercado','palacio','mar'][i])
    if(img.naturalWidth){
-    const parallax=travel?0:heroes[0].x*3
+    const parallax=travel?0:focus*3
     c.drawImage(img,-25-parallax,0,1330,720)
     if(i===3){
      // Feather the foam into the opening, with the near water receding first.
