@@ -92,7 +92,7 @@ Recorrido completo en el orden del juego. **Definitivo**: arte ilustrado propio.
 | # | Época | Zona | Encuentro | Fondo | Enemigos |
 |---|---|---|---|---|---|
 | 01 | Egipto | Muelle del Nilo | 3 oleadas, capitán | Definitivo | Definitivo |
-| 02 | Egipto | El mercado | 3 oleadas, vasijas | Definitivo | Definitivo |
+| 02 | Egipto | El mercado | 3 oleadas, vasijas y desafío de los carros (Pésaj; carros provisorios) | Definitivo | Definitivo |
 | 03 | Egipto | El faraón | 3 lanzamientos y plagas | Definitivo | Definitivo |
 | 04 | Egipto | Mar Rojo | Cruce | Definitivo | — |
 | 05 | Shushán | Calles de Shushán | 3 oleadas y desafío del mensaje (farol y sombra) | Provisorio | Provisorio |
