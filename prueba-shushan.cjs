@@ -1,0 +1,87 @@
+const {chromium}=require('playwright')
+const fs=require('fs'), assert=require('assert/strict')
+const read=file=>fs.readFileSync(file,'utf8')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ try{
+ const page=await browser.newPage({viewport:{width:960,height:540}})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ // Instrument only the test bundle to skip Egypt and accelerate combat without rendering.
+ const code=read('main.js').replace('function leonFrame(d){','function leonFrame(d,sim=false){').replace(' const {nile,foreground,fighter',' if(sim)return; const {nile,foreground,fighter')+`
+ window.testPlaza={
+  info:()=>[chapter,n,horde,foes.length,leonMode,foes.some(a=>a.captain)],
+  sea:()=>{enterEgypt(3);opening=2;heroes[0].x=5.1},
+  fight:()=>{
+   const wave=horde
+   for(let j=0;j<3600&&horde===wave&&foes.length&&leonMode==='live';j++){
+    held.clear()
+    for(const a of heroes){
+     const keys=controls[a.id]
+     const dist=b=>abs(b.x-a.x)+abs(b.z-a.z)*2
+     const target=foes.filter(b=>b.hp>0).sort((b,c)=>dist(b)-dist(c))[0]
+     if(!target)continue
+     const dx=target.x-a.x,dz=target.z-a.z
+     if(abs(dz)>.25)held.add(keys[dz>0?3:2])
+     if(abs(dx)>1.6||dx*a.dir<0)held.add(keys[dx>0?1:0])
+     if(abs(dx)<2&&abs(dz)<.8&&j%5===0)press.add(keys[4])
+    }
+    leonFrame(1/60,true)
+   }
+   held.clear()
+   return [leonMode,foes.length,horde,score]
+  },
+  lose:()=>heroes.forEach(a=>a.hp=0),
+  exit:()=>{heroes[0].x=5.1}
+ }`
+ const js=require('esbuild').buildSync({stdin:{contents:code,resolveDir:process.cwd()},bundle:true,minify:true,write:false}).outputFiles[0].text
+ const html=read('Leon.html').replace(read('game.js'),()=>js)
+ await page.setContent(html)
+ await page.waitForFunction(()=>window.testPlaza&&[...document.images].every(i=>i.complete))
+ const info=()=>page.evaluate(()=>testPlaza.info())
+ const press=k=>page.keyboard.press(k)
+ for(const n of [1,2]){
+  if(n===2)await press('5')
+  await press(String(n))
+  if(n===1){
+   assert.equal((await info())[0],0)
+   await page.evaluate(()=>testPlaza.sea())
+   await page.keyboard.down('ArrowRight')
+   await page.waitForFunction(()=>testPlaza.info()[0]===4)
+   await page.keyboard.up('ArrowRight')
+  }
+  assert.deepEqual(await info(),[4,n,1,n+2,'live',false])
+  await press('Escape');assert.equal((await info())[4],'pause');await press('Enter')
+  await page.evaluate(()=>testPlaza.lose())
+  await page.waitForFunction(()=>testPlaza.info()[4]==='lost')
+  await press('Enter')
+  assert.deepEqual(await info(),[4,n,1,n+2,'live',false])
+  for(const zone of [4,5,6]){
+   await page.waitForTimeout(350)
+   await page.screenshot({path:'/tmp/shushan-'+zone+'-'+n+'.png'})
+   for(let wave=1;wave<=3;wave++){
+    const before=await info()
+    console.log(before)
+    assert.equal(before[0],zone)
+    assert.equal(before[2],wave)
+    assert.equal(before[5],zone===6||wave===3)
+    const result=await page.evaluate(()=>testPlaza.fight())
+    console.log(result)
+    assert.equal(result[0],zone===6&&wave===3?'finished':'live')
+    if(wave<3)assert.equal(result[2],wave+1)
+    else assert.equal(result[1],0)
+   }
+   if(zone<6){
+    await page.evaluate(()=>testPlaza.exit())
+    await page.keyboard.down('ArrowRight')
+    await page.waitForFunction(z=>testPlaza.info()[0]===z+1,zone)
+    await page.keyboard.up('ArrowRight')
+   }
+  }
+  await press('Enter')
+  assert.equal((await info())[4],'ready')
+  console.log('OK',n)
+ }
+ assert.deepEqual(errors,[])
+ }finally{await browser.close()}
+})()

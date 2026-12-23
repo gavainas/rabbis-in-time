@@ -13,7 +13,7 @@ Lista compartida entre la tarea nocturna de Claude y el trabajo diurno (a mano o
 
 Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas que se distingan. El arte lo hace ChatGPT con Layer; Claude hace gameplay y programación. Esta sección va antes que los retoques de Egipto.
 
-- [ ] **SH-02 · Primer tramo jugable de Shushán.** Empezar cuando SH-01 esté en `main`. Después del Mar Rojo se llega a la primera zona, con un encuentro completo, individual y cooperativo. Si falta un fondo, usar uno provisorio dibujado por código y marcarlo como provisorio. No hace falta esperar a EG-14 ni a EG-15.
+- [x] **SH-02 · Shushán jugable.** Tres zonas en [v0.8](SHUSHAN.md), con [pruebas](prueba-shushan.cjs) y [capturas](evidencia/shushan/).
 - [ ] [en curso: ChatGPT con Layer] **PJ-01 · Silueta y espera.** Hoy los dos comparten casi el mismo torso, saco y piernas, y esperan con la misma guardia muy abierta. Dibujar una espera propia para cada uno, con los pies al ancho de los hombros, y separar las siluetas: Bórem ancho y macizo, Shlomi alto y delgado, apoyado en el bastón. Pedido con medidas en [este issue](https://github.com/gavainas/rabbis-in-time/issues/6). Claude conecta las hojas cuando estén. La tarea nocturna no la toma.
 
 ## Rabbids in Time · Egipto
@@ -35,7 +35,7 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 | Nivel | Estado | Próximo paso |
 |---|---|---|
 | Egipto | Jugable, en revisión | Cerrar el recorrido y definir la salida del Mar Rojo |
-| Shushán | Diseño pendiente | Adaptar «Detrás de la máscara» y definir el primer encuentro |
+| Shushán | Tres zonas jugables | Arte provisorio. Seguir con Judea antes de los puzzles |
 | Judea | Pendiente | Revisar «La silla junto a la ventana» |
 | Roma | Pendiente | Revisar «El que vuelve» |
 | Jerusalén | Pendiente | Revisar «Cuatro segundos» |

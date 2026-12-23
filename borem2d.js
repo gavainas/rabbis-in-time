@@ -34,6 +34,19 @@ const patrol=[
  [0,525,510,483,262,977],[512,525,512,483,778,977],
  [0,1024,510,512,253,1510],[512,1024,512,512,758,1515]
 ]
+const uniforms=new Map()
+function uniform(img,actor){
+ const hue=actor.haman?310:actor.double?165:220
+ if(!uniforms.has(hue)){
+  const sheet=document.createElement('canvas')
+  sheet.width=img.naturalWidth;sheet.height=img.naturalHeight
+  const ctx=sheet.getContext('2d')
+  ctx.filter='hue-rotate('+hue+'deg)'
+  ctx.drawImage(img,0,0)
+  uniforms.set(hue,sheet)
+ }
+ return uniforms.get(hue)
+}
 export function drawGuard(c,a,t){
  const img=document.getElementById('guardia')
  if(!img?.naturalWidth)return false
@@ -43,7 +56,7 @@ export function drawGuard(c,a,t){
  c.save()
  c.scale(-a.dir*.44,.44)
 
- c.drawImage(img,x,y,w,h,x-cx,y-cy,w,h)
+ c.drawImage(a.persian?uniform(img,a):img,x,y,w,h,x-cx,y-cy,w,h)
  c.restore()
  return true
 }

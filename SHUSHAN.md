@@ -1,5 +1,15 @@
 # Shushán · Detrás de la máscara
 
+## Estado jugable · v0.8
+
+[Acceso directo](https://rabbis-nilo-leon.batistutu.chatgpt.site/#shushan) o tecla 5 en el selector. El cruce del Mar Rojo también lleva a la ciudad. Las calles nocturnas, la puerta con dos canastas y el patio tienen tres oleadas cada uno. Avanzá a la derecha tras las dos primeras zonas. Para ganar, derrotá a Hamán y sus dobles en tres rondas de combate normal.
+
+Los fondos dibujados por código y los uniformes recoloreados son provisorios. Los dobles caen de un golpe. Hamán usa la base del capitán. Las máscaras se indican en el marcador. La escena de Ester, los retratos, los ataques sincronizados y la mecánica de sombras del diseño siguiente siguen pendientes. Primero completar la campaña de combate, luego evaluar [desafíos temáticos](DESAFIOS-TEMATICOS.md).
+
+[Calles](evidencia/shushan/calles.png) · [Puerta](evidencia/shushan/puerta.png) · [Patio](evidencia/shushan/patio.png)
+
+## Diseño de referencia
+
 *Diseño del segundo nivel de la edición ilustrada, con Bórem y Shlomi. Parte del capítulo 5 del [guion](Guion.md), inspirado en Ester 4, 13–16. Retoma la mecánica del tramo 05 de la [campaña 3D](NIVELES.md#original), en la que el verdadero Hamán es el único que proyecta sombra.*
 
 ## Escena de Ester
