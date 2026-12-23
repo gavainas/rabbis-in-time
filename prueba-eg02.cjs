@@ -4,8 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const file = path.resolve(process.argv[2] || 'Leon.html')
 const output = process.argv[3]
-const executablePath = process.env.CHROMIUM ||
-  (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
+const executablePath = require('./navegador.cjs')
 
 async function run() {
   const browser = await chromium.launch({ executablePath })

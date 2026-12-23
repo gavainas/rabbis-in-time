@@ -1,6 +1,6 @@
 const {chromium}=require("playwright"),fs=require('fs'),assert=require('node:assert/strict')
 ;(async()=>{
-const b=await chromium.launch({executablePath:process.env.CHROMIUM||"/usr/bin/chromium",args:['--no-sandbox','--enable-unsafe-swiftshader']})
+const b=await chromium.launch({executablePath:require('./navegador.cjs'),args:['--no-sandbox','--enable-unsafe-swiftshader']})
 try{
  const p=await b.newPage({viewport:{width:960,height:540}})
  const code=fs.readFileSync('main.js','utf8')+`

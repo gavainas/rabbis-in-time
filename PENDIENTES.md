@@ -26,7 +26,7 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 - [ ] **EG-09 · Cámara y paralaje.** Revisar muelle → mercado → palacio con uno y dos jugadores en extremos opuestos. Evitar cortes, personajes fuera del encuadre y saltos al cambiar de zona.
 - [ ] **EG-10 · Río y sol.** Revisar la posición del reflejo respecto del sol mientras se mueve la cámara. Conservar profundidad en barcos, palmeras y orilla sin tapar el combate.
 - [ ] **EG-11 · Cruce del mar.** Revisar apertura y llegada. Mantener visible el camino, suavizar los bordes del agua y asegurar que el cartel de victoria aparece una sola vez.
-- [ ] **EG-13 · Rutas portables.** Admitir CHROMIUM como ruta configurable en las pruebas, conservando la ruta actual como alternativa. Probar ambas configuraciones.
+- [x] **EG-13 · Rutas portables.** Admitir CHROMIUM como ruta configurable en las pruebas, conservando la ruta actual como alternativa. Probar ambas configuraciones. Hecho (23/12): `navegador.cjs` resuelve la ruta para todas las pruebas: la variable CHROMIUM, después /usr/bin/chromium, /opt/pw-browsers/chromium y, si no hay ninguno, el navegador de Playwright. Si CHROMIUM apunta a un archivo inexistente, avisa. Probado sin /usr/bin/chromium, con CHROMIUM explícito y con la ruta de siempre. Instrucciones en LEEME.txt.
 
 ## Adaptación de la campaña ilustrada
 

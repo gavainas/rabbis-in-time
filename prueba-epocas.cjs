@@ -2,7 +2,7 @@ const {chromium}=require('playwright')
 const fs=require('fs'),assert=require('node:assert/strict')
 const read=p=>fs.readFileSync(p,'utf8')
 ;(async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ const browser=await chromium.launch({executablePath:require('./navegador.cjs'),args:['--no-sandbox','--enable-unsafe-swiftshader']})
  try{
   const p=await browser.newPage({viewport:{width:960,height:540}})
   const errors=[]
