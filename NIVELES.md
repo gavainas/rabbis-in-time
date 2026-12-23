@@ -99,7 +99,7 @@ Recorrido completo en el orden del juego. **Definitivo**: arte ilustrado propio.
 | 06 | Shushán | La puerta del rey | Canastas, dobles | Provisorio | Provisorio |
 | 07 | Shushán | Patio del palacio | Hamán, 3 máscaras; solo él proyecta sombra | Provisorio | Provisorio |
 | 08 | Judea | Los olivos | 2 oleadas | Provisorio | Provisorio |
-| 09 | Judea | La ventana | 2 oleadas | Provisorio | Provisorio |
+| 09 | Judea | La ventana | 2 oleadas y desafío del sello (aceite) | Provisorio | Provisorio |
 | 10 | Judea | Atrio de Judea | Antíoco | Provisorio | Provisorio |
 | 11 | Roma | Vía Apia | 2 oleadas | Provisorio | Provisorio |
 | 12 | Roma | Los arcos | 2 oleadas | Provisorio | Provisorio |

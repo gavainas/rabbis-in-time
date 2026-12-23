@@ -20,5 +20,7 @@ Como secreto opcional en una escena contemporánea del Séder, buscar el afikom�
 ## Janucá · El sello
 En un depósito de Judea se ve la impresión de un sello en arcilla. Girar las vasijas para examinar el cierre y encontrar la que conserva intacto el mismo sello. La forma y la continuidad de la marca permiten distinguirla aun sin color. Llevarla a destino abre una escena sobre el aceite. No usar objetos rituales como armas.
 
+**Jugable desde el 23/12 (JA-01)** en La Ventana, después de las oleadas. En la pared está la impresión del sello. Hay cuatro vasijas en un orden al azar: una con el sello intacto, una con la misma marca cortada, una con otra forma y una con otro número de puntos. C junto a una vasija muestra el cierre de cerca; otro C la levanta. Llevarla a la lámpara junto a la ventana: la correcta la enciende (+1500) y abre el camino; una equivocada vuelve a su lugar sin quitar vida, y tras dos errores aparece la pista. Si cae quien la lleva, la vasija vuelve. Las vasijas no son armas. Dibujo provisorio por código en `sello.js`. [Prueba](evidencia/2026-12-23/sello.cjs) · [capturas](evidencia/2026-12-23/JA-01-sello.jpg).
+
 ## Jerusalén medieval · El reloj del barrio
 Retomar el reloj de la campaña 3D. Cada rueda mueve también la siguiente. Observar los engranajes y sincronizar las agujas para abrir el paso antes del encuentro con el Relojero. Permitir reiniciar el mecanismo sin perder progreso.

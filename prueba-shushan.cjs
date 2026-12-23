@@ -38,6 +38,11 @@ const read=file=>fs.readFileSync(file,'utf8')
     for(let j=0;j<5&&!courier;j++)leonFrame(1/60,true)
     if(courier&&!courier.done){const f=courier.figures.find(f=>f.real);heroes[0].x=f.x;heroes[0].z=f.z;useCourier(heroes[0])}
    }
+   // La Ventana: llevar la vasija con el sello intacto a la lámpara.
+   if(chapter===windowIndex){
+    for(let j=0;j<5&&!seal;j++)leonFrame(1/60,true)
+    if(seal&&!seal.done){const v=seal.jars.find(v=>!v.kind),a=heroes[0];a.x=v.x;a.z=v.z;useSeal(a);useSeal(a);a.x=seal.dest.x;a.z=seal.dest.z;useSeal(a)}
+   }
    heroes[0].x=5.1
    held.add('ArrowRight')
    const prev=chapter
