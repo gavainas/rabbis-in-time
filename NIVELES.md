@@ -2,13 +2,13 @@
 
 <a id="indice"></a>
 
-**León de Judá · v0.6.2** · [Descargar la demo](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Pendientes](PENDIENTES.md) · [Campaña 3D](#original)
+**León de Judá · v0.6.3** · [Descargar la demo](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Pendientes](PENDIENTES.md) · [Campaña 3D](#original)
 
 Las **cuatro zonas de Egipto son jugables**. La tabla indica qué tiene cada una y qué falta revisar. Elegí una fila para abrir su checklist.
 
 | Zona | Qué hay que hacer | Ya está en la demo | Falta revisar |
 |---|---|---|---|
-| [Inicio y controles](#inicio) | Elegir personaje y modo | Bórem, Shlomi, individual y cooperativo local | Dos correcciones táctiles en revisión |
+| [Inicio y controles](#inicio) | Elegir personaje y modo | Bórem, Shlomi, individual y cooperativo local | Bordes inclinados de los botones y aviso de victoria táctil |
 | [01 · Muelle del Nilo](#muelle) | Vencer a los guardias y avanzar a la derecha | Combate, río, reflejos y paralaje | Frenada, ataques y alineación del reflejo |
 | [02 · Mercado](#mercado) | Despejar la plaza y llegar al palacio | Guardias que esquivan, vasijas y recompensas | Recogida en cooperativo y cámara |
 | [03 · Palacio del faraón](#palacio) | Lanzar tres guardias a cámara | Jefe, contador de vidas y tres plagas | Impactos simultáneos y avisos de peligro |
@@ -25,8 +25,9 @@ Revisión del 16 de diciembre de 2026 sobre [8f93a4d](https://github.com/gavaina
 - [x] Elegir únicamente a Bórem o Shlomi. Cada uno conserva su silueta, color y poder.
 - [x] Empezar solo con Enter o de a dos con 2. J1 tiene mando táctil y J2 usa teclado.
 - [x] Pausar, reanudar, reintentar la zona y volver al selector.
-- [ ] **En revisión · EG-01** · [PR #2](https://github.com/gavainas/rabbis-in-time/pull/2). Tocar la ayuda o el fondo debe mantener el menú abierto. Verificar también las esquinas inclinadas de los botones.
-- [ ] **En revisión · EG-02** · [PR #3](https://github.com/gavainas/rabbis-in-time/pull/3). Mostrar la instrucción de toque o teclado que corresponda al pausar, perder y volver del final.
+- [x] **EG-01** · [PR #2](https://github.com/gavainas/rabbis-in-time/pull/2). Tocar la ayuda o el fondo mantiene el menú abierto.
+- [ ] **Por probar · EG-01** · Las esquinas inclinadas de los botones.
+- [x] **EG-02** · [PR #3](https://github.com/gavainas/rabbis-in-time/pull/3). Al pausar y perder se muestra la instrucción de toque o teclado que corresponde. El aviso de victoria se prueba en [Mar Rojo](#mar).
 
 [Prueba inicial](equipo/qa/EG-01.md) · [Revisión de los controles y capturas](https://github.com/gavainas/rabbis-in-time/blob/a2fe2ae8529089eb32ef965a5c31075cf59264af/equipo/qa/2026-12-16-EG-02.md)
 
