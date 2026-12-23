@@ -4,7 +4,7 @@
 
 **León de Judá · v0.7** · [Descargar la demo](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Pendientes](PENDIENTES.md) · [Campaña 3D](#original)
 
-Las **cuatro zonas de Egipto son jugables**. La tabla indica qué tiene cada una y qué falta revisar. Elegí una fila para abrir su checklist.
+Las **cuatro zonas de Egipto y la primera de Shushán son jugables**. La tabla indica qué tiene cada una y qué falta revisar. Elegí una fila para abrir su checklist.
 
 | Zona | Qué hay que hacer | Ya está en la demo | Falta revisar |
 |---|---|---|---|
@@ -12,7 +12,8 @@ Las **cuatro zonas de Egipto son jugables**. La tabla indica qué tiene cada una
 | [01 · Muelle del Nilo](#muelle) | Vencer a los guardias y avanzar a la derecha | Combate, río, reflejos y paralaje | Frenada, ataques y alineación del reflejo |
 | [02 · Mercado](#mercado) | Despejar la plaza y llegar al palacio | Guardias que esquivan, vasijas y recompensas | Recogida en cooperativo y cámara |
 | [03 · Palacio del faraón](#palacio) | Lanzar tres guardias a cámara | Jefe, contador de vidas y tres plagas | Impactos simultáneos y avisos de peligro |
-| [04 · Mar Rojo](#mar) | Cruzar entre las aguas | Apertura, recorrido y victoria | Llegada en pareja y cierre en pantalla táctil |
+| [04 · Mar Rojo](#mar) | Cruzar entre las aguas | Apertura, recorrido y paso a Shushán | Llegada en pareja y cierre en pantalla táctil |
+| [05 · Calles de Shushán](#shushan) | Pasar la primera noche | Tres oleadas con capitán y fondo provisorio por código | Dobles enmascarados, guardias de Hamán y fondo ilustrado |
 | [Pruebas de toda la demo](#pruebas) | Repetir la partida de punta a punta | Compilación y pruebas de la campaña original | Recorrido automático de León y rutas portables |
 
 **Cómo leer las casillas.** Una marca indica que el contenido existe en `main`. Una casilla vacía empieza con **En revisión**, **Por probar** o **Falta**. Un cambio en una rama sigue abierto hasta que esté integrado. Los códigos EG remiten a la [lista de trabajo](PENDIENTES.md).
@@ -83,6 +84,19 @@ Revisión del 16 de diciembre de 2026 sobre [8f93a4d](https://github.com/gavaina
 - [ ] **Por probar · EG-02** · Llegar al final con mando táctil y volver a elegir sin teclado. Repetir con Enter.
 
 [Ver escenario](arte/mar.png) · [Apertura y reflejos](main.js#L2262-L2301)
+
+<a id="shushan"></a>
+## 05 · Calles de Shushán
+
+**Llegada** · Al cruzar el Mar Rojo, la pantalla se desliza a Shushán y aparece «SHUSHÁN • PRIMERA NOCHE».
+**Salida** · Por ahora es el final de la demo: al vencer la tercera oleada aparece «¡PASASTE LA PRIMERA NOCHE!».
+
+- [x] Primera zona del [diseño de Shushán](SHUSHAN.md): tres oleadas con capitán en la última, en individual y en cooperativo (SH-02).
+- [x] Fondo **provisorio** dibujado por código, con cielo de noche, luna, casas con arcos, faroles y toldos, en tres planos con paralaje. Lleva la marca «PROVISORIO».
+- [ ] **Falta · SH-03** · Dobles enmascarados: solo el verdadero proyecta sombra y agarrarlo lo desenmascara.
+- [ ] **Falta · dibujos** · Fondo ilustrado de las calles y guardias de Hamán (dibujos 1 y 4 de [SHUSHAN.md](SHUSHAN.md)). Hasta entonces se usan los guardias de Egipto.
+
+[Ver captura](evidencia/2026-12-23/SH-02-shushan-coop.jpg) · [Fondo por código](main.js) (función `street`)
 
 <a id="pruebas"></a>
 ## Pruebas de toda la demo

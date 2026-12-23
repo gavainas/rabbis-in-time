@@ -2220,7 +2220,10 @@ let hazard=null,curse=3,recoil=0,jars=[],nextStrike=0,duo=0,opening=0
 // Guards arrive in three hordes; the last one brings a captain who cannot be thrown.
 const hordes=3
 let horde=1,ward=0,notice='',cue=0
-const places=['MUELLE DEL NILO','EL MERCADO','EL FARAÓN','MAR ROJO']
+const places=['MUELLE DEL NILO','EL MERCADO','EL FARAÓN','MAR ROJO','CALLES DE SHUSHÁN']
+// SH-02: Shushán starts after the Red Sea. Its street is drawn in code as a
+// placeholder until the illustrated backdrop from SHUSHAN.md exists.
+const shushan=4
 function resetLeon(){
  clear();n=1;choices=[0,1];duel=false;score=step=wave=scroll=0
  burst=[];chief=null;leonMode='ready';start()
@@ -2261,7 +2264,12 @@ function advanceEgypt(d){
  const alive=heroes.filter(a=>a.hp>0)
  if(chapter===3){
   opening+=d
-  if(opening>1.6&&alive.some(a=>a.x>5.2)){leonMode='finished';score+=2000;sound(392,.8,.19,'triangle',784)}
+  if(!travel&&opening>1.6&&alive.some(a=>a.x>5.2)){travel=1;score+=2000;sound(392,.8,.19,'triangle',784)}
+  if(travel){
+   travel+=d*695
+   for(const a of alive){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
+   if(travel>=1280){enterEgypt(shushan);notice='SHUSHÁN  •  PRIMERA NOCHE';cue=time+2.4;sound(262,1.2,.15,'triangle',392)}
+  }
   return
  }
  if(chapter===2){
@@ -2284,6 +2292,8 @@ function advanceEgypt(d){
  }
  if(foes.length)return
  if(horde<hordes){reinforce();return}
+ // The first street of Shushán is, for now, the end of the demo.
+ if(chapter===shushan){leonMode='finished';score+=1000;sound(392,.8,.19,'triangle',784);return}
  if(!travel&&!alive.some(a=>a.x>1&&held.has(controls[a.id][1])))return
  travel+=d*695
  for(const a of alive){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
@@ -2313,6 +2323,7 @@ function backdrop(d){
  function paint(i,x){
   c.save();c.translate(x,0);c.beginPath();c.rect(0,0,W,H);c.clip()
   if(!i)view=nile(time,heroes[0].x,leonMode==='live'?d:0)||0
+  else if(i===shushan)street(travel?0:heroes[0].x)
   else{
    const img=document.getElementById(['','mercado','palacio','mar'][i])
    if(img.naturalWidth){
@@ -2346,6 +2357,51 @@ function backdrop(d){
  paint(chapter,-travel)
  if(travel){paint(chapter+1,W-travel);bar(W-travel-6,0,12,H,ink);bar(W-travel-2,0,4,H,gold)}
  return view
+}
+// PROVISORIO · Calles de Shushán de noche, dibujadas por código hasta tener el
+// fondo ilustrado (SHUSHAN.md, dibujo 1). Tres planos con paralaje propio.
+function street(heroX){
+ const {bar,oval,path}=art2
+ const sky=c.createLinearGradient(0,0,0,380)
+ sky.addColorStop(0,'#0d1240');sky.addColorStop(.7,'#2b2466');sky.addColorStop(1,'#5a3b6e')
+ c.fillStyle=sky;c.fillRect(0,0,W,380)
+ for(let j=0;j<40;j++)oval((j*317)%W,(j*97)%230,1.6,1.6,j%3?'#fff5df99':'#ffcc49aa')
+ oval(1010-heroX*1.5,96,38,38,'#fff1c2');oval(1024-heroX*1.5,86,34,34,'#2b2466')
+ // Far skyline: domes, towers and the palace on the hill.
+ const far=-heroX*4
+ c.fillStyle='#1b1846'
+ for(let j=-1;j<9;j++){
+  const x=far+j*170,h=110+(j*53)%70
+  c.fillRect(x,380-h,120,h)
+  c.beginPath();c.ellipse(x+60,380-h,46,40,0,pi,0);c.fill()
+  if(j%3===1)c.fillRect(x+96,380-h-70,18,70)
+ }
+ // Near houses with arches, lit windows and awnings.
+ const near=-heroX*9
+ for(let j=-1;j<8;j++){
+  const x=near+j*210,top=150+(j%2)*26
+  bar(x,top,196,230,j%2?'#6b3c4f':'#7a4a52')
+  bar(x,top,196,10,'#c98a5a')
+  for(let k=0;k<2;k++){
+   const wx=x+34+k*86
+   c.fillStyle='#2a1530';c.beginPath();c.moveTo(wx,top+150);c.lineTo(wx,top+80);c.arc(wx+20,top+80,20,pi,0);c.lineTo(wx+40,top+150);c.fill()
+   c.globalAlpha=.55+.25*sin(time*3+j*2+k);c.fillStyle='#ffb84f';c.fillRect(wx+8,top+96,24,36);c.globalAlpha=1
+  }
+  c.fillStyle=['#b3263d','#1f7a78','#d39a2b'][(j+9)%3]
+  c.beginPath();c.moveTo(x+8,top+170);c.lineTo(x+188,top+170);c.lineTo(x+170,top+196);c.lineTo(x+26,top+196);c.fill()
+  // Lantern hanging between houses.
+  const lx=x+204,ly=top+40+4*sin(time*2+j)
+  bar(lx-1,top,2,ly-top,'#2a1530')
+  oval(lx,ly+14,26,26,'#ffcc4930');oval(lx,ly+14,9,12,'#ffcc49');oval(lx,ly+14,5,7,'#fff1c2')
+ }
+ // Street: warm stone tiles lit from the lanterns.
+ const ground=c.createLinearGradient(0,380,0,H)
+ ground.addColorStop(0,'#4a2f3c');ground.addColorStop(1,'#8a5a4a')
+ c.fillStyle=ground;c.fillRect(0,380,W,H-380)
+ c.strokeStyle='#2a173055';c.lineWidth=2
+ for(let y=400;y<H;y+=36){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+ for(let x=-W;x<2*W;x+=90){c.beginPath();c.moveTo(x-heroX*9,380);c.lineTo((x-heroX*9-640)*2.2+640,H);c.stroke()}
+ txt('PROVISORIO',W-14,H-62,14,'#fff5df88','right','B')
 }
 function warning(){
  const {bar,oval}=art2
@@ -2501,14 +2557,14 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ let hint=chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length&&horde===hordes&&chapter!==shushan?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
  if(hint)txt(hint,640,115,25,white,'center','B',6)
  if(cue>time)txt(notice,640,205,52,gold,'center','A',8)
  bar(0,670,1280,50,'#130f25f5')
  txt(n===1?'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar':'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
  if(leonMode!=='live'){
   bar(343,236,594,149,'#16132cf2');bar(343,236,594,4,gold)
-  txt(leonMode==='pause'?'PAUSA':leonMode==='lost'?'CAÍSTE EN EGIPTO':'¡CRUZASTE EL MAR!',640,287,43,gold)
+  txt(leonMode==='pause'?'PAUSA':leonMode==='lost'?(chapter===shushan?'CAÍSTE EN SHUSHÁN':'CAÍSTE EN EGIPTO'):'¡PASASTE LA PRIMERA NOCHE!',640,287,43,gold)
   const resume=touchHints?'Tocá para seguir':'Enter para seguir'
   const retry=touchHints?'Tocá para reintentar   •   Reiniciar para elegir':'Enter para reintentar   •   R para elegir'
   const back=touchHints?'Tocá para volver':'Enter para volver'
