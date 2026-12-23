@@ -16,6 +16,10 @@ Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas q
 - [x] **SH-02 · Shushán jugable.** Tres zonas en [v0.8](SHUSHAN.md), con [pruebas](prueba-shushan.cjs) y [capturas](evidencia/shushan/).
 - [ ] [en curso: ChatGPT con Layer] **PJ-01 · Silueta y espera.** Hoy los dos comparten casi el mismo torso, saco y piernas, y esperan con la misma guardia muy abierta. Dibujar una espera propia para cada uno, con los pies al ancho de los hombros, y separar las siluetas: Bórem ancho y macizo, Shlomi alto y delgado, apoyado en el bastón. Pedido con medidas en [este issue](https://github.com/gavainas/rabbis-in-time/issues/6). Claude conecta las hojas cuando estén. La tarea nocturna no la toma.
 
+- [x] **NIV-01 · Campaña completa y arte provisorio señalado.** Las 22 zonas se juegan de punta a punta. Desde Shushán aparece en pantalla «ARTE PROVISORIO · FONDO Y ENEMIGOS». Estado de cada zona en [NIVELES.md](NIVELES.md#campana).
+- [ ] **ART-01 · Fondos ilustrados.** Reemplazar los 18 fondos dibujados por código (Shushán, Judea, Roma, Jerusalén, presente y La Grieta) por ilustraciones en el estilo de Egipto v0.6.2, 1280 × 720, con el piso de combate libre en la mitad inferior. Para ChatGPT con Layer. Claude los conecta y quita el cartel de cada zona cuando estén. La tarea nocturna no la toma.
+- [ ] **ART-02 · Enemigos por época.** Hojas de guardia, golpe y reacción para los guardias de Hamán, soldados seléucidas, legionarios, guardias medievales, inspectores y la escolta del Coleccionista, y los cinco jefes, con el mismo formato que `arte/guardia.png` y `arte/reaccion.png`. Para ChatGPT con Layer. La tarea nocturna no la toma.
+
 ## Rabbids in Time · Egipto
 
 Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se genera como `Leon.html` y tiene dos protagonistas, Bórem y Shlomi. La campaña de cuatro jugadores de `Rabbis.html` se conserva aparte. Respetá el dibujo, las proporciones y la paleta aprobados. Cada identificador corresponde a un cambio comprobable.
