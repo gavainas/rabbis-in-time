@@ -1867,13 +1867,16 @@ if(dx&&!a.atk)a.dir=dx
 // only carries the run's momentum into its wind-up. Later combo hits keep
 // following the guard they pushed back, or the chain would whiff.
 const glide=pilot&&a.atk&&a.kind===0&&!a.y&&a.vy===0?Math.max(0,1-(a.len-a.atk)/.1):1
-let speed=[4,5,6,4.5][a.i]*(a.atk?.42*glide:1)
+let speed=[4,5,6,4.5][a.i]*(a.atk?.42*glide:1)*(pilot&&a.absorb>time?0:1)
+// EG-05: every recovery cel keeps both boots on the floor, and the hero faces
+// the attack, so on the ground nothing slides after contact or backwards.
+const planted=pilot&&a.atk&&!a.y&&a.vy===0&&(!a.pending||dx===-a.dir)
 if(pilot&&a.stride&&a.pending&&a.kind===2&&dx!==-a.dir){
  const strideAt=t=>.5-.5*cos(pi*clamp(t/.15,0,1))
  const t=a.len-a.atk
  a.x+=a.dir*a.stride*(strideAt(t)-strideAt(t-d))
 }
-a.x+=dx*d*speed;a.z+=dz*d*speed;a.walk=dx||dz?sin(time*14):0
+a.x+=dx*d*(planted?0:speed);a.z+=dz*d*speed;a.walk=dx||dz?sin(time*14):0
 if(press.has(x)&&a.y===0){a.vy=8.9;sound(233,.2,.1,'triangle',641)}
 a.buffer=max(0,(a.buffer||0)-d);a.power=max(0,(a.power||0)-d)
 if(a.cd>0)return
@@ -1966,7 +1969,11 @@ if(a.i<4)player(a,d);else enemy(a,upbeat>0?.32*d:d)
 if(!a.fly&&a!==boss){a.x=clamp(a.x,-7.25,7.25);a.z=clamp(a.z,-3.3,3.26)}
 if(a.pending&&(a.pending.delay-=d)<=0){let hit=a.pending;a.pending=null;connect(a,hit.k,hit.range)}
 if(a.y>.001)a.raised=true
-else if(a.raised){if(a.slammed){thud(a,-a.dir,true);a.slammed=false}else if(a.kind===6||a.stun>0||pilot&&(a.i<4||a.dead))dust.push({x:a.x,z:a.z,t:time});a.landed=time+.19;a.raised=false}
+else if(a.raised){if(a.slammed){thud(a,-a.dir,true);a.slammed=false}else if(a.kind===6||a.stun>0||pilot&&(a.i<4||a.dead))dust.push({x:a.x,z:a.z,t:time});a.landed=time+.19;a.raised=false
+ // EG-05: an air kick that already connected hands over to the landing crouch,
+ // so the hero absorbs the fall instead of touching down in the kick cel.
+ // The crouch cel is planted, so the hero holds still for as long as it shows.
+ if(pilot&&a.i<4&&a.atk&&a.kind===2&&!a.pending){a.atk=0;a.absorb=time+.105}}
 if(pilot){
  if(a.i<4)updateMotion(a,d,travel?4*d:a.x-prevX,a.z-prevZ)
  continue
@@ -2378,7 +2385,16 @@ function leonFrame(d){
    c.restore()
    if(b.i>=4&&b.hp>0){
     bar(-28,-221,56,7,ink);bar(-26,-219,52*b.hp/72,3,red)
-    if(b.wind>0)txt('!',0,-244,31,gold,'center','A',5)
+    // EG-06: the warning badge fills up as the swing approaches and turns red
+    // for the last 150 ms, so the dodge window reads at any depth or in a crowd.
+    if(b.wind>0){
+     const u=clamp(1-b.wind/(b.i===6?.81:.51),0,1),late=b.wind<.15,s=1+(late?.14:.05)*sin(time*(late?30:12))
+     c.save();c.translate(0,-252);c.scale(s,s)
+     c.beginPath();c.arc(0,0,21,0,pi*2);c.fillStyle=ink;c.fill()
+     c.beginPath();c.arc(0,0,18,-pi/2,-pi/2+pi*2*u);c.strokeStyle=late?red:gold;c.lineWidth=5;c.stroke()
+     txt('!',0,1,30,late?red:gold,'center','A',4)
+     c.restore()
+    }
    }
   })
  }
