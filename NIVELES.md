@@ -105,7 +105,7 @@ Recorrido completo en el orden del juego. **Definitivo**: arte ilustrado propio.
 | 12 | Roma | Los arcos | 2 oleadas | Provisorio | Provisorio |
 | 13 | Roma | La arena | Prefecto | Provisorio | Provisorio |
 | 14 | Jerusalén | La muralla | 2 oleadas | Provisorio | Provisorio |
-| 15 | Jerusalén | El taller | 2 oleadas | Provisorio | Provisorio |
+| 15 | Jerusalén | El taller | 2 oleadas y desafío del reloj (ruedas encadenadas) | Provisorio | Provisorio |
 | 16 | Jerusalén | Torre del reloj | Relojero | Provisorio | Provisorio |
 | 17 | Presente | Montevideo | 2 oleadas | Provisorio | Provisorio |
 | 18 | Presente | La terminal | 2 oleadas | Provisorio | Provisorio |

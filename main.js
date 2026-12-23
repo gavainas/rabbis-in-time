@@ -1904,6 +1904,7 @@ if(a.cd>0)return
 if(a.heavy&&!a.y&&!a.grip){a.heavy=0;a.follow=0;attack(a,5);return}
 if(pilot&&a.buffer&&a.y===0&&courier&&!foes.length&&useCourier(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&seal&&!foes.length&&useSeal(a))a.buffer=0
+if(pilot&&a.buffer&&a.y===0&&gears&&!foes.length&&useClock(a))a.buffer=0
 if(a.buffer&&a.y===0){a.buffer=0
 let e=foes.filter(e=>e!==boss&&e!==chief&&!e.captain&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
 if(e){a.grip=e;e.caught=true;if(pilot){e.dir=e.x>a.x?-1:1;e.atk=0;}e.air=0;rings=rings.filter(o=>o.source!==e);e.vx=e.vy=e.wind=e.dash=0;a.hold=3;a.dir=e.x>a.x?1:-1;sound(384);pop(a,boss?'¡OTRA VEZ!':'¡TIRÁ!',aqua)}
@@ -2238,6 +2239,7 @@ let horde=1,ward=0,notice='',cue=0
 import {drawPlaza,drawBasket} from './shushan.js'
 import {drawCourier,drawSweep} from './mensaje.js'
 import {drawSeal} from './sello.js'
+import {drawClock} from './reloj.js'
 import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
@@ -2300,6 +2302,44 @@ function useSeal(a){
  if(j.look>0&&j.lookBy===a.id){j.look=0;j.held=a.id;pop(a,'¡LA LLEVO!',gold);sound(520,.15,.1,'triangle',700);return true}
  j.look=3;j.lookBy=a.id;sound(440,.12,.08,'triangle',560);return true
 }
+// Jerusalem challenge (DESAFIOS-TEMATICOS.md): in El Taller, three gears on the wall.
+// Turning one also turns the next; leave the three hands pointing up. The lever
+// resets the mechanism to where it started, with no penalty.
+const workshopIndex=first+4
+let gears=null
+function clockSolution(pos){const q=[];let carry=0;for(let i=0;i<3;i++){q[i]=(4-(pos[i]+carry)%4)%4;carry=q[i]};return q}
+function startClock(){
+ let pos
+ do pos=[0,1,2].map(()=>~~(r()*4));while(clockSolution(pos).reduce((t,v)=>t+v,0)<4)
+ gears={done:false,start:pos.slice(),turns:0,pull:0,lever:{x:-6.2,z:-2.4},
+  gears:pos.map((p,i)=>({x:-3.6+2.6*i,z:-2.4,steps:p,shown:p}))}
+ notice='¡PONÉ EN HORA EL RELOJ!';cue=time+2.4
+ say('Cada rueda mueve también la siguiente. Dejá las tres agujas arriba.',3.4)
+}
+function clockNear(a){
+ const k=gears;if(!k||k.done)return null
+ if(abs(a.x-k.lever.x)<1.1&&abs(a.z-k.lever.z)<1.4)return 'lever'
+ const g=k.gears.map((g,i)=>[i,abs(a.x-g.x)]).filter(([i,dx])=>dx<1.1&&abs(a.z-k.gears[i].z)<1.4).sort((p,q)=>p[1]-q[1])[0]
+ return g?g[0]:null
+}
+function useClock(a){
+ const k=gears
+ if(!k)return false
+ if(k.done)return true
+ const near=clockNear(a)
+ if(near==null){say('Acercate a una rueda y pulsá C',1.4);return true}
+ if(near==='lever'){
+  k.gears.forEach((g,i)=>{g.steps+=(k.start[i]-g.steps%4+4)%4});k.pull=.5;k.turns=0
+  say('El mecanismo vuelve a empezar',1.4);sound(260,.25,.1,'square',130);return true
+ }
+ k.gears[near].steps++;if(near<2)k.gears[near+1].steps++
+ k.turns++;sound(620+near*80,.08,.08,'square',420)
+ if(k.gears.every(g=>g.steps%4===0)){
+  k.done=true;score+=1500;notice='¡EL RELOJ ESTÁ EN HORA!';cue=time+2.4;sound(392,.8,.19,'triangle',784)
+  say('Las campanas abren el paso a la torre.',2.6)
+ }else if(k.turns===9)say('Empezá por la rueda de la izquierda: después ya no se mueve',3.2)
+ return true
+}
 // Returns true when the grab press belongs to the challenge.
 function useCourier(a){
  const k=courier
@@ -2346,7 +2386,7 @@ function resetLeon(){
  art2=illustrate(c);drawBorem=createBorem(c);gl.domElement.hidden=true
 }
 function enterEgypt(index){
- chapter=index;travel=0;checkpoint=score;courier=null;seal=null
+ chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  for(const a of foes)scene.remove(a.root)
  foes=[];loot=[];burst=[];fx=[];dust=[];jars=[]
@@ -2456,6 +2496,12 @@ function advanceEgypt(d){
    if(h&&h.hp<=0){j.held=null;j.x=j.home.x;j.z=j.home.z}else if(h){j.x=h.x;j.z=h.z}
   }
   if(!seal.done)return
+ }
+ if(chapter===workshopIndex&&!travel){
+  if(!gears)startClock()
+  gears.pull=max(0,gears.pull-d)
+  for(const g of gears.gears)g.shown+=(g.steps-g.shown)*min(1,12*d)
+  if(!gears.done)return
  }
  if(!travel&&!alive.some(a=>a.x>1&&held.has(controls[a.id][1])))return
  travel+=d*695
@@ -2612,6 +2658,7 @@ function leonFrame(d){
  if(shake>0&&leonMode==='live')c.translate(4*sin(time*145),2*cos(time*85))
  if(chapter===plazaIndex)drawCourier(c,courier,time,X,Y,txt)
  if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt)
+ if(chapter===workshopIndex)drawClock(c,gears,time,X,Y,txt,heroes.map(clockNear).find(v=>v!=null))
  if(chapter===courtIndex&&foes.some(e=>e.haman&&e.hp>0))drawSweep(c,time,foes.filter(e=>e.haman&&e.hp>0&&!e.fly&&!e.caught).map(X))
  for(const b of jars)if(!b.broken){oval(X(b),Y(b),46,9,'#42133088');chapter===gateIndex?drawBasket(c,X(b),Y(b)):royal(c,3,X(b),Y(b),104)}
  for(let b of loot){
@@ -2742,7 +2789,7 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
  const leader=foes.find(e=>e.leader&&e.hp>0)
  if(leader){
   const action=leader.mark?(leader.mark.leap?'¡SALÍ DEL RECUADRO!':leader.mark.shadow?'¡SALÍ DE LA SOMBRA!':'¡MOVETE DE COSTADO!'):
