@@ -7,7 +7,7 @@ const executablePath=require('./navegador.cjs')
 const KEYS=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','KeyC','KeyV'],['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH','KeyJ']]
 const LIMIT=60*600 // diez minutos de juego: desde la v0.10 la campaña completa (22 zonas) dura entre 4 y 6 minutos
 function page(){
- const extra='\nwindow.__see=()=>({mode:leonMode,chapter,travel,crown,ward:typeof ward==="undefined"?0:ward,hazard:hazard&&{...hazard},heroes:heroes.map(a=>({i:a.i,x:a.x,z:a.z,y:a.y,hp:a.hp,mp:a.mp,cd:a.cd,dir:a.dir,grip:!!a.grip})),foes:foes.filter(e=>e.hp>0&&!e.fly&&!e.caught).map(e=>({x:e.x,z:e.z,wind:e.wind,captain:!!e.captain}))})\n'
+ const extra='\nwindow.__see=()=>({mode:leonMode,chapter,travel,crown,ward:typeof ward==="undefined"?0:ward,hazard:hazard&&{...hazard},heroes:heroes.map(a=>({i:a.i,x:a.x,z:a.z,y:a.y,hp:a.hp,mp:a.mp,cd:a.cd,dir:a.dir,grip:!!a.grip})),foes:foes.filter(e=>e.hp>0&&!e.fly&&!e.caught).map(e=>({x:e.x,z:e.z,wind:e.wind,captain:!!e.captain})),courier:typeof courier==="undefined"||!courier?null:{done:courier.done,lit:courier.lit,lamp:courier.lamp,real:courier.figures.find(f=>f.real)}})\n'
  const out=require(path.resolve('node_modules/esbuild')).buildSync({stdin:{contents:fs.readFileSync(source,'utf8')+extra,resolveDir:process.cwd(),sourcefile:'juego.js'},bundle:true,minify:true,write:false}).outputFiles[0].text
  const html=fs.readFileSync('Leon.html','utf8'),game=fs.readFileSync('game.js','utf8').replace(/<\/script/g,'<\\/script'),at=html.indexOf(game)
  if(at<0)throw Error('Leon.html no corresponde a game.js: corré python3 build.py')
@@ -22,6 +22,15 @@ function decide(s,j){
  const h=s.hazard
  if(h&&h.t<.36&&a.y===0&&(h.vertical?Math.abs(a.x-h.x)<2:Math.abs(a.z-h.z)<1.6))tap.push(x)
  if(a.grip){if(a.cd<=0)tap.push(c);return {hold,tap}}
+ // Shushán: prende el farol y le entrega el mensaje al mensajero real (el que proyecta sombra).
+ const k=s.courier
+ if(s.chapter===4&&k&&!k.done&&!s.foes.length&&!s.travel){
+  const goal=k.lit?k.real:k.lamp,dx=goal.x-a.x,dz=goal.z-a.z
+  if(Math.abs(dz)>.4)hold.push(dz>0?d:u)
+  if(Math.abs(dx)>.7)hold.push(dx>0?r:l)
+  else if(Math.abs(dz)<.9&&a.cd<=0)tap.push(c)
+  return {hold,tap}
+ }
  if(s.chapter===3||!s.foes.length){if(!s.travel)hold.push(r);return {hold,tap}}
  const dist=e=>Math.hypot(e.x-a.x,e.z-a.z),e=[...s.foes].sort((p,q)=>dist(p)-dist(q))[0]
  const dx=e.x-a.x,dz=e.z-a.z,boss=s.chapter===2

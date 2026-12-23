@@ -33,6 +33,11 @@ const read=file=>fs.readFileSync(file,'utf8')
   },
   lose:()=>heroes.forEach(a=>a.hp=0),
   exit:()=>{
+   // Calles de Shushán: entregar el mensaje al mensajero real antes de salir.
+   if(chapter===plazaIndex){
+    for(let j=0;j<5&&!courier;j++)leonFrame(1/60,true)
+    if(courier&&!courier.done){const f=courier.figures.find(f=>f.real);heroes[0].x=f.x;heroes[0].z=f.z;useCourier(heroes[0])}
+   }
    heroes[0].x=5.1
    held.add('ArrowRight')
    const prev=chapter

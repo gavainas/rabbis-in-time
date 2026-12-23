@@ -95,7 +95,7 @@ Recorrido completo en el orden del juego. **Definitivo**: arte ilustrado propio.
 | 02 | Egipto | El mercado | 3 oleadas, vasijas | Definitivo | Definitivo |
 | 03 | Egipto | El faraón | 3 lanzamientos y plagas | Definitivo | Definitivo |
 | 04 | Egipto | Mar Rojo | Cruce | Definitivo | — |
-| 05 | Shushán | Calles de Shushán | Mensajeros | Provisorio | Provisorio |
+| 05 | Shushán | Calles de Shushán | 3 oleadas y desafío del mensaje (farol y sombra) | Provisorio | Provisorio |
 | 06 | Shushán | La puerta del rey | Canastas, dobles | Provisorio | Provisorio |
 | 07 | Shushán | Patio del palacio | Hamán, 3 máscaras | Provisorio | Provisorio |
 | 08 | Judea | Los olivos | 2 oleadas | Provisorio | Provisorio |
