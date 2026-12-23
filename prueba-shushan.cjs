@@ -38,6 +38,11 @@ const read=file=>fs.readFileSync(file,'utf8')
     for(let j=0;j<5&&!courier;j++)leonFrame(1/60,true)
     if(courier&&!courier.done){const f=courier.figures.find(f=>f.real);heroes[0].x=f.x;heroes[0].z=f.z;useCourier(heroes[0])}
    }
+   // El Taller: girar las ruedas de izquierda a derecha.
+   if(chapter===workshopIndex){
+    for(let j=0;j<5&&!gears;j++)leonFrame(1/60,true)
+    if(gears&&!gears.done){const a=heroes[0];for(const g of gears.gears){a.x=g.x;a.z=g.z;while(g.steps%4)useClock(a)}}
+   }
    // La Ventana: llevar la vasija con el sello intacto a la lámpara.
    if(chapter===windowIndex){
     for(let j=0;j<5&&!seal;j++)leonFrame(1/60,true)

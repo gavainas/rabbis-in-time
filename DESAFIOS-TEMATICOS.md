@@ -24,3 +24,5 @@ En un depósito de Judea se ve la impresión de un sello en arcilla. Girar las v
 
 ## Jerusalén medieval · El reloj del barrio
 Retomar el reloj de la campaña 3D. Cada rueda mueve también la siguiente. Observar los engranajes y sincronizar las agujas para abrir el paso antes del encuentro con el Relojero. Permitir reiniciar el mecanismo sin perder progreso.
+
+**Jugable desde el 23/12 (JE-01)** en El Taller, después de las oleadas. Tres ruedas en la pared, en una posición inicial al azar. C junto a una rueda la gira un cuarto de vuelta y también gira la de su derecha (las flechas lo muestran). Hay que dejar las tres agujas arriba: la clave es empezar por la izquierda, que después ya no se mueve. La palanca de la izquierda devuelve el mecanismo al inicio sin penalidad, y tras nueve giros aparece la pista. Resolverlo suma 1500 y abre el paso a la torre del Relojero. Dibujo provisorio por código en `reloj.js`. [Prueba](evidencia/2026-12-23/reloj.cjs) · [capturas](evidencia/2026-12-23/JE-01-reloj.jpg).
