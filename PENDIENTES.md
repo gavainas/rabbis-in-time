@@ -11,12 +11,11 @@ Lista compartida entre la tarea nocturna de Claude y el trabajo diurno (a mano o
 
 ## Prioridad actual · Contenido y personajes
 
-Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas que se distingan. Esta sección va antes que los retoques de Egipto.
+Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas que se distingan. El arte lo hace ChatGPT con Layer; Claude hace gameplay y programación. Esta sección va antes que los retoques de Egipto.
 
 - [ ] **SH-01 · Diseño de Shushán.** Escribir `SHUSHAN.md`, de una o dos páginas, a partir de «Detrás de la máscara» del [guion](Guion.md): escena de Ester, objetivo de Bórem y Shlomi, tres zonas, enemigos, jefe y una mecánica propia ligada a las máscaras. Terminar con la lista de dibujos nuevos que hacen falta. Trato respetuoso de la historia de Ester.
-- [ ] **PJ-02 · Dos maneras de pelear.** Medir velocidad, alcance, daño y poder actuales de cada uno y hacer que se jueguen distinto: Bórem, pesado y de cerca, con golpes que empujan más; Shlomi, liviano y con más alcance por el bastón. Sin dibujos nuevos. Los dos tienen que poder terminar Egipto. Anotar los valores antes y después.
 - [ ] **SH-02 · Primer tramo jugable de Shushán.** Empezar cuando SH-01 esté en `main`. Después del Mar Rojo se llega a la primera zona, con un encuentro completo, individual y cooperativo. Si falta un fondo, usar uno provisorio dibujado por código y marcarlo como provisorio. No hace falta esperar a EG-14 ni a EG-15.
-- [ ] [en curso: Claude con Gabriel] **PJ-01 · Silueta y espera.** Hoy los dos comparten casi el mismo torso, saco y piernas, y esperan con la misma guardia muy abierta. Dibujar una espera propia para cada uno, con los pies al ancho de los hombros, y separar las siluetas: Bórem ancho y macizo, Shlomi alto y delgado, apoyado en el bastón. Necesita dibujos nuevos aprobados por Gabriel. La tarea nocturna no la toma.
+- [ ] [en curso: ChatGPT con Layer] **PJ-01 · Silueta y espera.** Hoy los dos comparten casi el mismo torso, saco y piernas, y esperan con la misma guardia muy abierta. Dibujar una espera propia para cada uno, con los pies al ancho de los hombros, y separar las siluetas: Bórem ancho y macizo, Shlomi alto y delgado, apoyado en el bastón. Pedido con medidas en [este issue](https://github.com/gavainas/rabbis-in-time/issues/6). Claude conecta las hojas cuando estén. La tarea nocturna no la toma.
 
 ## Rabbids in Time · Egipto
 
@@ -28,7 +27,6 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 - [ ] **EG-09 · Cámara y paralaje.** Revisar muelle → mercado → palacio con uno y dos jugadores en extremos opuestos. Evitar cortes, personajes fuera del encuadre y saltos al cambiar de zona.
 - [ ] **EG-10 · Río y sol.** Revisar la posición del reflejo respecto del sol mientras se mueve la cámara. Conservar profundidad en barcos, palmeras y orilla sin tapar el combate.
 - [ ] **EG-11 · Cruce del mar.** Revisar apertura y llegada. Mantener visible el camino, suavizar los bordes del agua y asegurar que el cartel de victoria aparece una sola vez.
-- [ ] **EG-12 · Recorrido automático.** Automatizar una partida de la demo con entradas reales, guardar capturas de cada zona y detectar bloqueos. Cubrir ambos modos. No modificar la vida, las posiciones ni el progreso para declarar victoria.
 - [ ] **EG-13 · Rutas portables.** Admitir CHROMIUM como ruta configurable en las pruebas, conservando la ruta actual como alternativa. Probar ambas configuraciones.
 
 ## Adaptación de la campaña ilustrada
@@ -51,6 +49,9 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 
 ## Hecho
 
+- [x] **PJ-02 · Dos maneras de pelear.** Bórem: tres golpes para bajar a un guardia, patada que despeja, poder corto que derriba. Shlomi: cuatro golpes, más rápido, más lejos y con un poder amplio que aturde. Valores en `kits` (`main.js`) y tabla en [Egipto-v06.md](Egipto-v06.md).
+- [x] **EG-16 · Egipto más largo.** Tres oleadas en muelle y mercado, con un capitán en la última, y un faraón con escudo que obliga a pasar por las plagas. El recorrido automático pasó de unos 17 a unos 60 segundos de juego. El capitán usa el dibujo del guardia agrandado hasta que llegue el propio.
+- [x] **EG-12 · Recorrido automático.** `node prueba-egipto.cjs` juega de punta a punta con teclas, en los dos personajes y en cooperativo, sin tocar el estado.
 - [x] **EG-01 · Selector táctil.** Corregir la selección accidental descrita en [QA inicial](equipo/qa/EG-01.md). Tocar ayuda o fondo debe dejar el selector abierto. Verificar ambos botones, teclado y las dos tarjetas. Hecho en [PR #2](https://github.com/gavainas/rabbis-in-time/pull/2): el toque se compara con los límites de tarjetas y botones; el resto se ignora. Prueba táctil en `evidencia/2026-12-16/`.
 - [x] **EG-02 · Mensajes táctiles.** Al pausar o perder, ofrecer una instrucción válida para pantalla táctil. Confirmar que el toque reanuda o reintenta y que Enter sigue funcionando. Hecho en [PR #3](https://github.com/gavainas/rabbis-in-time/pull/3): los mensajes siguen el último control usado. `prueba-eg02.cjs` cubre pausa, derrota y reintento con toque y teclado. El aviso de victoria táctil en una partida completa queda para EG-15.
 - [x] **EG-03 · Frenada y apoyo.** Revisar carrera → freno → guardia de los dos protagonistas. Grabar a velocidad normal y media. El pie plantado debe mantenerse en el piso y la capa asentarse después del torso. Hecho en [PR #2](https://github.com/gavainas/rabbis-in-time/pull/2): al frenar tras 0,18 s de carrera, 100 ms de flexión con los dos pies apoyados (el cuadro de aterrizaje) antes de la guardia; la capa sigue levantada y se asienta después. Video y tiras en `evidencia/2026-12-19/`.

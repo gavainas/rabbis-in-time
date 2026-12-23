@@ -1,0 +1,79 @@
+// Juega Egipto de punta a punta con teclas reales y reloj controlado. Solo lee el estado: no toca vida, posiciones ni progreso.
+// Uso, después de python3 build.py: node prueba-egipto.cjs [borem|shlomi|coop|todos] [semillas] [main.js alternativo] [carpeta de capturas]
+const {chromium}=require('playwright')
+const fs=require('fs'),os=require('os'),path=require('path')
+const [mode='todos',seeds='1',source='main.js',shots]=process.argv.slice(2)
+const executablePath=process.env.CHROMIUM||(fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':'/usr/bin/chromium')
+const KEYS=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','KeyC','KeyV'],['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH','KeyJ']]
+const LIMIT=60*240 // cuatro minutos de juego
+function page(){
+ const extra='\nwindow.__see=()=>({mode:leonMode,chapter,travel,crown,ward:typeof ward==="undefined"?0:ward,hazard:hazard&&{...hazard},heroes:heroes.map(a=>({i:a.i,x:a.x,z:a.z,y:a.y,hp:a.hp,mp:a.mp,cd:a.cd,dir:a.dir,grip:!!a.grip})),foes:foes.filter(e=>e.hp>0&&!e.fly&&!e.caught).map(e=>({x:e.x,z:e.z,wind:e.wind,captain:!!e.captain}))})\n'
+ const out=require(path.resolve('node_modules/esbuild')).buildSync({stdin:{contents:fs.readFileSync(source,'utf8')+extra,resolveDir:process.cwd(),sourcefile:'juego.js'},bundle:true,minify:true,write:false}).outputFiles[0].text
+ const html=fs.readFileSync('Leon.html','utf8'),game=fs.readFileSync('game.js','utf8').replace(/<\/script/g,'<\\/script'),at=html.indexOf(game)
+ if(at<0)throw Error('Leon.html no corresponde a game.js: corré python3 build.py')
+ const file=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'egipto-')),'Leon.html')
+ fs.writeFileSync(file,html.slice(0,at)+out.replace(/<\/script/g,'<\\/script')+html.slice(at+game.length))
+ return file
+}
+// Un jugador sencillo: se alinea, pega, usa el poder con dos rivales cerca, salta las plagas y lanza guardias al faraón.
+function decide(s,j){
+ const a=s.heroes[j],[l,r,u,d,z,x,c,v]=KEYS[j],hold=[],tap=[]
+ if(!a||a.hp<=0)return {hold,tap}
+ const h=s.hazard
+ if(h&&h.t<.36&&a.y===0&&(h.vertical?Math.abs(a.x-h.x)<2:Math.abs(a.z-h.z)<1.6))tap.push(x)
+ if(a.grip){if(a.cd<=0)tap.push(c);return {hold,tap}}
+ if(s.chapter===3||!s.foes.length){if(!s.travel)hold.push(r);return {hold,tap}}
+ const dist=e=>Math.hypot(e.x-a.x,e.z-a.z),e=[...s.foes].sort((p,q)=>dist(p)-dist(q))[0]
+ const dx=e.x-a.x,dz=e.z-a.z,boss=s.chapter===2
+ if(Math.abs(dz)>.45)hold.push(dz>0?d:u)
+ if(Math.abs(dx)>1.8||a.dir*dx<0)hold.push(dx>0?r:l)
+ if(boss&&!s.ward){if(Math.abs(dx)<1.95&&Math.abs(dz)<1.2&&a.cd<=0)tap.push(c)}
+ else if(a.mp>=100&&s.foes.filter(e=>Math.abs(e.x-a.x)<2.8&&Math.abs(e.z-a.z)<2.8).length>1)tap.push(v)
+ else if(Math.abs(dx)<1.9&&Math.abs(dz)<1)hold.push(z)
+ return {hold,tap}
+}
+async function play(browser,file,who,seed){
+ const p=await browser.newPage({viewport:{width:1280,height:720}}),errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ await p.addInitScript(seed=>{
+  let q=seed*7919;Math.random=()=>((q=(q*1103515245+12345)%2147483648)/2147483648)
+  let now=0,calls=[];performance.now=()=>now
+  window.requestAnimationFrame=f=>calls.push(f)
+  window.__step=n=>{for(let i=0;i<n;i++){now+=1000/60;const g=calls;calls=[];g.forEach(f=>f(now))}return window.__see()}
+ },seed)
+ await p.goto('file://'+file)
+ await p.waitForFunction(()=>window.__see&&[...document.images].every(i=>i.complete))
+ await p.evaluate(()=>__step(3))
+ if(who==='shlomi')await p.keyboard.press('ArrowRight')
+ await p.keyboard.press(who==='coop'?'Digit2':'Enter')
+ let s=await p.evaluate(()=>__step(2)),down=new Set,frames=0,deaths=0,damage=0,zone=-1,started=0,zones=[],captain=false
+ while(s.mode!=='finished'&&frames<LIMIT){
+  if(s.mode==='lost'){deaths++;for(const k of down)await p.keyboard.up(k);down.clear();await p.keyboard.press('Enter')}
+  if(s.chapter!==zone){if(zone>=0)zones.push(((frames-started)/60).toFixed(1));zone=s.chapter;started=frames
+   if(shots){fs.mkdirSync(shots,{recursive:true});await p.evaluate(()=>__step(40));frames+=40;await p.screenshot({path:`${shots}/${who}-zona${zone+1}.png`})}}
+  const want=new Set,taps=[]
+  s.heroes.forEach((_,j)=>{const o=decide(s,j);o.hold.forEach(k=>want.add(k));taps.push(...o.tap)})
+  for(const k of down)if(!want.has(k)){await p.keyboard.up(k);down.delete(k)}
+  for(const k of want)if(!down.has(k)){await p.keyboard.down(k);down.add(k)}
+  for(const k of taps)await p.keyboard.press(k)
+  if(shots&&!captain&&s.foes.some(e=>e.captain&&Math.abs(e.x-s.heroes[0].x)<2.5&&e.wind>0)){captain=true;await p.screenshot({path:`${shots}/${who}-capitan.png`})}
+  const before=s.heroes.map(a=>a.hp)
+  s=await p.evaluate(()=>__step(4));frames+=4
+  s.heroes.forEach((a,j)=>damage+=Math.max(0,before[j]-a.hp))
+ }
+ zones.push(((frames-started)/60).toFixed(1))
+ if(shots)await p.screenshot({path:`${shots}/${who}-final.png`})
+ await p.close()
+ return {who,seed,ok:s.mode==='finished'&&!errors.length,seconds:+(frames/60).toFixed(1),zones,deaths,damage,errors}
+}
+;(async()=>{
+ const file=page(),jobs=[]
+ for(const who of mode==='todos'?['borem','shlomi','coop']:[mode])for(let k=1;k<=+seeds;k++)jobs.push([who,k])
+ const browser=await chromium.launch({executablePath})
+ let bad=0
+ await Promise.all(Array.from({length:Math.min(jobs.length,Math.max(1,Math.min(4,os.cpus().length-1)))},async()=>{
+  while(jobs.length){const [who,k]=jobs.shift(),o=await play(browser,file,who,k);if(!o.ok)bad++
+   console.log([o.ok?'OK':'FALLA',o.who,'semilla '+k,o.seconds+' s','zonas '+o.zones.join(' / '),'derrotas '+o.deaths,'daño recibido '+o.damage,...o.errors].join('\t'))}
+ }))
+ await browser.close();fs.rmSync(path.dirname(file),{recursive:true});process.exitCode=bad?1:0
+})()

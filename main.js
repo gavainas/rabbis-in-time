@@ -1764,7 +1764,10 @@ streak++;rush=1.85;peak=max(streak,peak);score+=min(15,streak)*10
 freeze=max(freeze,pilot?(force>=1?.048:.022):(force>=1?.084:.038))
 if(a.hp<=d&&a!==chief&&loot.length<2&&foes.filter(b=>b.hp>0).length===3)loot.push({x:a.x,z:a.z,power:(wave+step)%2===1})
 }
+const braced=a.captain&&force<1&&a.wind
 a.hp-=d;if(a===chief&&a.hp<=0)resetFight();a.stun=a===chief?(step>=4?0:.19):.32;a.atk=0;a.pending=null;a.wind=0;a.dash=0;a.vx=a===chief&&step>=4?0:dir*force*9
+// Jabs do not interrupt the captain's swing. Kick him, use the power or dodge.
+if(braced>0&&a.hp>0){a.stun=a.vx=0;a.wind=braced}
 if(a.i<4){
  if(pilot&&d>=15){a.stun=.62;a.vy=3.4;a.down=time+.64}
  a.inv=1.1;drop(a)
@@ -1776,9 +1779,16 @@ pop(a,a.i<4?'¡OY!':['¡PÁF!','¡TAC!','¡PUM!'][~~(r()*3)],a.i<4?red:gold)
 shake=.095;thud(a,dir,force>=1||a.hp<=0);sound(147,.105,.105,'triangle',33)}
 function drop(a){if(a.grip){a.grip.caught=false;a.grip.stun=.6;a.grip=null}}
 function near(a,b,x,z){return abs(a.x-b.x)<x&&abs(a.z-b.z)<z}
+// PJ-02: the two heroes of the illustrated demo. Bórem needs three hits up close
+// and clears space with the kick; Shlomi needs four, faster and from further away.
+const kits=[
+ {speed:3.9,tempo:1.08,jab:20,kick:34,push:.25,shove:2.1,reach:0,kickReach:0,power:90,wave:3},
+ {speed:5.4,tempo:.86,jab:15,kick:28,push:.25,shove:1.25,reach:.72,kickReach:.35,power:45,wave:4.7}
+]
 function attack(a,k){
-a.kind=k;a.atk=a.len=k===5?.54:k===6?.43:k===4?.61:k===2?(pilot?.48:.39):pilot&&k<2?.34:.26;a.cd=a.len-.035
-let special=k===4,range=k>=5?2.45:special?[3.9,3,3.4,5.3][a.i]:k===2?2.32:1.89
+const kit=pilot&&kits[a.i]
+a.kind=k;a.atk=a.len=(kit&&k<3?kit.tempo:1)*(k===5?.54:k===6?.43:k===4?.61:k===2?(pilot?.48:.39):pilot&&k<2?.34:.26);a.cd=a.len-.035
+let special=k===4,range=k>=5?2.45:special?(kit?kit.wave:[3.9,3,3.4,5.3][a.i]):k===2?2.32:1.89
 sound(special?145:322,special?.5:.1,.11,'triangle',special?1190:54)
 if(special){
 if(a.i===2){a.roll=.23;a.inv=.6}
@@ -1796,7 +1806,7 @@ if(k>=5){a.vx=a.dir*3.5;a.inv=max(a.inv,.17);sound(90,.22,.14,'triangle',480)}
 function connect(a,k,range){
 let special=k===4
 if(pilot){
- if(a.i===1&&k!==2)range+=.72
+ if(!special)range+=k===2?kits[a.i].kickReach:kits[a.i].reach
  for(const jar of jars)if(!jar.broken&&near(a,jar,range,special?3:1.13)&&(special||a.dir*(jar.x-a.x)>-.52)){
   jar.broken=true;loot.push({x:jar.x,z:jar.z,power:jar.power});score+=100
   thud(jar,a.dir,true);sound(680,.17,.12,'square',85)
@@ -1825,10 +1835,12 @@ if(pilot&&b.partner!==undefined&&b.partner!==a.id&&time-b.contact<.85){
  hit(b,24,a.dir,.38);score+=300;duo=time+1
 }
 if(pilot){b.partner=a.id;b.contact=time}
-hit(b,special?[60,72,49,42][a.i]:[18,15,13,16][a.i]+(k===2?14:0),b.x>a.x?1:-1,k>=2?1.55:.25)
+const kit=pilot&&kits[a.i]
+if(kit)hit(b,special?kit.power:k===2?kit.kick:kit.jab,b.x>a.x?1:-1,special?1.55:k===2?kit.shove:kit.push)
+else hit(b,special?[60,72,49,42][a.i]:[18,15,13,16][a.i]+(k===2?14:0),b.x>a.x?1:-1,k>=2?1.55:.25)
 if(special&&b!==chief&&!b.dead){
 if(a.i===0)b.vy=7
-if(a.i===1)b.stun=1.32
+if(a.i===1)b.stun=pilot?1.9:1.32
 if(a.i===2)b.vx=a.dir*19
 }
 if(!special)a.mp=min(100,a.mp+12)
@@ -1867,7 +1879,7 @@ if(dx&&!a.atk)a.dir=dx
 // only carries the run's momentum into its wind-up. Later combo hits keep
 // following the guard they pushed back, or the chain would whiff.
 const glide=pilot&&a.atk&&a.kind===0&&!a.y&&a.vy===0?Math.max(0,1-(a.len-a.atk)/.1):1
-let speed=[4,5,6,4.5][a.i]*(a.atk?.42*glide:1)*(pilot&&a.absorb>time?0:1)
+let speed=(pilot?kits[a.i].speed:[4,5,6,4.5][a.i])*(a.atk?.42*glide:1)*(pilot&&a.absorb>time?0:1)
 // EG-05: every recovery cel keeps both boots on the floor, and the hero faces
 // the attack, so on the ground nothing slides after contact or backwards.
 const planted=pilot&&a.atk&&!a.y&&a.vy===0&&(!a.pending||dx===-a.dir)
@@ -1882,8 +1894,9 @@ a.buffer=max(0,(a.buffer||0)-d);a.power=max(0,(a.power||0)-d)
 if(a.cd>0)return
 if(a.heavy&&!a.y&&!a.grip){a.heavy=0;a.follow=0;attack(a,5);return}
 if(a.buffer&&a.y===0){a.buffer=0
-let e=foes.filter(e=>e!==boss&&e!==chief&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
+let e=foes.filter(e=>e!==boss&&e!==chief&&!e.captain&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
 if(e){a.grip=e;e.caught=true;if(pilot){e.dir=e.x>a.x?-1:1;e.atk=0;}e.air=0;rings=rings.filter(o=>o.source!==e);e.vx=e.vy=e.wind=e.dash=0;a.hold=3;a.dir=e.x>a.x?1:-1;sound(384);pop(a,boss?'¡OTRA VEZ!':'¡TIRÁ!',aqua)}
+else if(pilot&&foes.some(e=>e.captain&&e.hp>0&&near(a,e,2.03,1.34)))pop(a,'¡PESA MUCHO!',aqua)
 else say('Acercate más y alineate con el guardia',1)
 }else if(a.power&&a.mp>=100){a.power=0;attack(a,4)}
 else if(held.has(z)||press.has(z)){a.combo=a.chain>0?(a.combo+1)%3:0;a.chain=.72;attack(a,a.y>.1||a.vy>0?2:a.combo)}
@@ -1897,7 +1910,11 @@ a.fly=max(0,a.fly-d);let t=1-a.fly/.68
 a.x=a.from+((boss?.x??a.target)-a.from)*t;a.z=a.depth+(7-a.depth)*t;a.y=sin(pi*t)*3.34
 a.root.scale.setScalar(1+t*t*(boss?1:3))
 if(!a.fly){a.root.visible=false;a.hp=0;a.dead=.001;if(objective()&&step===4){goal++;award()}score+=500;shake=.24;sound(225,.36,.34,'sawtooth',30)
-if(pilot&&chapter===2&&crown>0){crown--;recoil=.77;hazard=null;curse=.85;score+=1000}
+if(pilot&&chapter===2&&crown>0){
+ // Each hit raises a longer ward: one, two and then three plagues to survive.
+ if(ward)notice='¡EL ESCUDO LO PROTEGE!',cue=time+1.3
+ else{crown--;ward=4-crown;recoil=.77;hazard=null;curse=.85;score+=1000}
+}
 if(boss&&boss.shield>0){pop(boss,'¡BLOQUEO!')}
 else if(boss){boss.hp--;boss.stun=.52;boss.wind=0;boss.cd=0;boss.shield=5.8;boss.round=0;say(['¡Shalom, Faraón!','¡Uno más!','¡Dos más!'][boss.hp],1.5)}
 else say('¡Hasta la vista, javer!',1)}
@@ -1921,7 +1938,7 @@ if(a.wind>0){
 a.wind-=d
 if(a.wind<=0){a.cd=a===chief?1.85:1.34;a.len=.34;a.atk=.232;a.kind=0
 if(jack)a.dash=a===chief?.82:.56
-else for(let b of heroes)if(near(a,b,pilot?leonSpacing+.17:1.78,.96)&&b.y<.75)hit(b,10,a.dir,.64)}
+else for(let b of heroes)if(near(a,b,pilot?leonSpacing+.17:1.78,.96)&&b.y<.75)hit(b,a.captain?14:10,a.dir,.64)}
 return}
 a.dir=dx>0?1:-1;a.walk=0
 if(pilot){
@@ -2200,6 +2217,9 @@ import {shlomi,royal} from './egipto.js'
 let touchHints=false
 let art2,drawBorem,leonMode='ready',pick=0,chapter=0,travel=0,crown=3
 let hazard=null,curse=3,recoil=0,jars=[],nextStrike=0,duo=0,opening=0
+// Guards arrive in three hordes; the last one brings a captain who cannot be thrown.
+const hordes=3
+let horde=1,ward=0,notice='',cue=0
 const places=['MUELLE DEL NILO','EL MERCADO','EL FARAÓN','MAR ROJO']
 function resetLeon(){
  clear();n=1;choices=[0,1];duel=false;score=step=wave=scroll=0
@@ -2208,7 +2228,7 @@ function resetLeon(){
 }
 function enterEgypt(index){
  chapter=index;travel=0;checkpoint=score
- crown=3;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
+ crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  for(const a of foes)scene.remove(a.root)
  foes=[];loot=[];burst=[];fx=[];dust=[];jars=[]
  for(const a of heroes){
@@ -2222,6 +2242,19 @@ function enterEgypt(index){
   e.flank=j===1;e.side=-1;e.evade=index===1&&j%2
  }
  if(index===1)jars=[{x:-6,z:2},{x:5,z:-2.8,power:true}]
+}
+function reinforce(){
+ horde++
+ const last=horde===hordes
+ for(let j=0;j<n+(chapter===1?2:1)+(last?1:0);j++){
+  spawn(j)
+  const e=foes.at(-1),left=j%2
+  e.x=left?-7.2:7.2;e.z=[1,-2.45,2.6,-.45,-1.45][j];e.cd=.9+j*.25
+  e.flank=false;e.evade=chapter===1&&j%2===0
+  if(last&&!j){e.captain=true;e.total=e.hp=150;e.evade=false}
+ }
+ notice=last?'¡LLEGA EL CAPITÁN!':'OLEADA '+horde+' / '+hordes;cue=time+1.8
+ sound(last?131:196,.6,.16,'sawtooth',last?98:262)
 }
 function advanceEgypt(d){
  dust=dust.filter(o=>time-o.t<.4)
@@ -2243,11 +2276,14 @@ function advanceEgypt(d){
   }
   if(hazard&&(hazard.t-=d)<0){
    for(const a of alive)if(a.y<.52&&(hazard.vertical?abs(a.x-hazard.x)<1.6:abs(a.z-hazard.z)<1.18))hit(a,15,-1,.82)
-   hazard=null;curse=.7+crown*.44;shake=.15;sound(124,.26,.19,'sawtooth',31)
+   hazard=null;curse=.7+crown*.44
+   if(ward&&!--ward){notice='¡CAYÓ EL ESCUDO!';cue=time+1.3;sound(910,.27,.13,'triangle',430)}
+   shake=.15;sound(124,.26,.19,'sawtooth',31)
   }
   return
  }
  if(foes.length)return
+ if(horde<hordes){reinforce();return}
  if(!travel&&!alive.some(a=>a.x>1&&held.has(controls[a.id][1])))return
  travel+=d*695
  for(const a of alive){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
@@ -2349,6 +2385,12 @@ function leonFrame(d){
  const view=backdrop(d)
  if(chapter===2){
   royal(c,recoil>0?2:hazard?1:0,640,385+sin(time*4)*3,250)
+  if(ward&&crown){
+   c.save();c.globalAlpha=.2+.05*sin(time*5);oval(640,262,142,140,aqua)
+   c.globalAlpha=.85
+   for(let j=0;j<ward;j++){c.beginPath();c.ellipse(640,262,142-j*9,140-j*9,0,0,7);c.lineWidth=4;c.strokeStyle=j%2?white:aqua;c.stroke()}
+   c.restore()
+  }
   if(hazard)warning()
  }
  c.save()
@@ -2381,10 +2423,12 @@ function leonFrame(d){
     const u=1-(b.down-time)/.64
     c.rotate(-b.dir*1.28*sin(pi*u))
    }
+   if(b.captain)c.scale(1.18,1.18)
    if(!(b.i===1?shlomi(c,b,time):b.i?drawGuard(c,b,time):drawBorem(b,time)))fighter(b,time)
    c.restore()
    if(b.i>=4&&b.hp>0){
-    bar(-28,-221,56,7,ink);bar(-26,-219,52*b.hp/72,3,red)
+    if(b.captain)c.translate(0,-36)
+    bar(-28,-221,56,7,ink);bar(-26,-219,52*min(1,b.hp/(b.total||72)),3,b.captain?gold:red)
     // EG-06: the warning badge fills up as the swing approaches and turns red
     // for the last 150 ms, so the dodge window reads at any depth or in a crowd.
     if(b.wind>0){
@@ -2457,8 +2501,9 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ let hint=chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
  if(hint)txt(hint,640,115,25,white,'center','B',6)
+ if(cue>time)txt(notice,640,205,52,gold,'center','A',8)
  bar(0,670,1280,50,'#130f25f5')
  txt(n===1?'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar':'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
  if(leonMode!=='live'){

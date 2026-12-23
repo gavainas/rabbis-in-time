@@ -34,3 +34,19 @@ El primer golpe de Bórem usa la secuencia de golpe.png y el segundo, cruzado.pn
 Las hojas carrera.png, agil.png y reaccion.png se generaron a partir de los diseños de esta demo. movimiento.js combina las nuevas poses con las zancadas anteriores según el desplazamiento. La velocidad vertical controla el despegue, la postura en el aire y el descenso. Las capas siguen la animación dibujada durante la carrera y el salto. En guardia y en los ataques de pie, el forro sigue oscilando al frenar.
 
 Movimiento-v062.mp4 muestra la partida cooperativa a velocidad normal y después ampliada a media velocidad. Para repetirla, seleccioná dos jugadores, avanzá con flecha derecha y D, saltá con X y G, soltá las direcciones antes de aterrizar, mantené Z y F y terminá con V y J.
+
+## En desarrollo · Dos maneras de pelear y oleadas
+
+| | Bórem antes | Bórem ahora | Shlomi antes | Shlomi ahora |
+|---|---|---|---|---|
+| Velocidad | 4 | 3,9 | 5 | 5,4 |
+| Daño del combo | 18 / 18 / 32 | 20 / 20 / 34 | 15 / 15 / 29 | 15 / 15 / 28 |
+| Golpes para bajar a un guardia | 4 | 3 | 4 | 4 |
+| Duración de cada golpe | 100 % | 108 % | 100 % | 86 % |
+| Empuje de la patada | 1,55 | 2,1 | 1,55 | 1,25 |
+| Alcance extra, puño / patada | 0 / 0 | 0 / 0 | 0,72 / 0 | 0,72 / 0,35 |
+| Poder, daño y alcance | 60 / 3,9 | 90 / 3 | 72 / 3,72 | 45 / 4,7 y aturde 1,9 s |
+
+- **Oleadas:** muelle y mercado tienen tres. En la última llega un capitán: no se puede agarrar y los puños no le cortan el golpe. Usá la patada, el poder o la esquiva.
+- **Faraón:** un escudo lo protege. Cae después de una plaga, después de dos y después de tres. Recién ahí sirve lanzarle un guardia.
+- **Prueba:** `node prueba-egipto.cjs [borem|shlomi|coop|todos] [semillas]`. `CHROMIUM` permite indicar el navegador.
