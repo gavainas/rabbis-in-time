@@ -2,6 +2,10 @@
 
 El objetivo es que cada cambio se pueda jugar, comparar y reproducir. La referencia es la demo ilustrada de Egipto v0.6.2. Se mantienen exactamente dos protagonistas jugables, Bórem y Shlomi, cooperativo local, perspectiva lateral con profundidad, estilo arcade dibujado, paleta y español rioplatense. Conservar la campaña anterior por separado.
 
+## Estado por nivel
+
+Consultá el [índice de niveles](NIVELES.md) junto con [la cola de tareas](PENDIENTES.md). Si tu entrega cambia una zona, incluí en el mismo PR la actualización de sus casillas y enlazá la evidencia. Marcá una función cuando se incorpore a la versión de referencia y una prueba cuando pase en esa versión. Si sigue en revisión, dejá la casilla abierta con su enlace. Anotá la fecha y la revisión comprobada.
+
 ## Relevo en hora de Montevideo
 
 | Turno | Trabajo | Entrega |
