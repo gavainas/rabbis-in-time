@@ -2384,7 +2384,16 @@ function leonFrame(d){
    c.restore()
    if(b.i>=4&&b.hp>0){
     bar(-28,-221,56,7,ink);bar(-26,-219,52*b.hp/72,3,red)
-    if(b.wind>0)txt('!',0,-244,31,gold,'center','A',5)
+    // EG-06: the warning badge fills up as the swing approaches and turns red
+    // for the last 150 ms, so the dodge window reads at any depth or in a crowd.
+    if(b.wind>0){
+     const u=clamp(1-b.wind/(b.i===6?.81:.51),0,1),late=b.wind<.15,s=1+(late?.14:.05)*sin(time*(late?30:12))
+     c.save();c.translate(0,-252);c.scale(s,s)
+     c.beginPath();c.arc(0,0,21,0,pi*2);c.fillStyle=ink;c.fill()
+     c.beginPath();c.arc(0,0,18,-pi/2,-pi/2+pi*2*u);c.strokeStyle=late?red:gold;c.lineWidth=5;c.stroke()
+     txt('!',0,1,30,late?red:gold,'center','A',4)
+     c.restore()
+    }
    }
   })
  }
