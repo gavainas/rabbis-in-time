@@ -20,7 +20,7 @@ Consultá el [índice de niveles](NIVELES.md) junto con [la cola de tareas](PEND
 - En ausencia de entrega nocturna, Codex avanza una prueba de regresión o una corrección distinta del primer pendiente libre. Si hay un bloqueo de acceso, documentar qué faltó y qué se verificó localmente.
 - Trabajar en ramas separadas. Indicar en el título de cada PR el identificador EG, el área y el resultado. Los cambios de jugabilidad y arte quedan propuestos para revisión. Mantener el enlace privado estable hasta que se autorice actualizarlo.
 - Priorizar bloqueos, regresiones y errores reproducibles antes de sumar contenido. Cuando se vacíe la lista, usar los hallazgos de pruebas para proponer el próximo cambio. Si no hay un problema reproducible, ampliar la cobertura y registrar el resultado.
-- **Un solo trabajo y un solo sitio.** Claude y Codex parten del último `origin/main` y vuelven a comprobarlo antes de integrar. Seguir [PUBLICACION.md](PUBLICACION.md). Con Pages activo, publicar únicamente por el flujo compartido. Mientras esté deshabilitado, el sitio existente refleja la misma compilación de main.
+- **Un solo trabajo y un solo sitio.** Claude y Codex parten del último `origin/main` y vuelven a comprobarlo antes de integrar. Seguir [PUBLICACION.md](PUBLICACION.md). El único sitio es https://rabbis-nilo-leon.batistutu.chatgpt.site/ y refleja la compilación de main que deja preparada el flujo compartido. No se activa GitHub Pages ni se publican otras copias.
 - Al terminar, indicar rama, revisión probada, modificaciones, evidencia y próximo paso. Distinguir entre propuesto, probado, integrado y publicado. Evitar subir credenciales, datos de sesión, capturas del escritorio o archivos ajenos al juego.
 
 ## Prueba de cada entrega
