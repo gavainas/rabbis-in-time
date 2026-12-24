@@ -14,8 +14,11 @@ export function mandos(ui,input,held,keys,getMode,hasGrip){
  @media(min-height:601px) and (min-aspect-ratio:5/4){canvas{top:0;bottom:auto;width:min(100vw,calc(177.77dvh - 196px))}#pad{--size:49px}}
  @media(max-aspect-ratio: 5/4){canvas{bottom:auto;top:8vh}#pad{bottom:4vh}}
  @media(min-aspect-ratio:5/4) and (max-height:600px){canvas{top:0;bottom:auto;width:min(100vw,151dvh)}}
+ body:not(.playing) #pad{display:none} body:not(.playing) canvas{top:0;bottom:0;width:min(100vw,177.77dvh)}
+ @media(any-pointer:fine) and (hover:hover){body.playing:not(.tactil) #pad{display:none} body.playing:not(.tactil) canvas{top:0;bottom:0;width:min(100vw,177.77dvh)}}
  `
  document.head.append(css)
+ if(navigator.maxTouchPoints)document.body.classList.add("tactil")
  const pad=document.createElement('div');pad.id='pad'
  document.body.append(pad)
  const [l,r,u,d,z,x,g,v]=keys

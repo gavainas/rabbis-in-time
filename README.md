@@ -1,6 +1,10 @@
 # Rabbis in Time · León de Judá
 
 **[Jugar online](https://rabbis-nilo-leon.batistutu.chatgpt.site/) · [Empezar en Shushán](https://rabbis-nilo-leon.batistutu.chatgpt.site/#shushan) · [Empezar en Judea](https://rabbis-nilo-leon.batistutu.chatgpt.site/#judea)** · [v0.11 · 18 fondos nuevos](evidencia/epocas/fondos.jpg) · [Publicación compartida](PUBLICACION.md)
+**v0.12** · [Portada](evidencia/interfaz/menu.jpg) · [Cooperativo](evidencia/interfaz/duo.jpg) · [Pausa](evidencia/interfaz/pausa.jpg)
+
+Tocá una tarjeta o usá las flechas para elegir a J1. Elegí una de las siete épocas abajo o cambiá con 5. Enter inicia la partida individual y 2 inicia el cooperativo local con teclado. Esc pausa y R vuelve al menú.
+
 
 [Roma](https://rabbis-nilo-leon.batistutu.chatgpt.site/#roma) · [Jerusalén](https://rabbis-nilo-leon.batistutu.chatgpt.site/#jerusalen) · [Presente](https://rabbis-nilo-leon.batistutu.chatgpt.site/#presente) · [La Grieta](https://rabbis-nilo-leon.batistutu.chatgpt.site/#grieta) · [Guía de jefes y capturas](EPOCAS.md)
 

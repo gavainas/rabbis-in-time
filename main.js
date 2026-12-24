@@ -2738,6 +2738,7 @@ function leonFrame(d){
  if([...document.images].some(img=>!img.complete)){
   bar(0,0,W,H,ink);txt('CARGANDO EGIPTO…',640,360,34,gold);return
  }
+ document.body.classList.toggle('playing',leonMode==='live')
  if(leonMode==='ready'){selection();return}
  const view=backdrop(d)
  if(chapter===2){
@@ -2866,7 +2867,7 @@ function leonFrame(d){
   bar(0,0,W,H,edge)
  }
  const label=chapter===2?['¡LIBRES!','OSCURIDAD','LANGOSTAS','GRANIZO'][crown]:places[chapter]
- panel(412,9,467,78,'#170f27ef')
+ plaque(421,10,438,76,night,gold)
  txt(label,640,33,28,gold)
  // Enemy art still uses the Egyptian guard silhouettes.
  if(chapter>=plazaIndex&&!travel){
@@ -2884,10 +2885,14 @@ function leonFrame(d){
   bar(5,9,110,95,a.i?'#007074':'#941633')
   if(portrait.naturalWidth)c.drawImage(portrait,a.i?260:235,4,174,145,0,9,115,96)
   c.restore();c.strokeStyle=gold;c.lineWidth=3;c.stroke(badge)
-  txt('J'+(a.id+1)+'   '+(a.i?'SHLOMI':'BÓREM'),114,39,26,white,'left','A')
-  for(let [y,w,f] of [[60,a.hp/120,gold],[78,a.mp/100,aqua]]){
-   bar(112,y,246,11,'#493045');bar(112,y,246*max(0,w),11,f)
-   bar(112,y,246*max(0,w),3,'#ffffff63')
+  txt('J'+(a.id+1)+'   '+(a.i?'SHLOMI':'BÓREM'),114,36,23,white,'left','A')
+  txt(Math.ceil(max(0,a.hp))+' PV',357,36,19,gold,'right','B')
+  txt(a.mp>=100?'¡PODER LISTO!':'PODER',113,78,16,aqua,'left','B')
+  for(let [y,w,f] of [[51,a.hp/120,a.i?'#41e4ae':'#ff644d'],[73,a.mp/100,aqua]]){
+   const x=y===51?112:209,len=358-x
+   bar(x,y,len,11,'#493045');bar(x,y,len*max(0,w),11,f)
+   for(let j=1;j<5;j++)bar(x+j*len/5,y,2,11,ink)
+   bar(x,y,len*max(0,w),3,'#ffffff63')
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
@@ -2915,44 +2920,93 @@ function leonFrame(d){
  bar(0,670,1280,50,'#130f25f5')
  txt(n===1?'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar':'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
  if(leonMode!=='live'){
-  bar(343,236,594,149,'#16132cf2');bar(343,236,594,4,gold)
-  txt(leonMode==='pause'?'PAUSA':leonMode==='lost'?'CAÍSTE EN COMBATE':'¡VOLVIMOS A CASA!',640,287,43,gold)
-  if(leonMode==='finished'){
-   bar(285,396,710,117,'#16132cf2')
-   txt('MONTEVIDEO   ·   CUATRO SEGUNDOS DE CINTA',640,419,20,gold,'center','B')
-   txt('Dani   «¿Desde dónde arrancamos?»',640,454,26,white,'center','B')
-   txt('Flash   «Desde donde te guste. Yo te sigo.»',640,487,26,aqua,'center','B')
+  const end=leonMode==='finished',lost=leonMode==='lost'
+  bar(0,0,W,H,'#09061cb8')
+  plaque(306,143,668,434,night,gold)
+  txt(label+'    /    '+score+' PTS',640,190,25,gold,'center','B')
+  txt(end?'¡VOLVIMOS A CASA!':lost?'CAÍSTE EN COMBATE':'PAUSA',640,260,58,lost?'#ff8264':white)
+  if(end){
+   txt('MONTEVIDEO   ·   CUATRO SEGUNDOS DE CINTA',640,326,22,gold,'center','B')
+   txt('Dani   «¿Desde dónde arrancamos?»',640,368,26,white,'center','B')
+   txt('Flash   «Desde donde te guste. Yo te sigo.»',640,408,26,aqua,'center','B')
+  }else{
+   txt(heroes.map(a=>a.i?'SHLOMI':'BÓREM').join('   +   '),640,340,30,aqua)
+   txt(lost?'Reintentá desde esta zona':'Golpe   /   Salto   /   Agarre   /   Poder',640,386,24,white,'center','B')
   }
-  const resume=touchHints?'Tocá para seguir':'Enter para seguir'
-  const retry=touchHints?'Tocá para reintentar   •   Reiniciar para elegir':'Enter para reintentar   •   R para elegir'
-  const back=touchHints?'Tocá para volver':'Enter para volver'
-  txt(leonMode==='pause'?resume:leonMode==='lost'?retry:score+' puntos   •   '+back,640,351,26,white,'center','B')
+  menuButton(460,end?'VOLVER AL MENÚ':lost?'REINTENTAR':'CONTINUAR',touchHints?'TOCÁ':'ENTER',true)
+  if(!end)txt('R    /    VOLVER AL MENÚ',640,546,21,white,'center','B')
  }
 }
+const night='#121028'
+function plaque(x,y,w,h,fill,edge){
+ const p=new Path2D('M'+(x+14)+' '+y+'h'+(w-14)+'v'+(h-14)+'l-14 14h-'+(w-14)+'v-'+(h-14)+'Z')
+ c.fillStyle=fill;c.fill(p);c.strokeStyle=edge;c.lineWidth=3;c.stroke(p)
+ return p
+}
+function menuButton(y,title,key,primary){
+ const color=primary?gold:aqua
+ plaque(441,y+6,398,60,night,night)
+ plaque(441,y,398,60,primary?gold:night,color)
+ txt(title,465,y+31,27,primary?night:white,'left')
+ art2.bar(745,y+10,78,40,primary?night:aqua)
+ txt(key,784,y+31,21,primary?gold:night,'center','B')
+}
+const cardX=i=>i?895:65
+const tileX=i=>28+i*176
 function selection(){
- const {bar,local,nile,oval}=art2
- nile(time,0,0);bar(0,0,W,H,'#1a082856')
- bar(0,0,W,115,'#140e26ee')
- txt('V0.11    /    '+startNames[startAt]+'    ·    TOCÁ O PULSÁ 5 PARA CAMBIAR',640,25,22,gold,'center','B')
- txt('ELEGÍ TU RABINO',640,75,55,white)
+ const {bar,local,oval}=art2
+ const scene=i=>document.getElementById(i?'fondo'+starts[i]:'mercado')
+ bar(0,0,W,H,night)
+ if(scene(startAt)?.naturalWidth)c.drawImage(scene(startAt),0,0,W,H)
+ bar(0,0,W,H,'#10092999')
+ const halo=c.createRadialGradient(640,310,20,640,310,450)
+ halo.addColorStop(0,night);halo.addColorStop(1,'#120e2800')
+ bar(0,0,W,H,halo)
  for(let i=0;i<2;i++){
-  const x=i?892:388,color=i?aqua:'#ff4a3c'
-  panel(x-209,141,465,385,i===pick?'#180c29ec':'#160e2ab0')
-  panel(x-209,141,465,i===pick?9:3,i===pick?gold:color)
-  oval(x,422,151,15,'#09051caf')
-  local(x,424,0,()=>{
-   c.scale(1.22,1.22)
+  const left=cardX(i),x=left+160,chosen=i===pick
+  const frame=plaque(left,60,320,430,i?'#086070':'#98283b',chosen?gold:night)
+  c.save();c.clip(frame)
+  local(x,275,0,()=>{
+   for(let j=0;j<20;j++){
+    c.rotate(Math.PI/10)
+    c.fillStyle='#ffefb91c';c.fill(new Path2D('M0 0L400 -32V32Z'))
+   }
+  })
+  oval(x,388,137,15,'#09051c90')
+  local(x,385,0,()=>{
+   c.scale(1.28,1.28)
    const actor={dir:i?-1:1,y:0}
    if(i)shlomi(c,actor,0);else drawBorem(actor,0)
   })
-  txt(i?'SHLOMI':'BÓREM',x,459,39,i===pick?gold:white)
-  txt(i?'Alcance   /   Pulso del Nilo':'Fuerza   /   León de Judá',x,501,23,white,'center','B')
-  if(i===pick){panel(x-218,162,74,43,gold);txt('J1',x-184,183,25,ink)}
-  panel(x-204,553,416,67,i?ink:gold)
-  txt(i?'2   COOPERATIVO LOCAL':'1   JUGAR SOLO',x,587,30,i?gold:ink)
+  bar(left,403,320,87,night)
+  c.restore()
+  c.strokeStyle=chosen?gold:'#9386a0';c.lineWidth=chosen?5:2;c.stroke(frame)
+  txt(i?'SHLOMI':'BÓREM',x,432,36,chosen?gold:white)
+  txt(i?'Alcance   /   Pulso del Nilo':'Fuerza   /   León de Judá',x,469,21,white,'center','B')
+  panel(left+14,47,94,41,chosen?gold:night)
+  txt(chosen?'J1':'ELEGIR',left+58,68,22,chosen?night:white)
  }
- bar(0,646,W,74,ink)
- txt('←  →   Cambiar personaje         Enter   Jugar solo         2   Dos en el mismo teclado',640,683,25,white,'center','B')
+ txt('✦    L E Ó N   D E   J U D Á    ✦',640,58,21,gold,'center','B',5)
+ const gild=c.createLinearGradient(0,94,0,209)
+ gild.addColorStop(0,'#fffbd5');gild.addColorStop(.54,gold);gild.addColorStop(1,'#f68927')
+ txt('RABBIS',640,164,132,'#ab3e20','center','A',18)
+ txt('RABBIS',640,154,132,gild,'center','A',6)
+ panel(493,225,304,70,'#a92035')
+ txt('IN TIME',640,261,62,white,'center','A',5)
+ txt('ELEGÍ TU RABINO',640,335,23,white,'center','B',5)
+ menuButton(366,'JUGAR SOLO',touchHints?'TOCÁ':'ENTER',true)
+ menuButton(449,'COOPERATIVO','2',false)
+ bar(0,542,W,178,night)
+ bar(0,542,W,3,gold)
+ txt('ÉPOCA INICIAL',29,570,22,gold,'left')
+ txt('5   /   CAMBIAR ÉPOCA      ·      COOPERATIVO LOCAL CON TECLADO      ·      V0.12',1250,570,19,white,'right','B')
+ startNames.forEach((name,i)=>{
+  const x=tileX(i),img=scene(i),active=startAt===i
+  if(img?.naturalWidth)c.drawImage(img,x,596,165,94)
+  bar(x,654,165,36,active?gold:'#110e26e8')
+  txt(name,x+82,673,21,active?night:white,'center','B')
+  c.strokeStyle=active?gold:'#70617c';c.lineWidth=active?4:1;c.strokeRect(x,596,165,94)
+ })
 }
 let last=performance.now()
 function frame(now){
@@ -2978,14 +3032,17 @@ if(pilot){
    const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
    // Solo cuentan los límites visibles que dibuja selection(): tarjetas y botones
    const hit=(cx,cy,w,h)=>x>=cx&&x<=cx+w&&y>=cy&&y<=cy+h
-   if(hit(300,0,680,50)){input("Digit5");return}
+   for(let i=0;i<starts.length;i++)if(hit(tileX(i),596,165,94)){startAt=i;return}
    for(let i=0;i<2;i++){
-    const cx=i?892:388
-    if(hit(cx-209,141,465,385)){pick=i;return}
-    if(hit(cx-204,553,416,67)){n=i+1;input('Enter');return}
+    if(hit(cardX(i),47,320,443)){pick=i;return}
+    if(hit(441,366+i*83,398,60)){input(i?'Digit2':'Enter');return}
    }
    return
   }
-  input('Enter')
+  const box=ui.getBoundingClientRect()
+  const y=(e.clientY-box.top)*720/box.height
+  const x=(e.clientX-box.left)*1280/box.width
+  input(x>=490&&x<=790&&y>=524&&y<=570&&leonMode!=='finished'?'KeyR':'Enter')
+
  }
 }else menu();requestAnimationFrame(frame)
