@@ -6,4 +6,7 @@ for name,f in zip('AB',['anton-latin-400','barlow-condensed-latin-700']):
 html+='</style><body><script>'+open('game.js').read().replace('</script','<\\/script')+'</script><!--'+''.join(open(f).read() for f in glob.glob('node_modules/@fontsource/*/LICENSE')+['node_modules/three/LICENSE']).replace('--','—')+'-->'
 open('Rabbis.html','w').write(html)
 sprites=''.join(f'<img hidden id="{name}" src="data:image/png;base64,{base64.b64encode(pathlib.Path("arte",name+".png").read_bytes()).decode()}">' for name in ('golpe','paso','guardia','nilo','remate','cruzado','pulso','rodilla','orilla','vuelo','shlomi','rey','mercado','palacio','mar','agil','carrera','reaccion'))
+for zone in range(4,22):
+    data=pathlib.Path('arte','fondos',f'fondo{zone}.webp').read_bytes()
+    sprites+=f'<img hidden id="fondo{zone}" src="data:image/webp;base64,{base64.b64encode(data).decode()}">'
 open('Leon.html','w').write(html.replace('<body>','<body data-leon>'+sprites,1).replace('Siete épocas','León de Judá',1))
