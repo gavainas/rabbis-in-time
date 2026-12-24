@@ -2,7 +2,7 @@
 
 <a id="indice"></a>
 
-**León de Judá · v0.10** · [Roma al final](EPOCAS.md) · [Judea](JUDEA.md) · [Shushán](SHUSHAN.md) · [Descargar v0.7](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Pendientes](PENDIENTES.md) · [Campaña 3D](#original)
+**León de Judá · v0.11** · [Roma al final](EPOCAS.md) · [Judea](JUDEA.md) · [Shushán](SHUSHAN.md) · [Descargar v0.7](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Pendientes](PENDIENTES.md) · [Campaña 3D](#original)
 
 La campaña se juega **de punta a punta en 22 zonas y siete épocas**, del Muelle del Nilo al Lado B. Egipto tiene arte definitivo; desde Shushán, fondos y enemigos son provisorios y el juego lo avisa en pantalla. Ver [toda la campaña y estado del arte](#campana). La tabla de abajo detalla Egipto; elegí una fila para abrir su checklist.
 
@@ -98,20 +98,20 @@ Recorrido completo en el orden del juego. **Definitivo**: arte ilustrado propio.
 | 05 | Shushán | Calles de Shushán | 3 oleadas y desafío del mensaje (farol y sombra) | Provisorio | Provisorio |
 | 06 | Shushán | La puerta del rey | Canastas, dobles | Provisorio | Provisorio |
 | 07 | Shushán | Patio del palacio | Hamán, 3 máscaras; solo él proyecta sombra | Provisorio | Provisorio |
-| 08 | Judea | Los olivos | 2 oleadas | Provisorio | Provisorio |
-| 09 | Judea | La ventana | 2 oleadas y desafío del sello (aceite) | Provisorio | Provisorio |
+| 08 | Judea | Los olivos | 2 oleadas con lanceros | Provisorio | Provisorio |
+| 09 | Judea | La ventana | 2 oleadas con lanceros y desafío del sello (aceite) | Provisorio | Provisorio |
 | 10 | Judea | Atrio de Judea | Antíoco | Provisorio | Provisorio |
-| 11 | Roma | Vía Apia | 2 oleadas | Provisorio | Provisorio |
-| 12 | Roma | Los arcos | 2 oleadas | Provisorio | Provisorio |
+| 11 | Roma | Vía Apia | 2 oleadas con legionarios | Provisorio | Provisorio |
+| 12 | Roma | Los arcos | 2 oleadas con legionarios | Provisorio | Provisorio |
 | 13 | Roma | La arena | Prefecto | Provisorio | Provisorio |
-| 14 | Jerusalén | La muralla | 2 oleadas | Provisorio | Provisorio |
-| 15 | Jerusalén | El taller | 2 oleadas y desafío del reloj (ruedas encadenadas) | Provisorio | Provisorio |
+| 14 | Jerusalén | La muralla | 2 oleadas con alabarderos | Provisorio | Provisorio |
+| 15 | Jerusalén | El taller | 2 oleadas con alabarderos y desafío del reloj (ruedas encadenadas) | Provisorio | Provisorio |
 | 16 | Jerusalén | Torre del reloj | Relojero | Provisorio | Provisorio |
-| 17 | Presente | Montevideo | 2 oleadas | Provisorio | Provisorio |
-| 18 | Presente | La terminal | 2 oleadas | Provisorio | Provisorio |
+| 17 | Presente | Montevideo | 2 oleadas con inspectores | Provisorio | Provisorio |
+| 18 | Presente | La terminal | 2 oleadas con inspectores | Provisorio | Provisorio |
 | 19 | Presente | Andén 04 | Inspectora | Provisorio | Provisorio |
-| 20 | La Grieta | Los recuerdos | 2 oleadas | Provisorio | Provisorio |
-| 21 | La Grieta | La vitrina | 2 oleadas | Provisorio | Provisorio |
+| 20 | La Grieta | Los recuerdos | 2 oleadas con ecos | Provisorio | Provisorio |
+| 21 | La Grieta | La vitrina | 2 oleadas con rivales de varias épocas | Provisorio | Provisorio |
 | 22 | La Grieta | El lado B | Coleccionista y epílogo | Provisorio | Provisorio |
 
 - [x] Las 22 zonas se encadenan sin cortes: el recorrido automático (`node prueba-egipto.cjs`) llega al final con Bórem, Shlomi y en cooperativo, sin derrotas.

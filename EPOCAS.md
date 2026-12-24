@@ -30,3 +30,18 @@ Con la demo compilada, Playwright y Chromium disponibles, ejecutar:
 - `node prueba-epocas.cjs` verifica los cuatro enlaces y fuerza estados controlados para comprobar las tres marcas, el salto hacia una posición fija, el bloqueo de la Inspectora y las fases del Coleccionista.
 
 La batería de la campaña original se detalla en [PUBLICACION.md](PUBLICACION.md).
+
+<a id="enemigos"></a>
+## Enemigos comunes por época · v0.11
+
+Desde Judea, cada época suma un rival propio a los guardias: uno en la primera oleada y dos en las siguientes. El primero se presenta con un cartel breve. Los jefes y capitanes no usan estas reglas.
+
+| Época | Rival | Qué hace | Cómo se vence |
+|---|---|---|---|
+| Judea | Lancero | Estocada larga en línea recta | Cambiar de fila y acercarse |
+| Roma | Legionario | El escudo frena los puños de frente | Tercer golpe (patada), poder o la espalda |
+| Jerusalén | Alabardero | Barrido circular marcado en el piso | Saltar o salir del círculo |
+| Presente | Inspector | Se aleja y tira multas | Saltarlas, romperlas de un golpe y alcanzarlo |
+| La Grieta | Eco | Desaparece y vuelve por la espalda | Darse vuelta a tiempo |
+
+La Vitrina mezcla rivales de las épocas anteriores. `node prueba-tropas.cjs` comprueba que cada ataque pega a un jugador quieto y falla ante su respuesta.
