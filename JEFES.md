@@ -25,11 +25,27 @@ Medido con [medir.cjs](evidencia/jefes/medir.cjs), en individual, con Bórem y S
 - Antíoco repite la misma embestida hasta el final.
 - Todos usan el dibujo del guardia recoloreado.
 
+## Primero, beat 'em up
+
+Pedido de Gabriel: tienen que seguir siendo jefes de beat 'em up. Se ganan a piñas, patadas, saltos, agarres de la escolta y poder. Nada de acertijos ni de quedarse esperando. La idea de cada jefe es su **ataque especial**, no una condición para poder pegarle.
+
+Así se juega cualquiera de ellos: entra con su escolta, camina hacia el jugador y pega de cerca. Se le puede pegar siempre que se lo alcance. Cada tanto avisa su ataque especial. Si se lo esquiva, queda mareado y entra el combo completo. Con menos vida, ataca más rápido y suma una variante.
+
+| Jefe | Golpe de cerca | Ataque especial |
+|---|---|---|
+| Faraón | Pelea su guardia | Plagas |
+| Hamán | Revés con la capa | Dobles y suertes |
+| Antíoco | Espadazo | Embestida con escudo |
+| Prefecto | Lanzazo corto | Tres caídas seguidas |
+| Relojero | Manotazo | Salto y aguja |
+| Inspectora | Carpetazo | Sellazo |
+| Coleccionista | Garra | Los de los demás |
+
 ## Reglas comunes
 
 1. **Una idea por jefe.** Se aprende en el acto 1, se complica en el 2 y se da vuelta en el 3.
-2. **Tres actos con tope.** Cada acto tiene 130 de vida (175 de a dos). El daño que sobra no pasa al siguiente, así un poder no saltea una mecánica. El faraón conserva sus tres impactos.
-3. **Aviso, ataque, ventana.** El aviso dura al menos 0,78 s. Después el jefe queda agotado entre 2 y 2,4 s. Fuera de esa ventana recibe la mitad del daño.
+2. **Tres actos con tope.** Cada acto tiene unos 220 de vida (300 de a dos), a ajustar jugando. El daño que sobra no pasa al siguiente, así un poder no saltea una mecánica. El faraón conserva sus tres impactos.
+3. **Aviso, ataque, ventana.** El aviso dura al menos 0,78 s. Después el jefe queda mareado entre 2 y 2,4 s y se le puede hacer el combo entero. El resto del tiempo recibe daño normal, pero los puños no le cortan el ataque.
 4. **El aviso se lee sin color.** Zona con contorno en el piso, pose propia y, si hace falta, un número o un ícono. En los últimos 0,3 s el borde se pone continuo, como en las plagas.
 5. **Un peligro por vez.** Mientras el jefe marca el piso, la escolta no ataca.
 6. **Entre actos, 1,5 s de pausa.** El jefe cambia de pose, pierde una pieza y no lastima.
@@ -70,7 +86,7 @@ El daño por golpe sigue en 15.
 
 ![Antíoco](evidencia/jefes/3-antioco.jpg)
 
-**Idea.** De frente todo rebota. Hay que esquivar la embestida y hacerlo chocar.
+**Idea.** Mientras embiste, de frente rebota. Se lo esquiva y choca. El resto del tiempo se pelea normal.
 
 1. **Embestida.** Marca una fila y la corre entera. Choca contra la columna y suelta el escudo.
 2. **Ida y vuelta.** Rebota y vuelve por la fila donde está el jugador. Recién choca en la segunda.
@@ -86,7 +102,7 @@ El daño por golpe sigue en 15.
 
 ![Prefecto](evidencia/jefes/4-prefecto.jpg)
 
-**Idea.** Contar hasta tres. Cae sobre las columnas marcadas y después queda expuesto.
+**Idea.** Esquivar tres caídas y castigarlo. Cae sobre las columnas marcadas y después queda expuesto.
 
 1. **Uno por vez.** I, II y III, cada una donde estaba el jugador. Ya existe.
 2. **La orden.** Muestra las tres juntas y cae en ese orden. El lugar seguro es donde ya cayó.
@@ -111,34 +127,32 @@ El daño por golpe sigue en 15.
 - **Historia:** quiere borrar el error de la cinta. Rebobinar es justo lo que hace en el capítulo 8.
 - **Arte:** cuerpo de reloj, patas finas, aguja gigante por brazo y llave atrás. Bronce y marfil, sin símbolos religiosos.
 
-## 6 · Inspectora · El trámite
+## 6 · Inspectora · El sello
 
 ![Inspectora](evidencia/jefes/6-inspectora.jpg)
 
-**Idea.** Mirar qué golpe pide antes de pegar.
+**Idea.** Pelea pesada, a sellazos. Bloquea si se repite siempre el mismo golpe, así que conviene completar el combo y mezclar patadas.
 
-1. **Rechazado.** No acepta dos veces seguidas el mismo golpe. Ya existe. Se suma su ataque: un sellazo en el piso.
-2. **Formulario.** Muestra tres golpes en orden, por ejemplo patada, puño, patada. Completarlo la deja «SELLADA».
-3. **Andén.** Lo mismo, con valijas que cruzan por una fila anunciada.
+1. **Sellazo.** Levanta el sello y golpea el piso delante de ella.
+2. **Sello, sello, sello.** Tres sellazos seguidos avanzando, mientras entran inspectores.
+3. **Andén.** Lo mismo, con valijas que cruzan por una fila anunciada. También voltean a su escolta.
 
-- **Error:** el formulario vuelve a empezar. No quita vida.
-- **Ventana:** al completar el trámite, 2,4 s en que acepta cualquier golpe.
-- **De a dos:** el formulario es común y cada uno puede aportar un golpe.
-- **Regla de accesibilidad:** solo pide puño y patada, con ícono y palabra. El poder sirve de comodín y nunca es obligatorio.
+- **Ventana:** el sello queda pegado al piso 2,4 s y ella tira para sacarlo.
+- **De a dos:** uno la hace fallar y el otro pega por atrás.
 - **Arte:** uniforme azul, gorra, anteojos y un sello del tamaño de un martillo. Humor de oficina, no crueldad.
 
 ## 7 · El Coleccionista · La armadura vacía
 
 ![Coleccionista](evidencia/jefes/7-coleccionista.jpg)
 
-**Idea.** Usa los trucos de los demás. Al final pide lo único que nadie hizo en toda la historia: esperar.
+**Idea.** La pelea más larga. Usa los ataques de los demás jefes, uno por acto.
 
 1. **Máscara y sombra.** Los dobles de Hamán, más rápidos.
-2. **Vitrinas.** Marca I, II, III como el Prefecto. Al que toca lo encierra en vidrio. Sale con cinco golpes de botón, o con uno del compañero.
-3. **La aguja y los dos golpes.** Repite salto y aguja del Relojero. Al vaciarse la barra no cae: se encienden cuatro luces, una por segundo. Pegar antes las reinicia, sin daño. Con la cuarta, dos golpes y se abre.
+2. **Vitrinas.** Tres caídas como el Prefecto. Al que toca lo encierra en vidrio. Sale pulsando golpe cinco veces, o con uno del compañero.
+3. **Salto y aguja.** Los ataques del Relojero, encadenados.
 
-- **Por qué ese final:** Flash entró cuatro segundos antes y arruinó la grabación. Esta vez espera. Los dos golpes son la señal de la bobe Raquel.
-- **De a dos:** un golpe cada uno, en cualquier orden.
+- **Remate:** al vaciarse la barra queda tambaleando y aparece «¡DOS GOLPES!». Dos piñas lo abren, en cámara lenta. Son la señal de la bobe Raquel. No hay que esperar ni contar.
+- **De a dos:** un golpe cada uno, o los dos del mismo.
 - **Quién es:** Dani ya soltó el reloj en el capítulo 9 y la armadura sigue sola. No se le pega a Dani.
 - **Cambio:** las tres fases actuales pasan de casi iguales a tres peleas distintas.
 - **Arte:** cabeza de casete con dos carretes por ojos, pecho de vitrina con la máscara, la lanza y el reloj, capa de cinta. En cada acto se apaga uno de los tres objetos. Al abrirse no hay nadie adentro.

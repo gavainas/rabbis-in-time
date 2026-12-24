@@ -3,7 +3,7 @@
 <script src="figuras.js"></script><script>
 const T="'Barlow Condensed','DejaVu Sans Condensed','Liberation Sans Narrow',Arial,sans-serif"
 const J=[
- {id:'faraon',n:'FARAÓN',z:'03 · Palacio',alto:250,clave:'Triángulo ancho',regla:'Aguantá la plaga, después lanzá un guardia',pal:['#a51d30','#f2b134','#1d4f9c','#e9dfc7'],f:[
+ {id:'faraon',n:'FARAÓN',z:'03 · Palacio',alto:250,clave:'Triángulo ancho',regla:'Esquivá la plaga y lanzale un guardia',pal:['#a51d30','#f2b134','#1d4f9c','#e9dfc7'],f:[
   ['1 · Granizo','También voltea a los guardias',a=>{a.zona(-1,0,1.6,9);a.yo(-3,1);a.g(-1,-1);a.g(3,.5);a.flecha(-1.2,1,-2.7,1)}],
   ['2 · Langostas','Franja de una fila, de costado',a=>{a.zona(0,.6,9,1.18);a.yo(-2,-1.9);a.g(1.5,.6);a.g(4,-2);a.flecha(-2,.6,-2,-1.5)}],
   ['3 · Oscuridad','La franja vuelve por la fila de al lado',a=>{a.zona(0,-1.4,9,1.1);a.zona(0,1.5,9,1.1,1);a.yo(-2,1.6);a.g(2.5,1.5);a.flecha(-2,1.5,-2,-1.1)}]]},
@@ -11,26 +11,26 @@ const J=[
   ['1 · Noche','Mirá la sombra de la pared',a=>{a.jefe(1,-1);a.doble(3.6,1);a.doble(4.6,-2);a.yo(-2,.5);a.pared(1)}],
   ['2 · Suertes','Seis casillas titilan, caen tres',a=>{for(const x of[-3.6,0,3.6])for(const z of[-1.4,1.4])a.zona(x,z,1.6,1.2,(x===0)===(z>0)?0:1);a.yo(-3.6,1.4);a.jefe(6.3,0)}],
   ['3 · Amanecer','Se cruzan. La sombra cae al piso',a=>{a.jefe(-1,0);a.sombra(-1,0);a.doble(2,-1.5);a.doble(4.5,1.2);a.flecha(4,1,0,.2);a.flecha(-1,-.6,1.5,-1.6);a.yo(-4.5,1)}]]},
- {id:'antioco',n:'ANTÍOCO',z:'10 · Atrio de Judea',alto:290,clave:'Círculo',regla:'De frente rebota. Hacelo chocar',pal:['#1f6b52','#c98a35','#e9dfc7','#a4452f'],f:[
+ {id:'antioco',n:'ANTÍOCO',z:'10 · Atrio de Judea',alto:290,clave:'Círculo',regla:'Esquivá, que choque, y pegá',pal:['#1f6b52','#c98a35','#e9dfc7','#a4452f'],f:[
   ['1 · Embestida','Choca y suelta el escudo',a=>{a.zona(1,.4,8,.85);a.col(-6.6);a.col(6.6);a.jefe(5,.4);a.flecha(4,.4,-5.6,.4);a.yo(-2,-1.7)}],
   ['2 · Ida y vuelta','Vuelve por la fila donde estás',a=>{a.zona(0,-1.5,9,.8);a.zona(0,1.3,9,.8,1);a.col(-6.6);a.col(6.6);a.jefe(5,-1.5);a.flecha(4,-1.5,-5.6,-1.5);a.flecha(-5.6,1.3,5,1.3);a.yo(0,0)}],
   ['3 · Falange','Tres filas, un solo hueco',a=>{a.zona(0,-2.1,9,.85);a.zona(0,2.1,9,.85);a.g(5.6,-2.1);a.jefe(5.6,2.1);a.yo(-2,0);a.flecha(4.6,2.1,1,2.1);a.flecha(4.6,-2.1,1,-2.1)}]]},
- {id:'prefecto',n:'PREFECTO',z:'13 · La arena',alto:312,clave:'Línea vertical',regla:'Contá I, II, III y pegá',pal:['#a51d30','#b9c3cf','#8a5630','#f2b134'],f:[
+ {id:'prefecto',n:'PREFECTO',z:'13 · La arena',alto:312,clave:'Línea vertical',regla:'Esquivá tres y pegá',pal:['#a51d30','#b9c3cf','#8a5630','#f2b134'],f:[
   ['1 · Uno por vez','Cada marca cae donde estabas',a=>{a.zona(-4,0,1.1,9,0,'I');a.zona(-1,0,1.1,9,1,'II');a.zona(2,0,1.1,9,1,'III');a.yo(4.6,.5);a.flecha(-3,.5,3.8,.5)}],
   ['2 · La orden','Muestra las tres. Caen en ese orden',a=>{a.zona(3.5,0,1.1,9,0,'I');a.zona(-3.5,0,1.1,9,1,'II');a.zona(0,0,1.1,9,1,'III');a.yo(-3.5,1);a.flecha(-3,1,2.9,1)}],
   ['3 · El que vuelve','De a dos. El corredor cambia',a=>{a.zona(-4.4,0,1.1,9,0,'I');a.zona(1.4,0,1.1,9,0,'I');a.zona(-1.5,0,1.1,9,1,'II');a.zona(4.4,0,1.1,9,1,'II');a.yo(-1.5,1);a.flecha(-1.3,1,.9,1)}]]},
- {id:'relojero',n:'RELOJERO',z:'16 · Torre del reloj',alto:312,clave:'Disco con patas',regla:'Se le acaba la cuerda',pal:['#8a5a2c','#f2b134','#fbeecb','#2d8fa3'],f:[
+ {id:'relojero',n:'RELOJERO',z:'16 · Torre del reloj',alto:312,clave:'Disco con patas',regla:'Cuando se frena, combo entero',pal:['#8a5a2c','#f2b134','#fbeecb','#2d8fa3'],f:[
   ['1 · El salto','Cae donde estabas y larga una onda',a=>{a.zona(-2,.5,1.65,1.1);a.aro(-2,.5,2.8,1.9);a.jefe(4,-1);a.flecha(3.3,-1,-1.6,.2);a.yo(-5.5,1)}],
   ['2 · La aguja','Barre en redondo. Saltala',a=>{a.aro(0,0,4.6,2.7);a.jefe(0,0);a.aguja(0,0,-4.2,1.2);a.yo(-3.4,-1.2);a.flecha(-4.2,1,-4.3,-.7)}],
   ['3 · Rebobinar','Vuelve a donde estaba. Esperalo ahí',a=>{a.jefe(4,1);a.doble(-1,-1);a.flecha(3.3,.8,-.3,-.8);a.yo(-2.8,-1)}]]},
- {id:'inspectora',n:'INSPECTORA',z:'19 · Andén 04',alto:326,clave:'Letra T',regla:'Mirá qué trámite te pide',pal:['#3c5a8c','#26324f','#d5423b','#fbeecb'],f:[
-  ['1 · Rechazado','No acepta dos veces el mismo golpe',a=>{a.zona(0,.4,1.7,1.1);a.jefe(2.6,.4);a.yo(-2.6,.4);a.txt(2.6,-1.8,'PUÑO ✕')}],
-  ['2 · Formulario','Pide tres golpes en orden',a=>{a.jefe(2.6,0);a.yo(0,0);a.txt(1.2,-1.9,'PATADA · PUÑO · PATADA');a.zona(-4,0,1.7,1.1,1)}],
-  ['3 · Andén','Valijas por una fila, y el trámite sigue',a=>{a.zona(0,0,9,.8);for(const x of[-5,-1.6,1.8])a.valija(x,0);a.jefe(4.5,-1.8);a.yo(-3,1.8);a.flecha(-5.8,0,-3.4,0)}]]},
- {id:'coleccionista',n:'COLECCIONISTA',z:'22 · El lado B',alto:290,clave:'Cabeza de casete',regla:'Ya conocés sus trucos. Al final, esperá',pal:['#59619a','#2a1f57','#59f5ea','#fbeecb'],f:[
+ {id:'inspectora',n:'INSPECTORA',z:'19 · Andén 04',alto:326,clave:'Letra T',regla:'Hacela fallar y pegale',pal:['#3c5a8c','#26324f','#d5423b','#fbeecb'],f:[
+  ['1 · Sellazo','Golpea el piso delante de ella',a=>{a.zona(0,.4,1.7,1.1);a.jefe(2.6,.4);a.yo(-.2,-2);a.flecha(-.2,.4,-.2,-1.2)}],
+  ['2 · Tres seguidos','Avanza a sellazos y entra escolta',a=>{a.zona(2.2,.4,1.3,1.1,0,'I');a.zona(-.8,.4,1.3,1.1,1,'II');a.zona(-3.8,.4,1.3,1.1,1,'III');a.jefe(4.6,.4);a.g(-6.5,-1);a.yo(-1,-2)}],
+  ['3 · Andén','Suma valijas por una fila',a=>{a.zona(0,0,9,.8);for(const x of[-5,-1.6,1.8])a.valija(x,0);a.jefe(4.5,-1.8);a.yo(-3,1.8);a.flecha(-5.8,0,-3.4,0)}]]},
+ {id:'coleccionista',n:'COLECCIONISTA',z:'22 · El lado B',alto:290,clave:'Cabeza de casete',regla:'Pelea con los trucos de todos',pal:['#59619a','#2a1f57','#59f5ea','#fbeecb'],f:[
   ['1 · Máscara y sombra','Los dobles de Hamán y su casilla',a=>{a.jefe(2,0);a.sombra(2,0);a.doble(4.6,-1.5);a.doble(4.6,1.6);a.zona(-2,.5,1.6,1.1);a.yo(-5,1)}],
   ['2 · Vitrinas','I, II, III. Encierra al que toca',a=>{a.zona(-4,0,1.1,1.1,0,'I');a.zona(-1,-1,1.1,1.1,1,'II');a.zona(2,1,1.1,1.1,1,'III');a.jefe(5.6,0);a.yo(-2.4,1.4)}],
-  ['3 · Los dos golpes','Esperá cuatro segundos y pegá dos',a=>{a.jefe(1.2,0);a.yo(-1.4,0);for(let i=0;i<4;i++)a.punto(-1.5+i,-2.1,i<3);a.txt(3.6,-2.1,'¡YA!')}]]}
+  ['3 · Salto y aguja','Al final, dos golpes lo rematan',a=>{a.aro(1,0,4.6,2.7);a.jefe(1,0);a.aguja(1,0,-3.2,1.2);a.yo(-2.4,-1.2);a.flecha(-3.2,1,-3.3,-.7)}]]}
 ]
 const W=1720,k=document.getElementById('k'),c=k.getContext('2d')
 function txt(s,x,y,z,f='#fff',al='left',w=700){c.font=`${w} ${z}px ${T}`;c.textAlign=al;c.fillStyle=f;c.fillText(s,x,y)}

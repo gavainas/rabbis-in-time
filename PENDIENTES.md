@@ -36,8 +36,8 @@ Diseño en [JEFES.md](JEFES.md). Van después de ENE-01 (tropa por época, otra 
 - [ ] [en curso: espera visto bueno de Gabriel] **JF-02 · Antíoco.** Choque contra la columna, ida y vuelta, falange.
 - [ ] [en curso: espera visto bueno de Gabriel] **JF-03 · Hamán y faraón.** Suertes y amanecer. Plagas que voltean guardias.
 - [ ] [en curso: espera visto bueno de Gabriel] **JF-04 · Relojero.** Cuerda, aguja y rebobinar.
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-05 · Inspectora.** Sellazo, formulario y valijas.
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-06 · Coleccionista.** Tres peleas distintas y el final de los dos golpes.
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-05 · Inspectora.** Sellazo, tres seguidos y valijas.
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-06 · Coleccionista.** Tres peleas distintas y remate de dos golpes.
 
 ## Rabbids in Time · Egipto
 
