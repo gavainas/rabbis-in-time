@@ -24,8 +24,8 @@ Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas q
 - [ ] **ART-03 · Objetos de los desafíos.** Ilustrar en el estilo v0.6.2 los objetos que hoy se dibujan por código: carros del mercado (`carros.js`), mensajeros y farol (`mensaje.js`), vasijas y sello (`sello.js`), ruedas y palanca (`reloj.js`). Para ChatGPT con Layer.
 - [x] **JE-01 · El reloj del barrio.** Desafío de Jerusalén en El Taller: tres ruedas encadenadas, palanca para reiniciar y pista tras nueve giros. [Prueba](evidencia/2026-12-23/reloj.cjs) · [capturas](evidencia/2026-12-23/JE-01-reloj.jpg).
 - [x] **ART-01 · Fondos ilustrados.** Integrados los 18 escenarios en [arte/fondos](arte/fondos). [Capturas](evidencia/epocas/fondos.jpg). Evitar regenerar las piezas existentes.
-- [en curso: ChatGPT manual con Layer] **ART-02 · Enemigos por época.** Hojas de guardia, golpe y reacción para los guardias de Hamán, soldados seléucidas, legionarios, guardias medievales, inspectores y la escolta del Coleccionista, y los cinco jefes, con el mismo formato que `arte/guardia.png` y `arte/reaccion.png`. Para ChatGPT con Layer. La tarea nocturna no la toma.
-  - Reserva de diseño por pareja (enemigo y jefe) para Shushán, Judea, Roma, Jerusalén, presente y La Grieta. Incluye a Hamán. No duplicar en la tarea diaria. Los fondos siguen en ART-01.
+- [en curso: ChatGPT manual con Layer] **ART-02 · Enemigos por época.** Hojas de guardia, golpe y reacción para los guardias de Hamán, soldados seléucidas, legionarios, guardias medievales, inspectores y la escolta del Coleccionista, y los seis jefes, con el mismo formato que `arte/guardia.png` y `arte/reaccion.png`. Para ChatGPT con Layer. La tarea nocturna no la toma.
+  - Avance de ART-02. Seis láminas de concepto de 1536 × 1024 en Layer, conjunto `Rabbis in Time · ART-02 · Enemigos y jefes`. Una por pareja de enemigo y jefe en Shushán (Hamán), Judea (Antíoco), Roma (Prefecto), Jerusalén (Relojero), presente (Inspectora) y La Grieta (Coleccionista). No regenerar en la tarea diaria. Faltan revisión visual, hojas animadas e integración. Los fondos siguen en ART-01.
 
 ## Rabbids in Time · Egipto
 
