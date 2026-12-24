@@ -143,9 +143,11 @@ El daño por golpe sigue en 15.
 - **Cambio:** las tres fases actuales pasan de casi iguales a tres peleas distintas.
 - **Arte:** cabeza de casete con dos carretes por ojos, pecho de vitrina con la máscara, la lanza y el reloj, capa de cinta. En cada acto se apaga uno de los tres objetos. Al abrirse no hay nadie adentro.
 
-## Arte · Pedido para ChatGPT con Layer
+## Arte · Guía para ART-02
 
-Reparto vigente: el arte lo hace ChatGPT con Layer y Claude lo conecta. Seis hojas, en este orden: `arte/jefe-haman.png`, `jefe-antioco.png`, `jefe-prefecto.png`, `jefe-relojero.png`, `jefe-inspectora.png` y `jefe-coleccionista.png`. Parar después de la primera para que Gabriel apruebe el estilo.
+**No generar conceptos nuevos.** ChatGPT ya hizo seis láminas en Layer, una por pareja de enemigo y jefe (ART-02). Esas láminas mandan en rostro, vestuario y estilo. No están en el repositorio y no se compararon con estos bocetos. De acá se toman las poses, las alturas y los objetos que el gameplay necesita: dados, escudo que se suelta, lanza que se clava, llave en la espalda, sello y pecho de vitrina.
+
+Propuesta para el paso siguiente, las hojas animadas de los jefes, en este orden: `arte/jefe-haman.png`, `jefe-antioco.png`, `jefe-prefecto.png`, `jefe-relojero.png`, `jefe-inspectora.png` y `jefe-coleccionista.png`. Parar después de la primera para que Gabriel apruebe el estilo.
 
 **Formato**
 
@@ -176,7 +178,7 @@ Reparto vigente: el arte lo hace ChatGPT con Layer y Claude lo conecta. Seis hoj
 
 Las piezas sueltas van juntas en `arte/jefes-piezas.png`, 1536 × 1024, celdas de 512 × 512, dos por celda si hace falta. Entregar también los seis juntos en silueta negra. Tienen que reconocerse como en [este boceto](evidencia/jefes/siluetas.jpg).
 
-**Texto base para cada hoja:** «Personaje original de beat 'em up arcade dibujado a mano, contorno negro grueso, sombreado de historieta, luz dorada de contorno, cuerpo entero, fondo transparente. [Descripción de la sección *Arte* del jefe]. Paleta de su lámina. Respetable, sin sangre ni caricatura étnica.»
+**Texto base para cada hoja, junto con su concepto de Layer como referencia:** «Personaje original de beat 'em up arcade dibujado a mano, contorno negro grueso, sombreado de historieta, luz dorada de contorno, cuerpo entero, fondo transparente. [Descripción de la sección *Arte* del jefe]. Paleta de su lámina. Respetable, sin sangre ni caricatura étnica.»
 
 Paletas: Hamán `#8b2f6b #4b1d5e #f2b134 #2aa8a0` · Antíoco `#1f6b52 #c98a35 #e9dfc7 #a4452f` · Prefecto `#a51d30 #b9c3cf #8a5630 #f2b134` · Relojero `#8a5a2c #f2b134 #fbeecb #2d8fa3` · Inspectora `#3c5a8c #26324f #d5423b #fbeecb` · Coleccionista `#59619a #2a1f57 #59f5ea #fbeecb`.
 
@@ -184,9 +186,9 @@ Paletas: Hamán `#8b2f6b #4b1d5e #f2b134 #2aa8a0` · Antíoco `#1f6b52 #c98a35 #
 
 - **Tropa común por época:** otra sesión de Claude (ENE-01, `tropas.js`). Este diseño no la toca. Las escoltas usan esos soldados.
 - **Mecánicas que ya usa la tropa:** lanza recta, escudo que rompe la patada, barrido que se salta, proyectil y teletransporte por la espalda. Los jefes pueden ampliarlas, no copiarlas. La que más se acerca es la aguja del Relojero: tiene que girar en redondo alrededor de él, para que convenga seguir el giro y no solo saltar.
-- **Fondos:** Codex (ART-01).
+- **Fondos:** Codex (ART-01), ya integrados.
 - **Jefes, código:** JF-01 a JF-06 en [PENDIENTES.md](PENDIENTES.md), después de integrar ENE-01 porque ambos cambian `main.js`. Conviene un módulo propio, `jefes.js`.
-- **Jefes, arte:** ART-04. No frena el código: se puede jugar con los dibujos provisorios.
+- **Jefes, arte:** ChatGPT con Layer, dentro de ART-02. No frena el código: se puede jugar con los dibujos provisorios.
 
 **Listo cuando:** el jugador automático que no esquiva pierde contra cada jefe, uno que respeta los avisos gana en 45 a 75 s, y se completa con Bórem, con Shlomi y de a dos.
 
