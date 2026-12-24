@@ -98,20 +98,20 @@ Recorrido completo de la v0.11. Las 22 zonas tienen fondos ilustrados. Los enemi
 | 05 | Shushán | Calles de Shushán | 3 oleadas y desafío del mensaje (farol y sombra) | Definitivo | Provisorio |
 | 06 | Shushán | La puerta del rey | Canastas, dobles | Definitivo | Provisorio |
 | 07 | Shushán | Patio del palacio | Hamán, 3 máscaras; solo él proyecta sombra | Definitivo | Provisorio |
-| 08 | Judea | Los olivos | 2 oleadas | Definitivo | Provisorio |
-| 09 | Judea | La ventana | 2 oleadas y desafío del sello (aceite) | Definitivo | Provisorio |
+| 08 | Judea | Los olivos | 2 oleadas con lanceros | Definitivo | Provisorio |
+| 09 | Judea | La ventana | 2 oleadas con lanceros y desafío del sello (aceite) | Definitivo | Provisorio |
 | 10 | Judea | Atrio de Judea | Antíoco | Definitivo | Provisorio |
-| 11 | Roma | Vía Apia | 2 oleadas | Definitivo | Provisorio |
-| 12 | Roma | Los arcos | 2 oleadas | Definitivo | Provisorio |
+| 11 | Roma | Vía Apia | 2 oleadas con legionarios | Definitivo | Provisorio |
+| 12 | Roma | Los arcos | 2 oleadas con legionarios | Definitivo | Provisorio |
 | 13 | Roma | La arena | Prefecto | Definitivo | Provisorio |
-| 14 | Jerusalén | La muralla | 2 oleadas | Definitivo | Provisorio |
-| 15 | Jerusalén | El taller | 2 oleadas y desafío del reloj (ruedas encadenadas) | Definitivo | Provisorio |
+| 14 | Jerusalén | La muralla | 2 oleadas con alabarderos | Definitivo | Provisorio |
+| 15 | Jerusalén | El taller | 2 oleadas con alabarderos y desafío del reloj (ruedas encadenadas) | Definitivo | Provisorio |
 | 16 | Jerusalén | Torre del reloj | Relojero | Definitivo | Provisorio |
-| 17 | Presente | Montevideo | 2 oleadas | Definitivo | Provisorio |
-| 18 | Presente | La terminal | 2 oleadas | Definitivo | Provisorio |
+| 17 | Presente | Montevideo | 2 oleadas con inspectores | Definitivo | Provisorio |
+| 18 | Presente | La terminal | 2 oleadas con inspectores | Definitivo | Provisorio |
 | 19 | Presente | Andén 04 | Inspectora | Definitivo | Provisorio |
-| 20 | La Grieta | Los recuerdos | 2 oleadas | Definitivo | Provisorio |
-| 21 | La Grieta | La vitrina | 2 oleadas | Definitivo | Provisorio |
+| 20 | La Grieta | Los recuerdos | 2 oleadas con ecos | Definitivo | Provisorio |
+| 21 | La Grieta | La vitrina | 2 oleadas con rivales de varias épocas | Definitivo | Provisorio |
 | 22 | La Grieta | El lado B | Coleccionista y epílogo | Definitivo | Provisorio |
 
 - [x] Las 22 zonas se encadenan sin cortes: el recorrido automático (`node prueba-egipto.cjs`) llega al final con Bórem, Shlomi y en cooperativo, sin derrotas.

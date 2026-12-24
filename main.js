@@ -1815,10 +1815,18 @@ if(pilot){
   jar.broken=true;loot.push({x:jar.x,z:jar.z,power:jar.power});score+=100
   thud(jar,a.dir,true);sound(680,.17,.12,'square',85)
  }
+ for(const o of shots)if(!o.gone&&near(a,o,range,special?3:1.13)&&(special||a.dir*(o.x-a.x)>-.52)){
+  o.gone=true;score+=50;pop({x:o.x,z:o.z,y:.6},'¡ANULADA!',aqua);sound(540,.12,.1,'square',180)
+ }
 }
 for(let b of foes){
 if(b===boss||b.fly||b.caught||b.hp<=0)continue
 if(near(a,b,range,special?3:1.13)&&(special||a.dir*(b.x-a.x)>-.52)){
+if(!special&&blocks(b,a)){
+ // A kick, or any charged blow, splits the shield; jabs bounce off it.
+ if(k<2){pop(b,'¡ESCUDO!',aqua);sound(720,.09,.1,'square',360);b.vx=a.dir*1.2;continue}
+ b.shielded=false;pop(b,'¡ESCUDO ROTO!',gold);sound(190,.3,.2,'square',60);score+=150
+}
 if(b.leader==='INSPECTORA'){
  const current=style(k,special)
  if(b.memory===current){pop(b,'¡BLOQUEO!',aqua);continue}
@@ -1907,7 +1915,7 @@ if(pilot&&a.buffer&&a.y===0&&seal&&!foes.length&&useSeal(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&gears&&!foes.length&&useClock(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&carts&&!foes.length&&useCarts(a))a.buffer=0
 if(a.buffer&&a.y===0){a.buffer=0
-let e=foes.filter(e=>e!==boss&&e!==chief&&!e.captain&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
+let e=foes.filter(e=>e!==boss&&e!==chief&&!e.captain&&!(e.vanish>0)&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
 if(e){a.grip=e;e.caught=true;if(pilot){e.dir=e.x>a.x?-1:1;e.atk=0;}e.air=0;rings=rings.filter(o=>o.source!==e);e.vx=e.vy=e.wind=e.dash=0;a.hold=3;a.dir=e.x>a.x?1:-1;sound(384);pop(a,boss?'¡OTRA VEZ!':'¡TIRÁ!',aqua)}
 else if(pilot&&foes.some(e=>e.captain&&e.hp>0&&near(a,e,2.03,1.34)))pop(a,'¡PESA MUCHO!',aqua)
 else say('Acercate más y alineate con el guardia',1)
@@ -1939,6 +1947,7 @@ if(a.stun>0&&!a.leader)return
 let target=heroes.filter(b=>b.hp>0).sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z))[0]
 if(!target)return
 if(a.leader&&(moveBoss(a,target,d,heroes,hit)||a.stun>0))return
+if(a.troop&&moveTroop(a,target,d,troopEnv))return
 if(step>=4&&a===chief)return pattern(a,d,target)
 if(a!==boss&&a!==chief&&tactic(a,target,d))return
 let dx=target.x-a.x,dz=target.z-a.z,jack=a.i===6||a.antiochus
@@ -2245,6 +2254,20 @@ import {drawCarts,cell as cartCell} from './carros.js'
 import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
+import {enlist,moveTroop,moveShots,blocks,drawThreat,drawGear,drawShot,drawEcho,echoAlpha} from './tropas.js'
+// ENE-01: one rival per era, see tropas.js.
+let shots=[]
+const troopEnv={
+ get time(){return time},get heroes(){return heroes},get foes(){return foes},get shots(){return shots},hit,
+ busy:()=>nextStrike>time,claim(){nextStrike=time+(n===1?.78:.43)},
+ swing(a){sound(a.troop==='inspector'?620:240,.16,.1,'triangle',a.troop==='inspector'?980:90)},
+ fade(a){sound(880,.3,.08,'sine',180);pop(a,'¡PUF!',aqua)}
+}
+function enlistTroops(){
+ const era=chapter>=first?erasFinales[~~((chapter-first)/3)].id:chapter>=oliveIndex?'judea':''
+ const tip=enlist(era,(chapter-oliveIndex)%3,horde,foes,n)
+ if(tip)say(tip,5.5)
+}
 const oliveIndex=7,windowIndex=8,templeIndex=9
 const wavesHere=()=>chapter>=oliveIndex?2:hordes
 function judeanGroup(){
@@ -2302,6 +2325,8 @@ function useSeal(a){
  const j=k.jars.filter(j=>j.held==null&&abs(j.x-a.x)<1.3&&abs(j.z-a.z)<1.2).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
  if(!j){say('Acercate a una vasija y pulsá C',1.4);return true}
  if(j.look>0&&j.lookBy===a.id){j.look=0;j.held=a.id;pop(a,'¡LA LLEVO!',gold);sound(520,.15,.1,'triangle',700);return true}
+ // Whoever looked first keeps the turn, or two players pressing together never lift it.
+ if(j.look>0&&j.lookBy!==a.id)return true
  j.look=3;j.lookBy=a.id;sound(440,.12,.08,'triangle',560);return true
 }
 // Jerusalem challenge (DESAFIOS-TEMATICOS.md): in El Taller, three gears on the wall.
@@ -2442,7 +2467,7 @@ function enterEgypt(index){
  chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  for(const a of foes)scene.remove(a.root)
- foes=[];loot=[];burst=[];fx=[];dust=[];jars=[]
+ foes=[];loot=[];burst=[];fx=[];dust=[];jars=[];shots=[]
  for(const a of heroes){
   drop(a);a.x=-4.3+a.id*1.5;a.z=n===1?1:a.id?1.7:-1.35;a.dir=1
   a.running=false;a.landed=a.gait=a.lift=a.flutter=0;a.down=0;a.hp=max(a.hp,52);a.inv=1;a.vx=a.vy=a.y=a.atk=a.stun=a.walk=a.roll=0;a.pending=null
@@ -2469,6 +2494,7 @@ function enterEgypt(index){
   cue=time+2
  }
  if(index===1)jars=[{x:-6,z:2},{x:5,z:-2.8,power:true}]
+ enlistTroops()
 }
 function reinforce(){
  horde++
@@ -2490,9 +2516,11 @@ function reinforce(){
   if(chapter===courtIndex)notice='HAMÁN  ·  MÁSCARA '+horde+' / 3'
   else if(horde===2)notice='¡DOBLES ENMASCARADOS!'
  }
+ enlistTroops()
  sound(last?131:196,.6,.16,'sawtooth',last?98:262)
 }
 function advanceEgypt(d){
+ if(shots.length)shots=moveShots(shots,d,heroes,hit)
  dust=dust.filter(o=>time-o.t<.4)
  const alive=heroes.filter(a=>a.hp>0)
  if(chapter===3){
@@ -2754,6 +2782,7 @@ function leonFrame(d){
   oval(X(b)-10,Y(b),width,11,ground?'#39163269':'#4a204441')
   if(ground)oval(X(b),Y(b),width*.86,6,'#2c102b94')
  }
+ for(const b of cast)drawThreat(c,b,X(b),Y(b))
  for(let b of cast){
   let x=X(b),y=Y(b)-b.y*75
   local(x,y,0,()=>{
@@ -2765,14 +2794,16 @@ function leonFrame(d){
     c.rotate(-b.dir*1.28*sin(pi*u))
    }
    if(b.captain&&!(b.haman&&b.hp>=b.total))c.scale(1.18,1.18)
+   if(b.troop==='eco'&&!b.dead){drawEcho(c,b,time);c.globalAlpha=echoAlpha(b)}
    if(!(b.i===1?shlomi(c,b,time):b.i?drawGuard(c,b,time):drawBorem(b,time)))fighter(b,time)
+   drawGear(c,b,time)
    if(b.antiochus&&b.hp>0){
     const x=b.dir*(b.wind>0||b.dash>0?61:30)
     oval(x,-86,31,48,ink);oval(x,-86,27,44,gold)
     oval(x,-86,22,38,'#802237');oval(x,-86,10,16,gold)
    }
    c.restore()
-   if(b.i>=4&&b.hp>0){
+   if(b.i>=4&&b.hp>0&&!(b.vanish>0)){
     // PU-02: a masked Hamán shows a double's bar until he is hit.
     const boss=b.captain&&!(b.haman&&b.hp>=b.total)
     if(boss)c.translate(0,-36)
@@ -2781,7 +2812,7 @@ function leonFrame(d){
     // EG-06: the warning badge fills up as the swing approaches and turns red
     // for the last 150 ms, so the dodge window reads at any depth or in a crowd.
     if(b.wind>0){
-     const u=clamp(1-b.wind/(b.i===6||b.antiochus?.81:.51),0,1),late=b.wind<.15,s=1+(late?.14:.05)*sin(time*(late?30:12))
+     const u=clamp(1-b.wind/(b.i===6||b.antiochus?.81:b.windup||.51),0,1),late=b.wind<.15,s=1+(late?.14:.05)*sin(time*(late?30:12))
      c.save();c.translate(0,-252);c.scale(s,s)
      c.beginPath();c.arc(0,0,21,0,pi*2);c.fillStyle=ink;c.fill()
      c.beginPath();c.arc(0,0,18,-pi/2,-pi/2+pi*2*u);c.strokeStyle=late?red:gold;c.lineWidth=5;c.stroke()
@@ -2791,6 +2822,7 @@ function leonFrame(d){
    }
   })
  }
+ for(const o of shots)if(!o.gone)drawShot(c,o,X(o),Y(o))
  for(const o of dust){
   const k=(time-o.t)/.4
   if(k>=0&&k<1)for(let j=0;j<6;j++){
@@ -2869,6 +2901,11 @@ function leonFrame(d){
  }
  if(foes.some(e=>e.antiochus&&e.wind>0))hint='¡CAMBIÁ DE FILA!'
  if(hint)txt(hint,640,115,25,white,'center','B',6)
+ // say() tips: until now the illustrated edition never drew them.
+ if(ttl>0&&leonMode==='live'){
+  c.font='700 25px B';const w=c.measureText(msg).width+44
+  bar(640-w/2,628,w,38,'#151129e8');bar(640-w/2,628,w,3,aqua);txt(msg,640,648,25,white,'center','B')
+ }
  if(cue>time){
   if(chapter>=first){
    bar(422,149,436,53,'#151129ee');bar(422,200,436,3,gold)
