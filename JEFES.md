@@ -8,7 +8,7 @@ Las figuras son bocetos de silueta, no arte final. El faraón ya tiene su dibujo
 
 ## Qué hay que resolver
 
-Hoy se le gana a cualquiera sin entenderlo. Un jugador automático que solo se acerca y mantiene golpe, sin esquivar, tarda esto en vaciar cada barra:
+Hoy se les gana sin entenderlos. Un jugador automático que solo se acerca y mantiene golpe, sin esquivar, tarda esto en vaciar cada barra:
 
 | Jefe | Segundos | Golpes recibidos (se cae con 8) |
 |---|---|---|
@@ -19,7 +19,7 @@ Hoy se le gana a cualquiera sin entenderlo. Un jugador automático que solo se a
 | Inspectora | 4,8 a 7,0 | 0 a 1 |
 | Coleccionista, las 3 fases | 6,1 a 9,5 | 2 a 3 |
 
-Medido con [medir.cjs](evidencia/jefes/medir.cjs), en individual, con Bórem y Shlomi, con y sin poder. Salvo en Hamán, sin escolta. Además:
+Medido con [medir.cjs](evidencia/jefes/medir.cjs), en individual, con Bórem y Shlomi, con y sin poder. La escolta estaba presente. Contra Hamán, el jugador automático ya sabe cuál es el verdadero, así que una persona tarda más. El faraón no se midió. Además:
 
 - La Inspectora bloquea el golpe repetido, pero no tiene ningún ataque propio.
 - Antíoco repite la misma embestida hasta el final.
