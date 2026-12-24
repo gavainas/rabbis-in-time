@@ -54,7 +54,7 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 | La Grieta | [Tres zonas jugables](EPOCAS.md) | Arte propio del jefe pendiente · Coleccionista |
 
 - [x] **CAM-01 · Identidad.** Decisión de Gabriel (24/12): el juego se llama **Rabbis in Time**. No se usa «Rabbids», que es marca registrada de Ubisoft. Ya era el título en el selector, la pestaña y la descarga; solo se corrigió este archivo, que lo nombraba mal.
-- [ ] **EG-14 · Alcance de Egipto.** Comparar el guion con muelle, mercado, palacio y Mar Rojo. Acordar si esas cuatro zonas completan el nivel, la duración objetivo, cómo se enseña el lanzamiento contra el faraón y qué escena conecta con Shushán.
+- [ ] [en curso: Gabriel, en espera] **EG-14 · Alcance de Egipto.** Por ahora Egipto queda con muelle, mercado, palacio y Mar Rojo (Gabriel, 24/12); se retoma más adelante. Comparar el guion con muelle, mercado, palacio y Mar Rojo. Acordar si esas cuatro zonas completan el nivel, la duración objetivo, cómo se enseña el lanzamiento contra el faraón y qué escena conecta con Shushán.
 - [x] **EG-15 · Validar el paso de nivel.** Registrar una partida completa con Bórem, otra con Shlomi y otra en cooperativo local. Verificar controles, combate, cámara, faraón, plagas y llegada al otro lado del mar. Probar también el recorrido individual táctil, incluido el aviso de victoria (EG-02). Adjuntar evidencia y distinguir bloqueos de retoques visuales. Hecho (23/12): las 22 zonas se completan con Bórem, Shlomi y en cooperativo sin derrotas; controles, pausa, derrota y victoria verificados en táctil y teclado. Arreglos: la pantalla final ya no muestra «AVANZÁ →» y `prueba-eg02.cjs` espera «CAÍSTE EN COMBATE». [Informe](equipo/qa/2026-12-23-EG-15.md).
 
 ## Hecho
