@@ -1,0 +1,192 @@
+# Los jefes · Diseño de gameplay y arte
+
+**Estado: propuesta, a la espera de Gabriel.** No cambia el juego. Vale para la edición ilustrada (`Leon.html`). Los números son puntos de partida para ajustar jugando.
+
+![Los siete jefes](evidencia/jefes/alineacion.jpg)
+
+Las figuras son bocetos de silueta, no arte final. El faraón ya tiene su dibujo definitivo.
+
+## Qué hay que resolver
+
+Hoy se le gana a cualquiera sin entenderlo. Un jugador automático que solo se acerca y mantiene golpe, sin esquivar, tarda esto en vaciar cada barra:
+
+| Jefe | Segundos | Golpes recibidos (se cae con 8) |
+|---|---|---|
+| Hamán, las 3 máscaras | 6,4 a 11,5 | 0 a 2 |
+| Antíoco | 9,0 a 9,5 | 1 a 3 |
+| Prefecto | 4,4 a 6,9 | 1 a 2 |
+| Relojero | 6,2 a 9,4 | 1 a 3 |
+| Inspectora | 4,8 a 7,0 | 0 a 1 |
+| Coleccionista, las 3 fases | 6,1 a 9,5 | 2 a 3 |
+
+Medido con [medir.cjs](evidencia/jefes/medir.cjs), en individual, con Bórem y Shlomi, con y sin poder. Salvo en Hamán, sin escolta. Además:
+
+- La Inspectora bloquea el golpe repetido, pero no tiene ningún ataque propio.
+- Antíoco repite la misma embestida hasta el final.
+- Todos usan el dibujo del guardia recoloreado.
+
+## Reglas comunes
+
+1. **Una idea por jefe.** Se aprende en el acto 1, se complica en el 2 y se da vuelta en el 3.
+2. **Tres actos con tope.** Cada acto tiene 130 de vida (175 de a dos). El daño que sobra no pasa al siguiente, así un poder no saltea una mecánica. El faraón conserva sus tres impactos.
+3. **Aviso, ataque, ventana.** El aviso dura al menos 0,78 s. Después el jefe queda agotado entre 2 y 2,4 s. Fuera de esa ventana recibe la mitad del daño.
+4. **El aviso se lee sin color.** Zona con contorno en el piso, pose propia y, si hace falta, un número o un ícono. En los últimos 0,3 s el borde se pone continuo, como en las plagas.
+5. **Un peligro por vez.** Mientras el jefe marca el piso, la escolta no ataca.
+6. **Entre actos, 1,5 s de pausa.** El jefe cambia de pose, pierde una pieza y no lastima.
+7. **De a dos ayuda, solo alcanza.** Todo se puede resolver con un jugador.
+8. **Duración buscada:** 45 a 75 segundos. Es una estimación, falta medirla.
+
+El daño por golpe sigue en 15.
+
+## 1 · Faraón · El que no afloja
+
+![Faraón](evidencia/jefes/1-faraon.jpg)
+
+**Idea.** Aguantar la plaga y después lanzarle un guardia. Ya funciona. Se ajusta poco.
+
+- **Granizo:** columna. **Langostas:** fila. **Oscuridad:** fila, y enseguida la de al lado.
+- **Nuevo:** la plaga también voltea a los guardias que agarra. Atraerlos a la franja los deja listos para agarrar.
+- **Sentido de la escena:** hoy el faraón levanta la mano cuando cae una plaga y parece que la lanza él. En el relato las plagas caen sobre Egipto. Propongo que ese gesto sea su negativa («¡No los dejo ir!») y aparezca antes. Durante la plaga se cubre.
+- **Ventana:** el escudo caído, como hoy.
+- **Arte:** falta solo la pose de cubrirse.
+
+## 2 · Hamán · Tres máscaras
+
+![Hamán](evidencia/jefes/2-haman.jpg)
+
+**Idea.** Pegarle al que tiene sombra. Repite lo aprendido con el mensajero en las Calles de Shushán.
+
+1. **Noche.** Tres iguales. La luz barre la pared y solo él proyecta sombra. Ya existe.
+2. **Suertes.** Tira los *purim*. Titilan seis casillas y caen tres. Las otras tres son seguras.
+3. **Amanecer.** Se cruzan de lugar una vez, a la vista. La sombra pasa al piso, larga y con la corona.
+
+- **Error:** romper un doble suelta papel picado y adelanta el próximo ataque.
+- **Ventana:** al pegarle al verdadero se le cae la máscara y queda descubierto 2,4 s.
+- **De a dos:** uno sigue la sombra y el otro limpia dobles.
+- **Cambio sobre [SHUSHAN.md](SHUSHAN.md):** se lo vence a golpes, no lanzándole guardias. El lanzamiento queda como sello del faraón.
+- **Arte:** túnica púrpura, corona de tres puntas, antifaz marfil y dados. Villano vanidoso, sin rasgos étnicos exagerados. Ester no participa del combate.
+
+## 3 · Antíoco · El escudo
+
+![Antíoco](evidencia/jefes/3-antioco.jpg)
+
+**Idea.** De frente todo rebota. Hay que esquivar la embestida y hacerlo chocar.
+
+1. **Embestida.** Marca una fila y la corre entera. Choca contra la columna y suelta el escudo.
+2. **Ida y vuelta.** Rebota y vuelve por la fila donde está el jugador. Recién choca en la segunda.
+3. **Falange.** Dos soldados y él cubren filas y dejan un solo hueco. El hueco cambia cada vez.
+
+- **Atajo:** lanzarle un guardia por delante también le baja el escudo.
+- **Ventana:** 2,4 s sin escudo.
+- **De a dos:** uno lo atrae y el otro espera junto a la columna.
+- **Arte:** escudo redondo enorme con un sol, bronce y verde, casco con cresta. La menorá y la lámpara no se usan como arma ni como blanco.
+- **A cuidar:** la tropa de Roma enseña que la patada rompe el escudo. El de Antíoco no se rompe así, por eso tiene que verse mucho más grande y de bronce macizo.
+
+## 4 · Prefecto · Uno, dos, tres
+
+![Prefecto](evidencia/jefes/4-prefecto.jpg)
+
+**Idea.** Contar hasta tres. Cae sobre las columnas marcadas y después queda expuesto.
+
+1. **Uno por vez.** I, II y III, cada una donde estaba el jugador. Ya existe.
+2. **La orden.** Muestra las tres juntas y cae en ese orden. El lugar seguro es donde ya cayó.
+3. **El que vuelve.** Caen de a dos y el corredor libre cambia.
+
+- **Ventana:** tras la III, la lanza queda clavada y tarda 2,4 s en sacarla.
+- **De a dos, acto 3:** una marca sigue a un jugador. Si el compañero lo toca, la toma en su lugar. Es el capítulo 7: «Yo me quedo en su lugar». Solo, la marca se agota al tercer golpe.
+- **Arte:** lanza y estandarte altísimos, cresta transversal roja, armadura de placas. Sin cruces ni escenas de castigo.
+
+## 5 · Relojero · La cuerda
+
+![Relojero](evidencia/jefes/5-relojero.jpg)
+
+**Idea.** Es un autómata y se le acaba la cuerda. Cuatro muescas en el pecho muestran cuánto le queda. Cada ataque gasta una.
+
+1. **El salto.** Cae donde estaba el jugador. Ya existe. Se suma una onda que se salta.
+2. **La aguja.** Se planta y barre en redondo. Se salta o se sigue el giro.
+3. **Rebobinar.** Deja una silueta donde estaba hace 3 s y vuelve ahí. Conviene esperarlo.
+
+- **Ventana:** sin cuerda se frena 2,4 s. Pegarle a la llave de la espalda la alarga a 3 s.
+- **De a dos:** uno lo distrae y el otro va a la llave.
+- **Historia:** quiere borrar el error de la cinta. Rebobinar es justo lo que hace en el capítulo 8.
+- **Arte:** cuerpo de reloj, patas finas, aguja gigante por brazo y llave atrás. Bronce y marfil, sin símbolos religiosos.
+
+## 6 · Inspectora · El trámite
+
+![Inspectora](evidencia/jefes/6-inspectora.jpg)
+
+**Idea.** Mirar qué golpe pide antes de pegar.
+
+1. **Rechazado.** No acepta dos veces seguidas el mismo golpe. Ya existe. Se suma su ataque: un sellazo en el piso.
+2. **Formulario.** Muestra tres golpes en orden, por ejemplo patada, puño, patada. Completarlo la deja «SELLADA».
+3. **Andén.** Lo mismo, con valijas que cruzan por una fila anunciada.
+
+- **Error:** el formulario vuelve a empezar. No quita vida.
+- **Ventana:** al completar el trámite, 2,4 s en que acepta cualquier golpe.
+- **De a dos:** el formulario es común y cada uno puede aportar un golpe.
+- **Regla de accesibilidad:** solo pide puño y patada, con ícono y palabra. El poder sirve de comodín y nunca es obligatorio.
+- **Arte:** uniforme azul, gorra, anteojos y un sello del tamaño de un martillo. Humor de oficina, no crueldad.
+
+## 7 · El Coleccionista · La armadura vacía
+
+![Coleccionista](evidencia/jefes/7-coleccionista.jpg)
+
+**Idea.** Usa los trucos de los demás. Al final pide lo único que nadie hizo en toda la historia: esperar.
+
+1. **Máscara y sombra.** Los dobles de Hamán, más rápidos.
+2. **Vitrinas.** Marca I, II, III como el Prefecto. Al que toca lo encierra en vidrio. Sale con cinco golpes de botón, o con uno del compañero.
+3. **La aguja y los dos golpes.** Repite salto y aguja del Relojero. Al vaciarse la barra no cae: se encienden cuatro luces, una por segundo. Pegar antes las reinicia, sin daño. Con la cuarta, dos golpes y se abre.
+
+- **Por qué ese final:** Flash entró cuatro segundos antes y arruinó la grabación. Esta vez espera. Los dos golpes son la señal de la bobe Raquel.
+- **De a dos:** un golpe cada uno, en cualquier orden.
+- **Quién es:** Dani ya soltó el reloj en el capítulo 9 y la armadura sigue sola. No se le pega a Dani.
+- **Cambio:** las tres fases actuales pasan de casi iguales a tres peleas distintas.
+- **Arte:** cabeza de casete con dos carretes por ojos, pecho de vitrina con la máscara, la lanza y el reloj, capa de cinta. En cada acto se apaga uno de los tres objetos. Al abrirse no hay nadie adentro.
+
+## Arte · Pedido para ChatGPT con Layer
+
+Reparto vigente: el arte lo hace ChatGPT con Layer y Claude lo conecta. Seis hojas, en este orden: `arte/jefe-haman.png`, `jefe-antioco.png`, `jefe-prefecto.png`, `jefe-relojero.png`, `jefe-inspectora.png` y `jefe-coleccionista.png`. Parar después de la primera para que Gabriel apruebe el estilo.
+
+**Formato**
+
+- PNG con transparencia real, 1024 × 2048, 2 columnas × 4 filas, celdas de 512 × 512, sin líneas ni texto.
+- Mirando a la izquierda, como `arte/guardia.png`. Suelas en y = 488 y cadera en x = 256 de cada celda. 12 px libres en los bordes.
+- La figura con su accesorio entra completa en la celda y mantiene la misma escala en las ocho.
+- Referencia de estilo: `arte/rey.png` y `arte/guardia.png`. Mismo trazo, sombreado y luz dorada de contorno.
+
+| Celda | Pose | Tiene que decir |
+|---|---|---|
+| 1 | Espera | Quién es |
+| 2 | Paso A | |
+| 3 | Paso B | |
+| 4 | Aviso | «Cuidado», distinta de la espera aun en negro |
+| 5 | Ataque | Dirección clara |
+| 6 | Agotado | «Ahora pegame» |
+| 7 | Impacto | |
+| 8 | Derrota | Rendido o desarmado, sin sangre |
+
+| Jefe | Altura en juego (guardia = 210) | Aviso | Agotado | Pieza suelta |
+|---|---|---|---|---|
+| Hamán | 265 | Dados en alto | Sin máscara, cubriéndose | Dado y máscara |
+| Antíoco | 250, casco 290 | Agachado tras el escudo | Escudo caído, mareado | Escudo |
+| Prefecto | 280, lanza 312 | Lanza en alto | Tirando de la lanza clavada | Lanza |
+| Relojero | 300 | Piernas comprimidas | Doblado, brazos colgando | Aguja y llave |
+| Inspectora | 240, sello 326 | Sello sobre la cabeza | Papeles volando | Sello y valija |
+| Coleccionista | 290 | Capa de cinta abierta | Carretes detenidos | Vitrina |
+
+Las piezas sueltas van juntas en `arte/jefes-piezas.png`, 1536 × 1024, celdas de 512 × 512, dos por celda si hace falta. Entregar también los seis juntos en silueta negra. Tienen que reconocerse como en [este boceto](evidencia/jefes/siluetas.jpg).
+
+**Texto base para cada hoja:** «Personaje original de beat 'em up arcade dibujado a mano, contorno negro grueso, sombreado de historieta, luz dorada de contorno, cuerpo entero, fondo transparente. [Descripción de la sección *Arte* del jefe]. Paleta de su lámina. Respetable, sin sangre ni caricatura étnica.»
+
+Paletas: Hamán `#8b2f6b #4b1d5e #f2b134 #2aa8a0` · Antíoco `#1f6b52 #c98a35 #e9dfc7 #a4452f` · Prefecto `#a51d30 #b9c3cf #8a5630 #f2b134` · Relojero `#8a5a2c #f2b134 #fbeecb #2d8fa3` · Inspectora `#3c5a8c #26324f #d5423b #fbeecb` · Coleccionista `#59619a #2a1f57 #59f5ea #fbeecb`.
+
+## Reparto y orden
+
+- **Tropa común por época:** otra sesión de Claude (ENE-01, `tropas.js`). Este diseño no la toca. Las escoltas usan esos soldados.
+- **Fondos:** Codex (ART-01).
+- **Jefes, código:** JF-01 a JF-06 en [PENDIENTES.md](PENDIENTES.md), después de integrar ENE-01 porque ambos cambian `main.js`. Conviene un módulo propio, `jefes.js`.
+- **Jefes, arte:** ART-04. No frena el código: se puede jugar con los dibujos provisorios.
+
+**Listo cuando:** el jugador automático que no esquiva pierde contra cada jefe, uno que respeta los avisos gana en 45 a 75 s, y se completa con Bórem, con Shlomi y de a dos.
+
+Las láminas se regeneran con `node evidencia/jefes/laminas.cjs`.

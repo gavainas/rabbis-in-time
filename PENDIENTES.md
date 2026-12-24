@@ -24,7 +24,19 @@ Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas q
 - [ ] **ART-03 · Objetos de los desafíos.** Ilustrar en el estilo v0.6.2 los objetos que hoy se dibujan por código: carros del mercado (`carros.js`), mensajeros y farol (`mensaje.js`), vasijas y sello (`sello.js`), ruedas y palanca (`reloj.js`). Para ChatGPT con Layer.
 - [x] **JE-01 · El reloj del barrio.** Desafío de Jerusalén en El Taller: tres ruedas encadenadas, palanca para reiniciar y pista tras nueve giros. [Prueba](evidencia/2026-12-23/reloj.cjs) · [capturas](evidencia/2026-12-23/JE-01-reloj.jpg).
 - [en curso: Codex · arte/fondos] **ART-01 · Fondos ilustrados.** Reemplazar los 18 fondos dibujados por código (Shushán, Judea, Roma, Jerusalén, presente y La Grieta) por ilustraciones en el estilo de Egipto v0.6.2, 1280 × 720, con el piso de combate libre en la mitad inferior. Para ChatGPT con Layer. Claude los conecta y quita el cartel de cada zona cuando estén. La tarea nocturna no la toma.
-- [ ] **ART-02 · Enemigos por época.** Hojas de guardia, golpe y reacción para los guardias de Hamán, soldados seléucidas, legionarios, guardias medievales, inspectores y la escolta del Coleccionista, y los cinco jefes, con el mismo formato que `arte/guardia.png` y `arte/reaccion.png`. Para ChatGPT con Layer. La tarea nocturna no la toma.
+- [ ] **ART-02 · Enemigos por época.** Hojas de guardia, golpe y reacción para los guardias de Hamán, soldados seléucidas, legionarios, guardias medievales, inspectores y la escolta del Coleccionista, con el mismo formato que `arte/guardia.png` y `arte/reaccion.png`. Para ChatGPT con Layer. La tarea nocturna no la toma.
+- [ ] [en curso: ChatGPT con Layer] **ART-04 · Jefes.** Seis hojas de ocho poses y las piezas sueltas, según [JEFES.md](JEFES.md#arte--pedido-para-chatgpt-con-layer). Empezar por Hamán y parar para que Gabriel apruebe. La tarea nocturna no la toma.
+
+### Jefes · gameplay
+
+Diseño en [JEFES.md](JEFES.md). Van después de ENE-01 (tropa por época, otra sesión). La tarea nocturna no los toma hasta que Gabriel apruebe el diseño y se quite la marca.
+
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-01 · Base común.** Tres actos con tope de daño, ventana de agotado, pausa entre actos y escolta quieta durante los avisos, en `jefes.js`. Probar con el Prefecto.
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-02 · Antíoco.** Choque contra la columna, ida y vuelta, falange.
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-03 · Hamán y faraón.** Suertes y amanecer. Plagas que voltean guardias.
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-04 · Relojero.** Cuerda, aguja y rebobinar.
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-05 · Inspectora.** Sellazo, formulario y valijas.
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-06 · Coleccionista.** Tres peleas distintas y el final de los dos golpes.
 
 ## Rabbids in Time · Egipto
 
