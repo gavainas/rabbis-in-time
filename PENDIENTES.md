@@ -27,7 +27,7 @@ Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas q
 - [en curso: ChatGPT manual con Layer] **ART-02 · Enemigos por época.** Hojas de guardia, golpe y reacción para los guardias de Hamán, soldados seléucidas, legionarios, guardias medievales, inspectores y la escolta del Coleccionista, y los seis jefes, con el mismo formato que `arte/guardia.png` y `arte/reaccion.png`. Para ChatGPT con Layer. La tarea nocturna no la toma.
   - Avance de ART-02. Seis láminas de concepto de 1536 × 1024 en Layer, conjunto `Rabbis in Time · ART-02 · Enemigos y jefes`. Una por pareja de enemigo y jefe en Shushán (Hamán), Judea (Antíoco), Roma (Prefecto), Jerusalén (Relojero), presente (Inspectora) y La Grieta (Coleccionista). No regenerar en la tarea diaria. Faltan revisión visual, hojas animadas e integración. Los fondos siguen en ART-01.
 
-## Rabbids in Time · Egipto
+## Rabbis in Time · Egipto
 
 Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se genera como `Leon.html` y tiene dos protagonistas, Bórem y Shlomi. La campaña de cuatro jugadores de `Rabbis.html` se conserva aparte. Respetá el dibujo, las proporciones y la paleta aprobados. Cada identificador corresponde a un cambio comprobable.
 
@@ -41,7 +41,7 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 
 ## Adaptación de la campaña ilustrada
 
-**Rabbids in Time** es el nombre del juego. León de Judá es el poder de Bórem. Todo el contenido nuevo va a la edición ilustrada con Bórem y Shlomi. La versión 3D queda como referencia de [guion](Guion.md) y mecánicas. Contar cada tramo como jugable solo después de probarlo en la edición ilustrada.
+**Rabbis in Time** es el nombre del juego (decisión de Gabriel, 24/12). León de Judá es el poder de Bórem. Todo el contenido nuevo va a la edición ilustrada con Bórem y Shlomi. La versión 3D queda como referencia de [guion](Guion.md) y mecánicas. Contar cada tramo como jugable solo después de probarlo en la edición ilustrada.
 
 | Nivel | Estado | Próximo paso |
 |---|---|---|
@@ -53,7 +53,7 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 | Terminal | [Tres zonas jugables](EPOCAS.md) | Arte propio del jefe pendiente · Inspectora |
 | La Grieta | [Tres zonas jugables](EPOCAS.md) | Arte propio del jefe pendiente · Coleccionista |
 
-- [ ] **CAM-01 · Identidad.** Verificar en la versión compartida el título Rabbids in Time en selector, pestaña y descarga. Conservar el acceso anterior. **Nota de Claude (23/12), pendiente de decisión de Gabriel:** «Rabbids» es una marca registrada de Ubisoft (*Raving Rabbids*). Usarla como título puede traer problemas legales y choca con la regla de recursos originales de AGENTS.md. Recomiendo mantener **Rabbis in Time**. No apliqué el cambio.
+- [x] **CAM-01 · Identidad.** Decisión de Gabriel (24/12): el juego se llama **Rabbis in Time**. No se usa «Rabbids», que es marca registrada de Ubisoft. Ya era el título en el selector, la pestaña y la descarga; solo se corrigió este archivo, que lo nombraba mal.
 - [ ] **EG-14 · Alcance de Egipto.** Comparar el guion con muelle, mercado, palacio y Mar Rojo. Acordar si esas cuatro zonas completan el nivel, la duración objetivo, cómo se enseña el lanzamiento contra el faraón y qué escena conecta con Shushán.
 - [x] **EG-15 · Validar el paso de nivel.** Registrar una partida completa con Bórem, otra con Shlomi y otra en cooperativo local. Verificar controles, combate, cámara, faraón, plagas y llegada al otro lado del mar. Probar también el recorrido individual táctil, incluido el aviso de victoria (EG-02). Adjuntar evidencia y distinguir bloqueos de retoques visuales. Hecho (23/12): las 22 zonas se completan con Bórem, Shlomi y en cooperativo sin derrotas; controles, pausa, derrota y victoria verificados en táctil y teclado. Arreglos: la pantalla final ya no muestra «AVANZÁ →» y `prueba-eg02.cjs` espera «CAÍSTE EN COMBATE». [Informe](equipo/qa/2026-12-23-EG-15.md).
 
