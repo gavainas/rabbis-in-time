@@ -1,0 +1,78 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#171129}canvas{display:block}</style>
+<img id=rey src="../../arte/rey.png" hidden><img id=guardia src="../../arte/guardia.png" hidden><canvas id=k></canvas>
+<script src="figuras.js"></script><script>
+const T="'Barlow Condensed','DejaVu Sans Condensed','Liberation Sans Narrow',Arial,sans-serif"
+const J=[
+ {id:'faraon',n:'FARAÓN',z:'03 · Palacio',alto:250,clave:'Triángulo ancho',regla:'Esquivá la plaga y lanzale un guardia',pal:['#a51d30','#f2b134','#1d4f9c','#e9dfc7'],f:[
+  ['1 · Granizo','También voltea a los guardias',a=>{a.zona(-1,0,1.6,9);a.yo(-3,1);a.g(-1,-1);a.g(3,.5);a.flecha(-1.2,1,-2.7,1)}],
+  ['2 · Langostas','Franja de una fila, de costado',a=>{a.zona(0,.6,9,1.18);a.yo(-2,-1.9);a.g(1.5,.6);a.g(4,-2);a.flecha(-2,.6,-2,-1.5)}],
+  ['3 · Oscuridad','La franja vuelve por la fila de al lado',a=>{a.zona(0,-1.4,9,1.1);a.zona(0,1.5,9,1.1,1);a.yo(-2,1.6);a.g(2.5,1.5);a.flecha(-2,1.5,-2,-1.1)}]]},
+ {id:'haman',n:'HAMÁN',z:'07 · Patio del palacio',alto:265,clave:'Corona de tres puntas',regla:'Pegale al que tiene sombra',pal:['#8b2f6b','#4b1d5e','#f2b134','#2aa8a0'],f:[
+  ['1 · Noche','Mirá la sombra de la pared',a=>{a.jefe(1,-1);a.doble(3.6,1);a.doble(4.6,-2);a.yo(-2,.5);a.pared(1)}],
+  ['2 · Suertes','Seis casillas titilan, caen tres',a=>{for(const x of[-3.6,0,3.6])for(const z of[-1.4,1.4])a.zona(x,z,1.6,1.2,(x===0)===(z>0)?0:1);a.yo(-3.6,1.4);a.jefe(6.3,0)}],
+  ['3 · Amanecer','Se cruzan. La sombra cae al piso',a=>{a.jefe(-1,0);a.sombra(-1,0);a.doble(2,-1.5);a.doble(4.5,1.2);a.flecha(4,1,0,.2);a.flecha(-1,-.6,1.5,-1.6);a.yo(-4.5,1)}]]},
+ {id:'antioco',n:'ANTÍOCO',z:'10 · Atrio de Judea',alto:290,clave:'Círculo',regla:'Esquivá, que choque, y pegá',pal:['#1f6b52','#c98a35','#e9dfc7','#a4452f'],f:[
+  ['1 · Embestida','Choca y suelta el escudo',a=>{a.zona(1,.4,8,.85);a.col(-6.6);a.col(6.6);a.jefe(5,.4);a.flecha(4,.4,-5.6,.4);a.yo(-2,-1.7)}],
+  ['2 · Ida y vuelta','Vuelve por la fila donde estás',a=>{a.zona(0,-1.5,9,.8);a.zona(0,1.3,9,.8,1);a.col(-6.6);a.col(6.6);a.jefe(5,-1.5);a.flecha(4,-1.5,-5.6,-1.5);a.flecha(-5.6,1.3,5,1.3);a.yo(0,0)}],
+  ['3 · Falange','Tres filas, un solo hueco',a=>{a.zona(0,-2.1,9,.85);a.zona(0,2.1,9,.85);a.g(5.6,-2.1);a.jefe(5.6,2.1);a.yo(-2,0);a.flecha(4.6,2.1,1,2.1);a.flecha(4.6,-2.1,1,-2.1)}]]},
+ {id:'prefecto',n:'PREFECTO',z:'13 · La arena',alto:312,clave:'Línea vertical',regla:'Esquivá tres y pegá',pal:['#a51d30','#b9c3cf','#8a5630','#f2b134'],f:[
+  ['1 · Uno por vez','Cada marca cae donde estabas',a=>{a.zona(-4,0,1.1,9,0,'I');a.zona(-1,0,1.1,9,1,'II');a.zona(2,0,1.1,9,1,'III');a.yo(4.6,.5);a.flecha(-3,.5,3.8,.5)}],
+  ['2 · La orden','Muestra las tres. Caen en ese orden',a=>{a.zona(3.5,0,1.1,9,0,'I');a.zona(-3.5,0,1.1,9,1,'II');a.zona(0,0,1.1,9,1,'III');a.yo(-3.5,1);a.flecha(-3,1,2.9,1)}],
+  ['3 · El que vuelve','De a dos. El corredor cambia',a=>{a.zona(-4.4,0,1.1,9,0,'I');a.zona(1.4,0,1.1,9,0,'I');a.zona(-1.5,0,1.1,9,1,'II');a.zona(4.4,0,1.1,9,1,'II');a.yo(-1.5,1);a.flecha(-1.3,1,.9,1)}]]},
+ {id:'relojero',n:'RELOJERO',z:'16 · Torre del reloj',alto:312,clave:'Disco con patas',regla:'Cuando se frena, combo entero',pal:['#8a5a2c','#f2b134','#fbeecb','#2d8fa3'],f:[
+  ['1 · El salto','Cae donde estabas y larga una onda',a=>{a.zona(-2,.5,1.65,1.1);a.aro(-2,.5,2.8,1.9);a.jefe(4,-1);a.flecha(3.3,-1,-1.6,.2);a.yo(-5.5,1)}],
+  ['2 · La aguja','Barre en redondo. Saltala',a=>{a.aro(0,0,4.6,2.7);a.jefe(0,0);a.aguja(0,0,-4.2,1.2);a.yo(-3.4,-1.2);a.flecha(-4.2,1,-4.3,-.7)}],
+  ['3 · Rebobinar','Vuelve a donde estaba. Esperalo ahí',a=>{a.jefe(4,1);a.doble(-1,-1);a.flecha(3.3,.8,-.3,-.8);a.yo(-2.8,-1)}]]},
+ {id:'inspectora',n:'INSPECTORA',z:'19 · Andén 04',alto:326,clave:'Letra T',regla:'Hacela fallar y pegale',pal:['#3c5a8c','#26324f','#d5423b','#fbeecb'],f:[
+  ['1 · Sellazo','Golpea el piso delante de ella',a=>{a.zona(0,.4,1.7,1.1);a.jefe(2.6,.4);a.yo(-.2,-2);a.flecha(-.2,.4,-.2,-1.2)}],
+  ['2 · Tres seguidos','Avanza a sellazos y entra escolta',a=>{a.zona(2.2,.4,1.3,1.1,0,'I');a.zona(-.8,.4,1.3,1.1,1,'II');a.zona(-3.8,.4,1.3,1.1,1,'III');a.jefe(4.6,.4);a.g(-6.5,-1);a.yo(-1,-2)}],
+  ['3 · Andén','Suma valijas por una fila',a=>{a.zona(0,0,9,.8);for(const x of[-5,-1.6,1.8])a.valija(x,0);a.jefe(4.5,-1.8);a.yo(-3,1.8);a.flecha(-5.8,0,-3.4,0)}]]},
+ {id:'coleccionista',n:'COLECCIONISTA',z:'22 · El lado B',alto:290,clave:'Cabeza de casete',regla:'Pelea con los trucos de todos',pal:['#59619a','#2a1f57','#59f5ea','#fbeecb'],f:[
+  ['1 · Máscara y sombra','Los dobles de Hamán y su casilla',a=>{a.jefe(2,0);a.sombra(2,0);a.doble(4.6,-1.5);a.doble(4.6,1.6);a.zona(-2,.5,1.6,1.1);a.yo(-5,1)}],
+  ['2 · Vitrinas','I, II, III. Encierra al que toca',a=>{a.zona(-4,0,1.1,1.1,0,'I');a.zona(-1,-1,1.1,1.1,1,'II');a.zona(2,1,1.1,1.1,1,'III');a.jefe(5.6,0);a.yo(-2.4,1.4)}],
+  ['3 · Salto y aguja','Al final, dos golpes lo rematan',a=>{a.aro(1,0,4.6,2.7);a.jefe(1,0);a.aguja(1,0,-3.2,1.2);a.yo(-2.4,-1.2);a.flecha(-3.2,1,-3.3,-.7)}]]}
+]
+const W=1720,k=document.getElementById('k'),c=k.getContext('2d')
+function txt(s,x,y,z,f='#fff',al='left',w=700){c.font=`${w} ${z}px ${T}`;c.textAlign=al;c.fillStyle=f;c.fillText(s,x,y)}
+function guardia(x,y,s,o=1){c.save();c.globalAlpha=o;c.translate(x,y);c.scale(s*.44,s*.44);const i=document.getElementById('guardia');c.drawImage(i,0,0,512,512,-250,-490,512,512);c.restore()}
+function figura(id,x,y,s){c.save();c.translate(x,y);c.scale(s,s);if(id==='faraon'){const i=document.getElementById('rey'),h=250;c.drawImage(i,90,1,500,579,-500*h/579/2,-h,500*h/579,h)}else figuras[id](c);c.restore()}
+function plano(x,y,w,h){
+ const px=v=>x+w/2+v*w/16,pz=v=>y+h/2+v*h/7.2
+ c.save();c.beginPath();c.roundRect(x,y,w,h,10);c.fillStyle='#d99a62';c.fill();c.clip()
+ c.strokeStyle='#00000018';c.lineWidth=2;for(let i=1;i<4;i++){c.beginPath();c.moveTo(x,y+i*h/4);c.lineTo(x+w,y+i*h/4);c.stroke()}
+ const ficha=(X,Z,f,l,o=1,r=17)=>{c.save();c.globalAlpha=o;c.beginPath();c.arc(px(X),pz(Z),r,0,TAU);c.fillStyle=f;c.fill();c.lineWidth=4;c.strokeStyle=INK;if(o<1)c.setLineDash([5,4]);c.stroke();txt(l,px(X),pz(Z)+7,20,'#fff','center');c.restore()}
+ return{fin(){c.restore()},
+  zona(X,Z,a,b,luego,l){const L=px(X-a),R=px(X+a),A=Math.max(y,pz(Z-b)),B=Math.min(y+h,pz(Z+b));c.save();c.beginPath();c.rect(L,A,R-L,B-A);c.fillStyle=luego?'#ffe77b2e':'#e0123fa8';c.fill();c.setLineDash(luego?[8,7]:[]);c.lineWidth=4;c.strokeStyle=luego?'#fff3b0':'#ffe77b';c.stroke();c.restore();if(l)txt(l,(L+R)/2,(A+B)/2+h*.36*(b>3)+(b>3?0:9),28,'#fff','center')},
+  aro(X,Z,a,b){c.save();c.beginPath();c.ellipse(px(X),pz(Z),a*w/16,b*h/7.2,0,0,TAU);c.setLineDash([9,7]);c.lineWidth=4;c.strokeStyle='#fff3b0';c.stroke();c.restore()},
+  aguja(X,Z,u,v){c.lineWidth=9;c.lineCap='round';c.strokeStyle='#e0123f';c.beginPath();c.moveTo(px(X),pz(Z));c.lineTo(px(u),pz(v));c.stroke()},
+  flecha(X,Z,U,V){const a=Math.atan2(pz(V)-pz(Z),px(U)-px(X));c.save();c.strokeStyle=c.fillStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(px(X),pz(Z));c.lineTo(px(U),pz(V));c.stroke();c.translate(px(U),pz(V));c.rotate(a);c.beginPath();c.moveTo(8,0);c.lineTo(-9,-8);c.lineTo(-9,8);c.fill();c.restore()},
+  sombra(X,Z){c.beginPath();c.ellipse(px(X)+26,pz(Z)+13,42,10,.2,0,TAU);c.fillStyle='#1b1230b0';c.fill()},
+  pared(X){c.fillStyle='#5a3a63';c.fillRect(x,y,w,24);c.beginPath();c.moveTo(px(X)-24,y+24);c.lineTo(px(X)-15,y+3);c.lineTo(px(X),y+15);c.lineTo(px(X)+15,y+3);c.lineTo(px(X)+24,y+24);c.fillStyle=INK;c.fill()},
+  col(X){c.fillStyle='#f7cc93';c.strokeStyle=INK;c.lineWidth=4;c.beginPath();c.rect(px(X)-11,y-4,22,h+8);c.fill();c.stroke()},
+  valija(X,Z){c.fillStyle='#3c5a8c';c.strokeStyle=INK;c.lineWidth=4;c.beginPath();c.rect(px(X)-17,pz(Z)-12,34,24);c.fill();c.stroke()},
+  punto(X,Z,on){c.beginPath();c.arc(px(X),pz(Z),11,0,TAU);c.fillStyle=on?'#ffe77b':'#0000';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke()},
+  txt(X,Z,s){c.font=`700 22px ${T}`;const m=c.measureText(s).width;c.fillStyle='#1b1230d8';c.fillRect(px(X)-m/2-9,pz(Z)-15,m+18,30);txt(s,px(X),pz(Z)+8,22,'#ffe77b','center')},
+  yo(X,Z){ficha(X,Z,'#0d8b8b','J')},g(X,Z){ficha(X,Z,'#7b6a5a','G',1,14)},jefe(X,Z){ficha(X,Z,'#8d1f3a','★',1,21)},doble(X,Z){ficha(X,Z,'#8d1f3a','?',.55,19)}}
+}
+function alineacion(){
+ k.width=W;k.height=660;c.fillStyle='#171129';c.fillRect(0,0,W,660);c.fillStyle='#d99a62';c.fillRect(0,500,W,72);c.fillStyle='#e8d3b4';c.fillRect(0,86,W,414)
+ txt('LOS SIETE JEFES',30,56,42,'#f2b134');txt('Bocetos de silueta a la misma escala. El faraón y el guardia son los dibujos definitivos.',W-30,54,24,'#fff','right',400)
+ guardia(90,520,1);txt('GUARDIA',90,604,23,'#f2b134','center');txt('210',90,632,20,'#fff','center',400)
+ J.forEach((j,i)=>{const x=262+i*211+(i>3?14:0)+(i>5?12:0);figura(j.id,x,520,1);txt(j.n,x,604,23,'#f2b134','center');txt(j.clave,x,632,20,'#fff','center',400)})
+}
+function siluetas(){
+ k.width=W;k.height=420;c.fillStyle='#e8d3b4';c.fillRect(0,0,W,420)
+ const o=document.createElement('canvas');o.width=W;o.height=420;const main=c,q=o.getContext('2d')
+ J.forEach((j,i)=>{const x=160+i*232;q.save();q.translate(x,370);if(j.id==='faraon'){const im=document.getElementById('rey');q.drawImage(im,90,1,500,579,-108,-250,216,250)}else figuras[j.id](q);q.restore()})
+ q.globalCompositeOperation='source-in';q.fillStyle=INK;q.fillRect(0,0,W,420);main.drawImage(o,0,0)
+}
+function ficha(i){const j=J[i];k.width=W;k.height=560;c.fillStyle='#171129';c.fillRect(0,0,W,560)
+ c.fillStyle='#e8d3b4';c.fillRect(0,0,430,560);c.fillStyle='#d99a62';c.fillRect(0,455,430,105)
+ guardia(82,500,1.1,.3);figura(j.id,i===4?236:i===6?212:242,500,i===4||i===6?1.3:1.4)
+ txt(j.n,462,62,50,'#f2b134');txt(j.z,462,96,25,'#fff','left',400)
+ txt(j.regla,W-32,62,31,'#fff','right')
+ j.pal.forEach((p,n)=>{c.fillStyle=p;c.fillRect(W-32-(n+1)*46,78,40,22)})
+ j.f.forEach(([t,d,fn],n)=>{const x=462+n*414;txt(t,x,152,29,'#f2b134');const a=plano(x,170,390,290);fn(a);a.fin();txt(d,x,494,22,'#fff','left',400)})
+ txt('J  jugador     G  guardia     ★  jefe     ?  doble o destino     rojo  peligro ahora     punteado  peligro después',462,538,19,'#b7a9d6','left',400)
+}
+</script>

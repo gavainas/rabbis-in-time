@@ -28,6 +28,18 @@ Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas q
 - [en curso: ChatGPT manual con Layer] **ART-02 · Enemigos por época.** Hojas de guardia, golpe y reacción para los guardias de Hamán, soldados seléucidas, legionarios, guardias medievales, inspectores y la escolta del Coleccionista, y los seis jefes, con el mismo formato que `arte/guardia.png` y `arte/reaccion.png`. Para ChatGPT con Layer. La tarea nocturna no la toma.
   - Avance de ART-02. Seis láminas de concepto de 1536 × 1024 en Layer, conjunto `Rabbis in Time · ART-02 · Enemigos y jefes`. Una por pareja de enemigo y jefe en Shushán (Hamán), Judea (Antíoco), Roma (Prefecto), Jerusalén (Relojero), presente (Inspectora) y La Grieta (Coleccionista). No regenerar en la tarea diaria. Faltan revisión visual, hojas animadas e integración. Los fondos siguen en ART-01.
   - Armas que ya usa el juego (ENE-01) y que la silueta debe mostrar: lanza larga, escudo rectangular, alabarda, multas en la mano y doble traslúcido. Conviene dibujar el arma en la hoja; hoy la superpone `drawGear` en `tropas.js`.
+  - Para las hojas de los jefes: poses, alturas y formato propuestos en [JEFES.md](JEFES.md#arte--guía-para-art-02), a la espera de Gabriel. Partir de los conceptos de Layer.
+
+### Jefes · gameplay
+
+Diseño en [JEFES.md](JEFES.md). Van después de ENE-01 (tropa por época, otra sesión). La tarea nocturna no los toma hasta que Gabriel apruebe el diseño y se quite la marca.
+
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-01 · Base común.** Tres actos con tope de daño, ventana de agotado, pausa entre actos y escolta quieta durante los avisos, en `jefes.js`. Probar con el Prefecto.
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-02 · Antíoco.** Choque contra la columna, ida y vuelta, falange.
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-03 · Hamán y faraón.** Suertes y amanecer. Plagas que voltean guardias.
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-04 · Relojero.** Cuerda, aguja y rebobinar.
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-05 · Inspectora.** Sellazo, tres seguidos y valijas.
+- [ ] [en curso: espera visto bueno de Gabriel] **JF-06 · Coleccionista.** Tres peleas distintas y remate de dos golpes.
 
 ## Rabbis in Time · Egipto
 
