@@ -183,6 +183,7 @@ Paletas: Hamán `#8b2f6b #4b1d5e #f2b134 #2aa8a0` · Antíoco `#1f6b52 #c98a35 #
 ## Reparto y orden
 
 - **Tropa común por época:** otra sesión de Claude (ENE-01, `tropas.js`). Este diseño no la toca. Las escoltas usan esos soldados.
+- **Mecánicas que ya usa la tropa:** lanza recta, escudo que rompe la patada, barrido que se salta, proyectil y teletransporte por la espalda. Los jefes pueden ampliarlas, no copiarlas. La que más se acerca es la aguja del Relojero: tiene que girar en redondo alrededor de él, para que convenga seguir el giro y no solo saltar.
 - **Fondos:** Codex (ART-01).
 - **Jefes, código:** JF-01 a JF-06 en [PENDIENTES.md](PENDIENTES.md), después de integrar ENE-01 porque ambos cambian `main.js`. Conviene un módulo propio, `jefes.js`.
 - **Jefes, arte:** ART-04. No frena el código: se puede jugar con los dibujos provisorios.
