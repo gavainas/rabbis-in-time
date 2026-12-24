@@ -24,7 +24,8 @@ Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas q
 - [ ] **ART-03 · Objetos de los desafíos.** Ilustrar en el estilo v0.6.2 los objetos que hoy se dibujan por código: carros del mercado (`carros.js`), mensajeros y farol (`mensaje.js`), vasijas y sello (`sello.js`), ruedas y palanca (`reloj.js`). Para ChatGPT con Layer.
 - [x] **JE-01 · El reloj del barrio.** Desafío de Jerusalén en El Taller: tres ruedas encadenadas, palanca para reiniciar y pista tras nueve giros. [Prueba](evidencia/2026-12-23/reloj.cjs) · [capturas](evidencia/2026-12-23/JE-01-reloj.jpg).
 - [en curso: Codex · arte/fondos] **ART-01 · Fondos ilustrados.** Reemplazar los 18 fondos dibujados por código (Shushán, Judea, Roma, Jerusalén, presente y La Grieta) por ilustraciones en el estilo de Egipto v0.6.2, 1280 × 720, con el piso de combate libre en la mitad inferior. Para ChatGPT con Layer. Claude los conecta y quita el cartel de cada zona cuando estén. La tarea nocturna no la toma.
-- [ ] **ART-02 · Enemigos por época.** Hojas de guardia, golpe y reacción para los guardias de Hamán, soldados seléucidas, legionarios, guardias medievales, inspectores y la escolta del Coleccionista, y los cinco jefes, con el mismo formato que `arte/guardia.png` y `arte/reaccion.png`. Para ChatGPT con Layer. La tarea nocturna no la toma.
+- [en curso: ChatGPT manual con Layer] **ART-02 · Enemigos por época.** Hojas de guardia, golpe y reacción para los guardias de Hamán, soldados seléucidas, legionarios, guardias medievales, inspectores y la escolta del Coleccionista, y los cinco jefes, con el mismo formato que `arte/guardia.png` y `arte/reaccion.png`. Para ChatGPT con Layer. La tarea nocturna no la toma.
+  - Reserva de diseño por pareja (enemigo y jefe) para Shushán, Judea, Roma, Jerusalén, presente y La Grieta. Incluye a Hamán. No duplicar en la tarea diaria. Los fondos siguen en ART-01.
 
 ## Rabbids in Time · Egipto
 
