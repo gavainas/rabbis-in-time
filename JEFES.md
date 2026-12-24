@@ -34,7 +34,7 @@ Así se juega cualquiera de ellos: entra con su escolta, camina hacia el jugador
 | Jefe | Golpe de cerca | Ataque especial |
 |---|---|---|
 | Faraón | Pelea su guardia | Plagas |
-| Hamán | Revés con la capa | Dobles y suertes |
+| Hamán | Revés con la capa | Dobles y suertes. Se lo frena con ruido |
 | Antíoco | Espadazo | Embestida con escudo |
 | Prefecto | Lanzazo corto | Tres caídas seguidas |
 | Relojero | Manotazo | Salto y aguja |
@@ -69,6 +69,8 @@ El daño por golpe sigue en 15.
 ## 2 · Hamán · Tres máscaras
 
 ![Hamán](evidencia/jefes/2-haman.jpg)
+
+**Ruido (idea de Gabriel).** En la lectura de la Meguilá se hace ruido cada vez que se nombra a Hamán. Propuesta: cada tanto sus guardias gritan «¡HAMÁN!» y el nombre aparece enorme en pantalla. Mientras está el cartel, C hace sonar la matraca (H para J2, «Agarrar» en táctil). El ruido deshace a los dobles y él se tapa los oídos, mareado: ahí entra el combo. Si no se llega a tiempo no pasa nada malo, la pelea sigue y el nombre vuelve. De a dos, si suenan las dos matracas, queda mareado más tiempo. Pose de arte que se suma: tapándose los oídos, en la celda de «Agotado».
 
 **Idea.** Pegarle al que tiene sombra. Repite lo aprendido con el mensajero en las Calles de Shushán.
 
@@ -183,7 +185,7 @@ Propuesta para el paso siguiente, las hojas animadas de los jefes, en este orden
 
 | Jefe | Altura en juego (guardia = 210) | Aviso | Agotado | Pieza suelta |
 |---|---|---|---|---|
-| Hamán | 265 | Dados en alto | Sin máscara, cubriéndose | Dado y máscara |
+| Hamán | 265 | Dados en alto | Sin máscara, tapándose los oídos | Dado y máscara |
 | Antíoco | 250, casco 290 | Agachado tras el escudo | Escudo caído, mareado | Escudo |
 | Prefecto | 280, lanza 312 | Lanza en alto | Tirando de la lanza clavada | Lanza |
 | Relojero | 300 | Piernas comprimidas | Doblado, brazos colgando | Aguja y llave |
