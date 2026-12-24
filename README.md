@@ -1,6 +1,6 @@
 # Rabbis in Time · León de Judá
 
-**[Jugar online](https://rabbis-nilo-leon.batistutu.chatgpt.site/) · [Empezar en Shushán](https://rabbis-nilo-leon.batistutu.chatgpt.site/#shushan) · [Empezar en Judea](https://rabbis-nilo-leon.batistutu.chatgpt.site/#judea)** · v0.10 · [Publicación compartida](PUBLICACION.md)
+**[Jugar online](https://rabbis-nilo-leon.batistutu.chatgpt.site/) · [Empezar en Shushán](https://rabbis-nilo-leon.batistutu.chatgpt.site/#shushan) · [Empezar en Judea](https://rabbis-nilo-leon.batistutu.chatgpt.site/#judea)** · [v0.11 · 18 fondos nuevos](evidencia/epocas/fondos.jpg) · [Publicación compartida](PUBLICACION.md)
 
 [Roma](https://rabbis-nilo-leon.batistutu.chatgpt.site/#roma) · [Jerusalén](https://rabbis-nilo-leon.batistutu.chatgpt.site/#jerusalen) · [Presente](https://rabbis-nilo-leon.batistutu.chatgpt.site/#presente) · [La Grieta](https://rabbis-nilo-leon.batistutu.chatgpt.site/#grieta) · [Guía de jefes y capturas](EPOCAS.md)
 

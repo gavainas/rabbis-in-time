@@ -22,7 +22,7 @@ Los recuerdos, la vitrina y el lado B. El Coleccionista cambia al perder cada te
 
 ## Estado y pruebas
 
-Las cuatro épocas suman 12 zonas con dos oleadas cada una. Los fondos se dibujan en Canvas. Las figuras de los enemigos y jefes usan paletas derivadas de los guardias existentes. Quedan pendientes los dibujos propios, las escenas completas de los capítulos 7 a 11 y los desafíos temáticos de la segunda etapa.
+Las cuatro épocas suman 12 zonas con dos oleadas cada una. Los fondos ya tienen [ilustraciones propias](evidencia/epocas/fondos.jpg). Las figuras de los enemigos y jefes usan paletas derivadas de los guardias existentes. Quedan pendientes los dibujos propios, las escenas completas de los capítulos 7 a 11 y los desafíos temáticos de la segunda etapa.
 
 Con la demo compilada, Playwright y Chromium disponibles, ejecutar:
 

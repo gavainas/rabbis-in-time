@@ -2595,7 +2595,17 @@ function backdrop(d){
  focus+=(target-focus)*min(1,6*d)
  function paint(i,x){
   c.save();c.translate(x,0);c.beginPath();c.rect(0,0,W,H);c.clip()
-  if(i>=first)panorama(c,i-first,time)
+  const illustration=i>=plazaIndex&&document.getElementById('fondo'+i)
+  if(illustration?.naturalWidth){
+   c.save()
+   c.translate(-24-focus*3,-14);c.scale(1328/1280,747/720)
+   c.drawImage(illustration,0,0)
+   // La ventana: ocho luces y el shamash elevado en el centro.
+   if(i===windowIndex){
+    for(const x of [521,701])c.drawImage(illustration,545,223,25,82,x,223,25,82)
+   }
+   c.restore()
+  }else if(i>=first)panorama(c,i-first,time)
   else if(i>=oliveIndex)judea(c,i-oliveIndex,time)
   else if(i>=plazaIndex)drawPlaza(c,i-plazaIndex)
   else if(!i)view=nile(time,target,leonMode==='live'?d:0)||0
@@ -2826,11 +2836,11 @@ function leonFrame(d){
  const label=chapter===2?['¡LIBRES!','OSCURIDAD','LANGOSTAS','GRANIZO'][crown]:places[chapter]
  panel(412,9,467,78,'#170f27ef')
  txt(label,640,33,28,gold)
- // Zones without their own illustrations say so on screen (see NIVELES.md).
+ // Enemy art still uses the Egyptian guard silhouettes.
  if(chapter>=plazaIndex&&!travel){
   c.save();c.globalAlpha=.85
-  bar(W-292,H-84,278,26,'#0b0e29c0')
-  txt('ARTE PROVISORIO · FONDO Y ENEMIGOS',W-153,H-71,14,'#ffdb69','center','B')
+  bar(W-201,H-84,187,26,'#0b0e29c0')
+  txt('ENEMIGOS PROVISORIOS',W-108,H-71,14,'#ffdb69','center','B')
   c.restore()
  }
  txt(chapter===2?'FARAÓN    '+crown+' / 3':String(score).padStart(6,'0'),640,67,23,white,'center','B')
@@ -2886,7 +2896,7 @@ function selection(){
  const {bar,local,nile,oval}=art2
  nile(time,0,0);bar(0,0,W,H,'#1a082856')
  bar(0,0,W,115,'#140e26ee')
- txt('V0.10    /    '+startNames[startAt]+'    ·    TOCÁ O PULSÁ 5 PARA CAMBIAR',640,25,22,gold,'center','B')
+ txt('V0.11    /    '+startNames[startAt]+'    ·    TOCÁ O PULSÁ 5 PARA CAMBIAR',640,25,22,gold,'center','B')
  txt('ELEGÍ TU RABINO',640,75,55,white)
  for(let i=0;i<2;i++){
   const x=i?892:388,color=i?aqua:'#ff4a3c'

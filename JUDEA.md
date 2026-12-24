@@ -8,7 +8,7 @@
 | [La Ventana](evidencia/judea/ventana.png) | Guardias que esquivan y dos vasijas con recompensas. La luz de Janucá evoca el capítulo 6 del guion. |
 | [Atrio de Judea](evidencia/judea/atrio.png) | Antíoco entra en la última oleada. Cuando veas la franja roja, cambiá de fila. Atacá por la espalda o después de la carga. |
 
-Al despejar el atrio, avanzá a la derecha hacia [Roma](EPOCAS.md). El jefe es una adaptación arcade del manual. Los fondos son provisorios y los enemigos reutilizan el dibujo de los guardias con otra paleta. Quedan pendientes la escena de Raquel y las ilustraciones definitivas.
+Al despejar el atrio, avanzá a la derecha hacia [Roma](EPOCAS.md). El jefe es una adaptación arcade del manual. Los fondos ya están ilustrados y los enemigos reutilizan el dibujo de los guardias con otra paleta. Quedan pendientes la escena de Raquel y los diseños de enemigos.
 
 ## Pruebas
 
