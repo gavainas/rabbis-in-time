@@ -1,3 +1,4 @@
+import {drawMask} from './mascaras.js'
 import {drawMotion,drawReaction,tails} from './movimiento.js'
 import {drawCombo} from './combo.js'
 // Each cell has its own ground anchor. Keep the rear boot planted during punches.
@@ -36,7 +37,7 @@ const patrol=[
 ]
 const uniforms=new Map()
 function uniform(img,actor){
- const hue=actor.uniform|| (actor.antiochus?320:actor.judea?115:actor.haman?310:actor.double?165:220)
+ const hue=actor.uniform|| (actor.antiochus?320:actor.judea?115:220)
  if(!uniforms.has(hue)){
   const sheet=document.createElement('canvas')
   sheet.width=img.naturalWidth;sheet.height=img.naturalHeight
@@ -56,7 +57,8 @@ export function drawGuard(c,a,t){
  c.save()
  c.scale(-a.dir*.44,.44)
 
- c.drawImage(a.persian||a.judea||a.uniform?uniform(img,a):img,x,y,w,h,x-cx,y-cy,w,h)
+ c.drawImage(a.judea||a.uniform?uniform(img,a):img,x,y,w,h,x-cx,y-cy,w,h)
+ drawMask(c,a,'guardia',frame,cx,cy)
  c.restore()
  return true
 }
@@ -78,5 +80,6 @@ export function drawFlight(c,b,view){
  c.scale(-b.dir*scale,scale)
  c.rotate(-.15*Math.sin(p*Math.PI*2))
  c.drawImage(img,x,y,w,h,-w/2,-h/2,w,h)
+ drawMask(c,b,'vuelo',frame,x+w/2,y+h/2)
  c.restore()
 }

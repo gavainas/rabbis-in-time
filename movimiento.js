@@ -1,3 +1,4 @@
+import {drawMask} from './mascaras.js'
 // The horizontal anchor follows the pelvis. Vertical anchors include the space
 // under tucked feet so the head follows the same arc throughout the jump.
 const sets=[
@@ -104,6 +105,7 @@ export function drawReaction(c,a){
  if(frame===4)c.rotate((elapsed-.22)*.84)
  if(knocked)c.globalAlpha*=Math.min(1,a.dead/.14)
  c.drawImage(document.getElementById('reaccion'),x,y,w,h,x-cx,y-cy,w,h)
+ drawMask(c,a,'reaccion',frame,cx,cy)
  c.restore()
  return true
 }
