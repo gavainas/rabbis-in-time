@@ -32,14 +32,14 @@ Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas q
 
 ### Jefes · gameplay
 
-Diseño en [JEFES.md](JEFES.md). Van después de ENE-01 (tropa por época, otra sesión). La tarea nocturna no los toma hasta que Gabriel apruebe el diseño y se quite la marca.
+Diseño en [JEFES.md](JEFES.md). Van después de ENE-01 (tropa por época, otra sesión). Diseño aprobado por Gabriel el 25/12. La tarea nocturna toma un jefe por noche.
 
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-01 · Base común.** Tres actos con tope de daño, ventana de agotado, pausa entre actos y escolta quieta durante los avisos, en `jefes.js`. Probar con el Prefecto.
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-02 · Antíoco.** Choque contra la columna, ida y vuelta, falange.
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-03 · Hamán y faraón.** Suertes y amanecer. Plagas que voltean guardias.
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-04 · Relojero.** Cuerda, aguja y rebobinar.
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-05 · Inspectora.** Sellazo, tres seguidos y valijas.
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-06 · Coleccionista.** Tres peleas distintas y remate de dos golpes.
+- [x] **JF-01 · Base común.** Hecho (25/12) en `jefes.js`, por ahora con el Prefecto: tres actos de 220 de vida (300 de a dos) con tope de daño, 1,5 s de pausa entre actos sin recibir daño, 2,4 s de ventana tras la última caída (lanza clavada) y escolta quieta mientras un jefe marca el piso (vale para todos los jefes de las épocas). El Prefecto suma sus actos 2 («La orden»: tres columnas a la vista que caen en orden) y 3 («El que vuelve»: caen de a dos y cambia el corredor libre). Pendiente: la marca que se pasa de un jugador a otro en el acto 3 de a dos. [Prueba](evidencia/2026-12-25/jefes.cjs) · [capturas](evidencia/2026-12-25/JF-01-prefecto.jpg).
+- [ ] **JF-02 · Antíoco.** Choque contra la columna, ida y vuelta, falange.
+- [ ] **JF-03 · Hamán y faraón.** Suertes y amanecer. Plagas que voltean guardias.
+- [ ] **JF-04 · Relojero.** Cuerda, aguja y rebobinar.
+- [ ] **JF-05 · Inspectora.** Sellazo, tres seguidos y valijas.
+- [ ] **JF-06 · Coleccionista.** Tres peleas distintas y remate de dos golpes.
 
 ## Rabbis in Time · Egipto
 

@@ -70,8 +70,9 @@ const orders=[]
  await place(p,0,j.home.x,j.home.z);await tap(p,['KeyC'])
  await place(p,1,j.home.x,j.home.z);await tap(p,['KeyH'])
  check((await S(p)).jars[right].held==null,'cooperativo: mirar con J1 no deja que J2 la levante de un toque')
- await tap(p,['KeyH'])
- check((await S(p)).jars[right].held===1,'cooperativo: J2 la mira y la levanta')
+ // Desde ENE-01 quien miró primero conserva el turno hasta que se cierra la lupa (3 s).
+ await p.evaluate(()=>__step(200));await tap(p,['KeyH']);await tap(p,['KeyH'])
+ check((await S(p)).jars[right].held===1,'cooperativo: cuando se cierra la lupa, J2 la mira y la levanta')
  await p.evaluate(()=>{__G.heroes[1].hp=0;__step(2)})
  const dropped=(await S(p)).jars[right]
  check(dropped.held==null&&Math.abs(dropped.x-j.home.x)<.01,'cooperativo: si cae quien la lleva, la vasija vuelve a su lugar')
