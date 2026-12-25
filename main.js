@@ -1758,6 +1758,8 @@ c.restore()}}
 function hit(a,d,dir,force=.33){
 if(a.inv>0||a.hp<=0||a.fly||a===boss||a.caught)return
 if(a.leader&&a.mark&&(a.mark.shadow||a.mark.leap))return
+// JF-01: each act has a damage cap and the pause between acts does not hurt.
+if(a.actHp){d=capDamage(a,d);if(!d)return}
 if(a.antiochus&&dir===-a.dir&&(a.wind>0||a.dash>0)){pop(a,'¡ESCUDO!',aqua);return}
 if(step<4&&a===chief&&(a.dash>0||a.wind>0)){pop(a,'¡BLOQUEO!',aqua);return}
 rings=rings.filter(o=>o.source!==a);a.air=0
@@ -1767,7 +1769,9 @@ freeze=max(freeze,pilot?(force>=1?.048:.022):(force>=1?.084:.038))
 if(a.hp<=d&&a!==chief&&loot.length<2&&foes.filter(b=>b.hp>0).length===3)loot.push({x:a.x,z:a.z,power:(wave+step)%2===1})
 }
 const braced=a.captain&&force<1&&a.wind
-a.hp-=d;if(a===chief&&a.hp<=0)resetFight();a.stun=a===chief?(step>=4?0:.19):.32;a.atk=0;a.pending=null;a.wind=0;a.dash=0;a.vx=a===chief&&step>=4?0:dir*force*9
+a.hp-=d;if(a===chief&&a.hp<=0)resetFight();
+if(a.actHp){const act=afterDamage(a);if(act){notice='¡'+a.leader+' SE LEVANTA!  ·  '+(act+1)+' / 3';cue=time+1.5;sound(330,.5,.16,'triangle',660);shake=.2;return}}
+a.stun=a===chief?(step>=4?0:.19):.32;a.atk=0;a.pending=null;a.wind=0;a.dash=0;a.vx=a===chief&&step>=4?0:dir*force*9
 // Jabs do not interrupt the captain's swing. Kick him, use the power or dodge.
 if(braced>0&&a.hp>0){a.stun=a.vx=0;a.wind=braced}
 if(a.i<4){
@@ -1946,7 +1950,9 @@ return}
 if(a.stun>0&&!a.leader)return
 let target=heroes.filter(b=>b.hp>0).sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z))[0]
 if(!target)return
-if(a.leader&&(moveBoss(a,target,d,heroes,hit)||a.stun>0))return
+if(a.leader&&(bossTimers(a,d)||(a.act?movePrefect(a,target,d,heroes,hit):moveBoss(a,target,d,heroes,hit))||a.stun>0))return
+// JF-01: while a boss marks the floor, the escort holds back.
+if(!a.leader&&marking(foes)&&!(a.wind>0)&&!(a.atk>0)&&!(a.dash>0)){a.walk=0;return}
 if(a.troop&&moveTroop(a,target,d,troopEnv))return
 if(step>=4&&a===chief)return pattern(a,d,target)
 if(a!==boss&&a!==chief&&tactic(a,target,d))return
@@ -2252,6 +2258,7 @@ import {drawSeal} from './sello.js'
 import {drawClock} from './reloj.js'
 import {drawCarts,cell as cartCell} from './carros.js'
 import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
+import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker} from './jefes.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
 import {enlist,moveTroop,moveShots,blocks,drawThreat,drawGear,drawShot,drawEcho,echoAlpha} from './tropas.js'
@@ -2480,6 +2487,7 @@ function enterEgypt(index){
  }
  if(index>=first){
   notice=lateGroup(index,foes,n,horde);cue=time+1.55
+  for(const e of foes)if(e.leader&&e.act==null)setupActs(e,n)
   if((index-first)%3===1)jars=[{x:-6,z:2},{x:5,z:-2,power:true}]
  }else if(index>=oliveIndex){
   judeanGroup()
@@ -2507,7 +2515,7 @@ function reinforce(){
   if(last&&!j){e.captain=true;e.total=e.hp=150;e.evade=false}
  }
  notice=last?'¡LLEGA EL CAPITÁN!':'OLEADA '+horde+' / '+hordes;cue=time+1.8
- if(chapter>=first)notice=lateGroup(chapter,foes,n,horde)
+ if(chapter>=first){notice=lateGroup(chapter,foes,n,horde);for(const e of foes)if(e.leader&&e.act==null)setupActs(e,n)}
  else if(chapter>=oliveIndex){
   judeanGroup()
   if(chapter===templeIndex)notice='¡ANTÍOCO!'
@@ -2769,7 +2777,7 @@ function leonFrame(d){
    for(let i=-11;i<=11;i+=11)path('M'+i+' -9l-5 11',null,3,'#993916')
   })
  }
- for(const e of foes)if(e.mark&&e.hp>0)marker(c,e.mark)
+ for(const e of foes)if(e.mark&&e.hp>0)(e.mark.plan?prefectMarker:marker)(c,e.mark)
  for(const e of foes)if(e.antiochus&&e.wind>0&&e.hp>0){
   const x=X(e),y=Y(e)
   bar(x,y-26,e.dir*373,52,'#d72848aa')
@@ -2899,8 +2907,8 @@ function leonFrame(d){
  let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
  const leader=foes.find(e=>e.leader&&e.hp>0)
  if(leader){
-  const action=leader.mark?(leader.mark.leap?'¡SALÍ DEL RECUADRO!':leader.mark.shadow?'¡SALÍ DE LA SOMBRA!':'¡MOVETE DE COSTADO!'):
-   leader.memory?'BLOQUEA '+leader.memory:leader.phase?'FASE '+leader.phase+' / 3':''
+  const action=leader.pause>0?'ACTO '+(leader.act+1)+' / 3':leader.tired>0?'¡AHORA, EL COMBO!':leader.mark?(leader.mark.leap?'¡SALÍ DEL RECUADRO!':leader.mark.shadow?'¡SALÍ DE LA SOMBRA!':'¡MOVETE DE COSTADO!'):
+   leader.memory?'BLOQUEA '+leader.memory:leader.phase?'FASE '+leader.phase+' / 3':leader.actHp?'ACTO '+(leader.act+1)+' / 3':''
   hint=leader.leader+(action?'   ·   '+action:'')
   bar(468,136,344,11,ink);bar(471,139,338*leader.hp/leader.total,5,red)
  }

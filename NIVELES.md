@@ -103,7 +103,7 @@ Recorrido completo de la v0.11. Las 22 zonas tienen fondos ilustrados. Los enemi
 | 10 | Judea | Atrio de Judea | Antíoco | Definitivo | Provisorio |
 | 11 | Roma | Vía Apia | 2 oleadas con legionarios | Definitivo | Provisorio |
 | 12 | Roma | Los arcos | 2 oleadas con legionarios | Definitivo | Provisorio |
-| 13 | Roma | La arena | Prefecto | Definitivo | Provisorio |
+| 13 | Roma | La arena | Prefecto en tres actos (JF-01) | Definitivo | Provisorio |
 | 14 | Jerusalén | La muralla | 2 oleadas con alabarderos | Definitivo | Provisorio |
 | 15 | Jerusalén | El taller | 2 oleadas con alabarderos y desafío del reloj (ruedas encadenadas) | Definitivo | Provisorio |
 | 16 | Jerusalén | Torre del reloj | Relojero | Definitivo | Provisorio |
@@ -140,7 +140,7 @@ Estos diez tramos pertenecen a `Rabbis.html`. La columna de la derecha permite c
 | 04 · El faraón | Lanzar guardias en las ventanas del escudo | [Palacio](#palacio) con plagas y tres impactos, sin ese escudo |
 | 05 · Shushán | Reconocer al verdadero Hamán por la sombra | Tres zonas y combate final. Pista de sombras pendiente |
 | 06 · Judea | Superar la guardia de Antíoco | Tres zonas y jefe con escudo |
-| 07 · Roma | Esquivar las tres marcas del Prefecto | [Tres zonas y jefe](EPOCAS.md) |
+| 07 · Roma | Esquivar las caídas del Prefecto en sus tres actos y castigarlo con la lanza clavada | [Tres zonas y jefe](EPOCAS.md) |
 | 08 · Jerusalén medieval | Evitar el salto del Relojero | [Tres zonas y jefe](EPOCAS.md) |
 | 09 · Presente alterado | Variar los golpes contra la Inspectora | [Tres zonas y jefe](EPOCAS.md) |
 | 10 · La grieta | Vencer las tres fases del Coleccionista | [Tres zonas y jefe](EPOCAS.md) |
