@@ -1760,7 +1760,7 @@ if(a.inv>0||a.hp<=0||a.fly||a===boss||a.caught)return
 if(a.leader&&a.mark&&(a.mark.shadow||a.mark.leap))return
 // JF-01: each act has a damage cap and the pause between acts does not hurt.
 if(a.actHp){d=capDamage(a,d);if(!d)return}
-if(a.antiochus&&dir===-a.dir&&(a.wind>0||a.dash>0)){pop(a,'¡ESCUDO!',aqua);return}
+if(a.antiochus&&dir===-a.dir&&(a.wind>0||a.dash>0||a.charge)){pop(a,'¡ESCUDO!',aqua);return}
 if(step<4&&a===chief&&(a.dash>0||a.wind>0)){pop(a,'¡BLOQUEO!',aqua);return}
 rings=rings.filter(o=>o.source!==a);a.air=0
 if(a.i<4){rush=streak=0}else{
@@ -1950,13 +1950,14 @@ return}
 if(a.stun>0&&!a.leader)return
 let target=heroes.filter(b=>b.hp>0).sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z))[0]
 if(!target)return
+if(a.antiochus&&a.actHp){if(bossTimers(a,d))return;const run=moveAntiochus(a,target,d,heroes,hit);if(run==='crash'){shake=.3;sound(140,.5,.2,'sawtooth',60);pop(a,'¡CHOCÓ CONTRA LA COLUMNA!',gold)}if(run)return}
 if(a.leader&&(bossTimers(a,d)||(a.act?movePrefect(a,target,d,heroes,hit):moveBoss(a,target,d,heroes,hit))||a.stun>0))return
 // JF-01: while a boss marks the floor, the escort holds back.
 if(!a.leader&&marking(foes)&&!(a.wind>0)&&!(a.atk>0)&&!(a.dash>0)){a.walk=0;return}
 if(a.troop&&moveTroop(a,target,d,troopEnv))return
 if(step>=4&&a===chief)return pattern(a,d,target)
 if(a!==boss&&a!==chief&&tactic(a,target,d))return
-let dx=target.x-a.x,dz=target.z-a.z,jack=a.i===6||a.antiochus
+let dx=target.x-a.x,dz=target.z-a.z,jack=a.i===6||a.antiochus&&!a.actHp
 if(a===boss){
 a.x=4+sin(time*1.3)*1.62;
 if(a.shield>0){a.shield-=d;if(a.shield<=0){say('¡Ahora! Lanzá un guardia contra el Faraón',2);sound(910,.27,.13,'triangle',430)}}
@@ -2258,7 +2259,7 @@ import {drawSeal} from './sello.js'
 import {drawClock} from './reloj.js'
 import {drawCarts,cell as cartCell} from './carros.js'
 import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
-import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker} from './jefes.js'
+import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker} from './jefes.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
 import {enlist,moveTroop,moveShots,blocks,drawThreat,drawGear,drawShot,drawEcho,echoAlpha} from './tropas.js'
@@ -2281,10 +2282,11 @@ function judeanGroup(){
  for(const [i,e] of foes.entries()){
   e.judea=true
   e.evade=chapter===windowIndex&&i%2===1
-  if(i===0&&chapter===templeIndex&&horde===wavesHere()){
+  if(i===0&&chapter===templeIndex&&horde===wavesHere()&&!e.antiochus){
    e.antiochus=true
    e.total=e.hp=180+40*(n-1)
    e.cd=.6
+   setupActs(e,n);e.rest=1.2
   }
  }
 }
@@ -2778,7 +2780,8 @@ function leonFrame(d){
   })
  }
  for(const e of foes)if(e.mark&&e.hp>0)(e.mark.plan?prefectMarker:marker)(c,e.mark)
- for(const e of foes)if(e.antiochus&&e.wind>0&&e.hp>0){
+ for(const e of foes)if(e.antiochus&&e.charge&&e.hp>0)antiochusMarker(c,e,X,Y)
+ for(const e of foes)if(e.antiochus&&e.wind>0&&e.hp>0&&!e.actHp){
   const x=X(e),y=Y(e)
   bar(x,y-26,e.dir*373,52,'#d72848aa')
   bar(x,y-26,e.dir*373,3,gold)
@@ -2912,7 +2915,12 @@ function leonFrame(d){
   hint=leader.leader+(action?'   ·   '+action:'')
   bar(468,136,344,11,ink);bar(471,139,338*leader.hp/leader.total,5,red)
  }
- if(foes.some(e=>e.antiochus&&e.wind>0))hint='¡CAMBIÁ DE FILA!'
+ if(foes.some(e=>e.antiochus&&e.wind>0&&!e.actHp))hint='¡CAMBIÁ DE FILA!'
+ const anti=foes.find(e=>e.antiochus&&e.actHp&&e.hp>0)
+ if(anti){
+  hint='ANTÍOCO   ·   '+(anti.pause>0?'ACTO '+(anti.act+1)+' / 3':anti.tired>0?'¡SIN ESCUDO! ¡AHORA!':anti.charge?(anti.charge.gap!=null?'¡BUSCÁ EL HUECO!':'¡CAMBIÁ DE FILA!'):'ACTO '+(anti.act+1)+' / 3')
+  bar(468,136,344,11,ink);bar(471,139,338*anti.hp/anti.total,5,red)
+ }
  if(hint)txt(hint,640,115,25,white,'center','B',6)
  // say() tips: until now the illustrated edition never drew them.
  if(ttl>0&&leonMode==='live'){

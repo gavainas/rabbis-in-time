@@ -100,7 +100,7 @@ Recorrido completo de la v0.11. Las 22 zonas tienen fondos ilustrados. Los enemi
 | 07 | Shushán | Patio del palacio | Hamán, 3 máscaras; solo él proyecta sombra | Definitivo | Provisorio |
 | 08 | Judea | Los olivos | 2 oleadas con lanceros | Definitivo | Provisorio |
 | 09 | Judea | La ventana | 2 oleadas con lanceros y desafío del sello (aceite) | Definitivo | Provisorio |
-| 10 | Judea | Atrio de Judea | Antíoco | Definitivo | Provisorio |
+| 10 | Judea | Atrio de Judea | Antíoco en tres actos (JF-02) | Definitivo | Provisorio |
 | 11 | Roma | Vía Apia | 2 oleadas con legionarios | Definitivo | Provisorio |
 | 12 | Roma | Los arcos | 2 oleadas con legionarios | Definitivo | Provisorio |
 | 13 | Roma | La arena | Prefecto en tres actos (JF-01) | Definitivo | Provisorio |
