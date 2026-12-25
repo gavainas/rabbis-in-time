@@ -14,10 +14,18 @@ const read=file=>fs.readFileSync(file,'utf8')
   sea:()=>{enterEgypt(3);opening=2;heroes[0].x=5.1},
   fight:()=>{
    const wave=horde
-   for(let j=0;j<3600&&horde===wave&&foes.length&&leonMode==='live';j++){
+   // JF-01/02: los jefes en tres actos duran 45 a 75 s; margen de 150 s.
+   for(let j=0;j<9000&&horde===wave&&foes.length&&leonMode==='live';j++){
     held.clear()
     for(const a of heroes){
      const keys=controls[a.id]
+     // Antíoco: durante la embestida, salir de las filas marcadas (o ir al hueco de la falange).
+     const anti=foes.find(b=>b.antiochus&&b.charge&&b.hp>0)
+     if(anti){
+      const k=anti.charge,free=k.gap!=null?k.gap:[-2.2,-.2,1.8].sort((p,q)=>Math.abs(q-k.lanes[0])-Math.abs(p-k.lanes[0]))[0]
+      if(abs(free-a.z)>.2)held.add(keys[free>a.z?3:2])
+      continue
+     }
      const dist=b=>abs(b.x-a.x)+abs(b.z-a.z)*2
      const target=foes.filter(b=>b.hp>0).sort((b,c)=>dist(b)-dist(c))[0]
      if(!target)continue
