@@ -19,6 +19,13 @@ const read=file=>fs.readFileSync(file,'utf8')
     held.clear()
     for(const a of heroes){
      const keys=controls[a.id]
+     // Inspectora: no quedarse delante del sello ni en la fila de las valijas.
+     const ins=foes.find(b=>b.leader==='INSPECTORA'&&b.hp>0&&(b.stamp||b.bag))
+     if(ins){
+      if(ins.bag&&abs(a.z-ins.bag.z)<1.1){held.add(keys[a.z>ins.bag.z?3:2]);continue}
+      // Se corre hacia el lado con más lugar (cerca del borde no hay escape).
+      if(ins.stamp&&abs(a.z-ins.z)<1.3&&(a.x-ins.x)*ins.dir>-.3&&(a.x-ins.x)*ins.dir<4.5){held.add(keys[ins.z<0?3:2]);continue}
+     }
      // Relojero: saltar la onda y la aguja; salir del camino al rebobinar.
      const clock=foes.find(b=>b.leader==='RELOJERO'&&b.hp>0&&(b.clk||b.wave))
      if(clock){

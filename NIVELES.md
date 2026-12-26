@@ -109,7 +109,7 @@ Recorrido completo de la v0.11. Las 22 zonas tienen fondos ilustrados. Los enemi
 | 16 | Jerusalén | Torre del reloj | Relojero en tres actos (JF-04) | Definitivo | Provisorio |
 | 17 | Presente | Montevideo | 2 oleadas con inspectores | Definitivo | Provisorio |
 | 18 | Presente | La terminal | 2 oleadas con inspectores | Definitivo | Provisorio |
-| 19 | Presente | Andén 04 | Inspectora | Definitivo | Provisorio |
+| 19 | Presente | Andén 04 | Inspectora en tres actos (JF-05) | Definitivo | Provisorio |
 | 20 | La Grieta | Los recuerdos | 2 oleadas con ecos | Definitivo | Provisorio |
 | 21 | La Grieta | La vitrina | 2 oleadas con rivales de varias épocas | Definitivo | Provisorio |
 | 22 | La Grieta | El lado B | Coleccionista y epílogo | Definitivo | Provisorio |
