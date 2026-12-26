@@ -1,3 +1,4 @@
+import {dress,foregroundArm} from './vestuario.js'
 // ART-02. Eye anchors in source pixels, independent of the ground anchors.
 // A round's mask belongs to the whole group, never to the hidden leader.
 const eyes={
@@ -23,6 +24,8 @@ export function drawMask(c,a,sheet,i,cx,cy){
  const [x,y,angle]=eyes[sheet][i]
  const kind=a.haman&&a.hp<a.total?4:a.courtMask||(a.double?1:0)
  const [dark,mid,gem]=colors[kind]
+ dress(c,a,sheet,i,cx,cy,colors[kind])
+ foregroundArm(c,sheet,i,cx,cy)
  function paint(d,color,border=ink,w=1.9){
   const p=path(d)
   c.fillStyle=color;c.fill(p)

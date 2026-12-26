@@ -11,7 +11,8 @@ const assert=require('node:assert/strict')
  await page.goto('https://demo.test/#shushan')
  await page.waitForFunction(()=>[...document.images].every(i=>i.naturalWidth))
  await page.keyboard.press('2')
- await page.waitForTimeout(750)
+ await page.waitForSelector("body.playing",{state:"attached"})
+ await page.waitForTimeout(2200)
  if(process.env.PROOF)await page.screenshot({path:process.env.PROOF+'/calles.jpg'})
  const js=buildSync({entryPoints:['borem2d.js'],bundle:true,write:false,format:'iife',globalName:'guards'}).outputFiles[0].text
  await page.addScriptTag({content:js})
@@ -31,10 +32,17 @@ const assert=require('node:assert/strict')
    return canvas.toDataURL()
   }
   const checks=[]
+  const walking={walk:1,courtMask:2,hp:90,haman:true}
+  checks.push(pose(walking,0)!==pose(walking,.09))
+  for(const state of [{walk:1},{wind:1},{atk:.3},{stun:.2},{dead:.25}]){
+   const hidden=pose({...state,haman:true,courtMask:2})
+   checks.push(hidden===pose({...state,double:true,courtMask:2}),hidden!==pose({...state,persian:false}))
+  }
   for(let courtMask=1;courtMask<=3;courtMask++){
    const boss=pose({haman:true,courtMask})
    checks.push(boss===pose({double:true,courtMask}),boss!==pose({haman:true,courtMask,hp:99}))
   }
+  if(!checks.every(Boolean))throw Error("Vestuario o identidad del jefe incorrectos")
   const poses=[{},{courtMask:1},{courtMask:2},{courtMask:3},{haman:true,hp:90},{dir:1},
    {walk:1},{walk:1},{wind:1},{atk:.3},{stun:.04},{stun:.2},
    {stun:.2,bodyBlow:true},{stun:.15,hp:20},{dead:.54},{dead:.24}]

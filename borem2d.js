@@ -1,3 +1,4 @@
+import {mantle} from './vestuario.js'
 import {drawMask} from './mascaras.js'
 import {drawMotion,drawReaction,tails} from './movimiento.js'
 import {drawCombo} from './combo.js'
@@ -51,11 +52,12 @@ function uniform(img,actor){
 export function drawGuard(c,a,t){
  const img=document.getElementById('guardia')
  if(!img?.naturalWidth)return false
- if(drawReaction(c,a))return true
+ if(drawReaction(c,a,t))return true
  const frame=a.wind>0?2:a.atk>.1?3:a.walk?4+Math.floor(t*9)%2:0
  const [x,y,w,h,cx,cy]=patrol[frame]
  c.save()
  c.scale(-a.dir*.44,.44)
+ mantle(c,a,'guardia',frame,cx,cy,t)
 
  c.drawImage(a.judea||a.uniform?uniform(img,a):img,x,y,w,h,x-cx,y-cy,w,h)
  drawMask(c,a,'guardia',frame,cx,cy)

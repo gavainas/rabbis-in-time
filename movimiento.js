@@ -1,3 +1,4 @@
+import {mantle} from './vestuario.js'
 import {drawMask} from './mascaras.js'
 // The horizontal anchor follows the pelvis. Vertical anchors include the space
 // under tucked feet so the head follows the same arc throughout the jump.
@@ -88,7 +89,7 @@ const reactions=[
  [0,512,512,512,265,978],[512,512,512,512,767,980],
  [0,1024,494,512,257,1403],[504,1024,520,512,752,1440]
 ]
-export function drawReaction(c,a){
+export function drawReaction(c,a,t){
  if(!a.dead&&!a.stun)return false
  const knocked=a.dead>0
  const elapsed=knocked?.76-a.dead:(a.hitDuration||.32)-a.stun
@@ -104,6 +105,7 @@ export function drawReaction(c,a){
  c.scale(-a.dir*size,size)
  if(frame===4)c.rotate((elapsed-.22)*.84)
  if(knocked)c.globalAlpha*=Math.min(1,a.dead/.14)
+ mantle(c,a,'reaccion',frame,cx,cy,t)
  c.drawImage(document.getElementById('reaccion'),x,y,w,h,x-cx,y-cy,w,h)
  drawMask(c,a,'reaccion',frame,cx,cy)
  c.restore()
