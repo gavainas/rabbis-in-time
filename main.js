@@ -1971,7 +1971,7 @@ if(a.antiochus&&a.actHp){if(bossTimers(a,d))return;const run=moveAntiochus(a,tar
 if(a.leader==='COLECCIONISTA'&&a.actHp){if(a.finale!=null){a.walk=.4*sin(time*9);a.vx=a.wind=a.atk=0;return}if(bossTimers(a,d))return;if(moveCollector(a,target,d,heroes,hit,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.8,1.6,0][j%3];e.uniform=310;e.masked=true}pop(a,'¡LOS DOBLES!',gold)})||a.stun>0)return}
 else if(a.leader==='INSPECTORA'&&a.actHp){if(bossTimers(a,d))return;if(moveInspector(a,target,d,heroes,hit,foes,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.6,1.4][j%2];e.uniform=220}pop(a,'¡INSPECTORES!',gold)})||a.stun>0)return}
 else if(a.leader==='RELOJERO'&&a.actHp){if(bossTimers(a,d))return;const run=moveClock(a,target,d,heroes,hit);if(run==='unwound'){pop(a,'¡SIN CUERDA!',gold);sound(180,.5,.16,'square',90)}if(run||a.stun>0)return}
-else if(a.leader&&(bossTimers(a,d)||(a.act?movePrefect(a,target,d,heroes,hit):moveBoss(a,target,d,heroes,hit))||a.stun>0))return
+else if(a.leader&&((()=>{const o=prefectTag(a,heroes,d);if(o){pop(o,'«YO ME QUEDO EN SU LUGAR»',aqua);sound(660,.3,.12,'triangle',880)}})(),bossTimers(a,d)||(a.act?movePrefect(a,target,d,heroes,hit):moveBoss(a,target,d,heroes,hit))||a.stun>0))return
 // JF-01: while a boss marks the floor, the escort holds back.
 if(!a.leader&&marking(foes)&&!(a.wind>0)&&!(a.atk>0)&&!(a.dash>0)){a.walk=0;return}
 if(a.troop&&moveTroop(a,target,d,troopEnv))return
@@ -2279,7 +2279,7 @@ import {drawSeal} from './sello.js'
 import {drawClock} from './reloj.js'
 import {drawCarts,cell as cartCell} from './carros.js'
 import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
-import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker,moveInspector,inspectorMarker,moveCollector,glassMarker} from './jefes.js'
+import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker,moveInspector,inspectorMarker,moveCollector,glassMarker,prefectTag,tagMarker} from './jefes.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
 import {enlist,moveTroop,moveShots,blocks,drawThreat,drawGear,drawShot,drawEcho,echoAlpha} from './tropas.js'
@@ -2922,6 +2922,7 @@ function leonFrame(d){
  c.restore()
  if(chapter===2&&hazard)plagueOver()
  for(const h of heroes)if(h.glass&&h.hp>0)glassMarker(c,h,X,Y)
+ for(const e of foes)if(e.leader==='PREFECTO'&&e.act===2&&e.tag!=null&&e.hp>0&&heroes[e.tag]&&heroes[e.tag].hp>0)tagMarker(c,heroes[e.tag],X,Y,time)
  if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt,true)
  if(!chapter&&!travel)foreground()
  for(const a of heroes)if(a.grip){

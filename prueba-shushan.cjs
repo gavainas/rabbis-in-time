@@ -37,7 +37,7 @@ const read=file=>fs.readFileSync(file,'utf8')
       if(ins.stamp&&abs(a.z-ins.z)<1.3&&(a.x-ins.x)*ins.dir>-.3&&(a.x-ins.x)*ins.dir<4.5){held.add(keys[ins.z<0?3:2]);continue}
      }
      // Relojero: saltar la onda y la aguja; salir del camino al rebobinar.
-     const clock=foes.find(b=>b.leader==='RELOJERO'&&b.hp>0&&(b.clk||b.wave))
+     const clock=foes.find(b=>(b.leader==='RELOJERO'||b.clockMoves)&&b.hp>0&&(b.clk||b.wave))
      if(clock){
       const w=clock.wave
       if(w&&a.y===0&&abs(Math.hypot(a.x-w.x,(a.z-w.z)*1.6)-w.r)<1.1)press.add(keys[5])
