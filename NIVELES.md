@@ -112,7 +112,7 @@ Recorrido completo de la v0.11. Las 22 zonas tienen fondos ilustrados. Los enemi
 | 19 | Presente | Andén 04 | Inspectora en tres actos (JF-05) | Definitivo | Provisorio |
 | 20 | La Grieta | Los recuerdos | 2 oleadas con ecos | Definitivo | Provisorio |
 | 21 | La Grieta | La vitrina | 2 oleadas con rivales de varias épocas | Definitivo | Provisorio |
-| 22 | La Grieta | El lado B | Coleccionista y epílogo | Definitivo | Provisorio |
+| 22 | La Grieta | El lado B | Coleccionista en tres actos, remate de dos golpes (JF-06) y epílogo | Definitivo | Provisorio |
 
 - [x] Las 22 zonas se encadenan sin cortes: el recorrido automático (`node prueba-egipto.cjs`) llega al final con Bórem, Shlomi y en cooperativo, sin derrotas.
 - [x] Aviso de enemigos provisorios en las zonas 05 a 22.

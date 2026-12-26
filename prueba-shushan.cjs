@@ -19,6 +19,16 @@ const read=file=>fs.readFileSync(file,'utf8')
     held.clear()
     for(const a of heroes){
      const keys=controls[a.id]
+     // Coleccionista: encerrado en la vitrina, golpear hasta salir.
+     if(a.glass){if(j%4===0)press.add(keys[4]);continue}
+     // Sombra y vitrinas: salir del recuadro o de la columna que va a caer.
+     const mk=foes.find(b=>b.leader&&b.hp>0&&b.mark&&(b.mark.shadow||b.mark.plan))
+     if(mk){
+      const m=mk.mark
+      if(m.shadow&&abs(a.x-m.x)<1.4&&abs(a.z-m.z)<1.4){held.add(keys[a.z>m.z?3:2]);held.add(keys[a.x>m.x?1:0]);continue}
+      const drop=m.plan&&m.plan[m.done]
+      if(drop&&drop.cols.some(x=>abs(a.x-x)<1.4)){const x=drop.cols.find(x=>abs(a.x-x)<1.4);held.add(keys[a.x>x?1:0]);continue}
+     }
      // Inspectora: no quedarse delante del sello ni en la fila de las valijas.
      const ins=foes.find(b=>b.leader==='INSPECTORA'&&b.hp>0&&(b.stamp||b.bag))
      if(ins){

@@ -9,7 +9,7 @@ const KEYS=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','KeyC'
 const from=process.env.DESDE||'',until=+(process.env.HASTA||99)
 const LIMIT=60*900 // quince minutos de juego: con los jefes en tres actos (JF-01 a JF-05) la campaña completa dura entre 6 y 10 minutos
 function page(){
- const extra='\nwindow.__see=()=>({mode:leonMode,chapter,travel,crown,ward:typeof ward==="undefined"?0:ward,hazard:hazard&&{...hazard},heroes:heroes.map(a=>({i:a.i,x:a.x,z:a.z,y:a.y,hp:a.hp,mp:a.mp,cd:a.cd,dir:a.dir,grip:!!a.grip})),foes:foes.filter(e=>e.hp>0&&!e.fly&&!e.caught).map(e=>({x:e.x,z:e.z,wind:e.wind,captain:!!e.captain,troop:e.troop,charge:e.charge?{lanes:e.charge.lanes,gap:e.charge.gap}:null,clk:e.clk?{kind:e.clk.kind,t:e.clk.t,ghost:e.clk.ghost,from:e.clk.from}:null,wave:e.wave?{x:e.wave.x,z:e.wave.z,r:e.wave.r}:null,stamp:e.stamp?{dir:e.dir}:null,bag:e.bag?{z:e.bag.z,t:e.bag.t}:null})),courier:typeof courier==="undefined"||!courier?null:{done:courier.done,lit:courier.lit,lamp:courier.lamp,real:courier.figures.find(f=>f.real)},carts:typeof carts==="undefined"||!carts?null:{done:carts.done,pos:Object.fromEntries(carts.carts.map(c=>[c.id,c.pos]))},gears:typeof gears==="undefined"||!gears?null:{done:gears.done,list:gears.gears.map(g=>({x:g.x,z:g.z,pos:g.steps%4}))},seal:typeof seal==="undefined"||!seal?null:{done:seal.done,dest:seal.dest,jars:seal.jars.map(j=>({x:j.x,z:j.z,kind:j.kind,held:j.held,look:j.look,lookBy:j.lookBy}))}})\n'
+ const extra='\nwindow.__see=()=>({mode:leonMode,chapter,travel,crown,ward:typeof ward==="undefined"?0:ward,hazard:hazard&&{...hazard},heroes:heroes.map(a=>({i:a.i,x:a.x,z:a.z,y:a.y,hp:a.hp,mp:a.mp,cd:a.cd,dir:a.dir,grip:!!a.grip,glass:!!a.glass})),foes:foes.filter(e=>e.hp>0&&!e.fly&&!e.caught).map(e=>({x:e.x,z:e.z,wind:e.wind,captain:!!e.captain,troop:e.troop,charge:e.charge?{lanes:e.charge.lanes,gap:e.charge.gap}:null,clk:e.clk?{kind:e.clk.kind,t:e.clk.t,ghost:e.clk.ghost,from:e.clk.from}:null,wave:e.wave?{x:e.wave.x,z:e.wave.z,r:e.wave.r}:null,stamp:e.stamp?{dir:e.dir}:null,bag:e.bag?{z:e.bag.z,t:e.bag.t}:null})),courier:typeof courier==="undefined"||!courier?null:{done:courier.done,lit:courier.lit,lamp:courier.lamp,real:courier.figures.find(f=>f.real)},carts:typeof carts==="undefined"||!carts?null:{done:carts.done,pos:Object.fromEntries(carts.carts.map(c=>[c.id,c.pos]))},gears:typeof gears==="undefined"||!gears?null:{done:gears.done,list:gears.gears.map(g=>({x:g.x,z:g.z,pos:g.steps%4}))},seal:typeof seal==="undefined"||!seal?null:{done:seal.done,dest:seal.dest,jars:seal.jars.map(j=>({x:j.x,z:j.z,kind:j.kind,held:j.held,look:j.look,lookBy:j.lookBy}))}})\n'
  const out=require(path.resolve('node_modules/esbuild')).buildSync({stdin:{contents:fs.readFileSync(source,'utf8')+extra,resolveDir:process.cwd(),sourcefile:'juego.js'},bundle:true,minify:true,write:false}).outputFiles[0].text
  const html=fs.readFileSync('Leon.html','utf8'),game=fs.readFileSync('game.js','utf8').replace(/<\/script/g,'<\\/script'),at=html.indexOf(game)
  if(at<0)throw Error('Leon.html no corresponde a game.js: corré python3 build.py')
@@ -24,6 +24,8 @@ function decide(s,j){
  const h=s.hazard
  if(h&&h.t<.36&&a.y===0&&(h.vertical?Math.abs(a.x-h.x)<2:Math.abs(a.z-h.z)<1.6))tap.push(x)
  if(a.grip){if(a.cd<=0)tap.push(c);return {hold,tap}}
+ // Coleccionista: encerrado en la vitrina, golpear hasta salir.
+ if(a.glass){tap.push(z);return {hold,tap}}
  // Inspectora: no quedarse delante del sello ni en la fila de las valijas.
  const ins=s.foes.find(e=>e.stamp||e.bag)
  if(ins){

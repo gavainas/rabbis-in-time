@@ -1759,7 +1759,16 @@ function hit(a,d,dir,force=.33){
 if(a.inv>0||a.hp<=0||a.fly||a===boss||a.caught)return
 if(a.leader&&a.mark&&(a.mark.shadow||a.mark.leap))return
 // JF-01: each act has a damage cap and the pause between acts does not hurt.
+if(a.glass)return
 if(a.actHp){d=capDamage(a,d);if(!d)return}
+// JF-06: al vaciarse la barra del Coleccionista queda tambaleando; dos golpes lo abren.
+if(a.finale!=null||(a.leader==='COLECCIONISTA'&&a.actHp&&a.act===2&&a.hp-d<=0)){
+ if(a.finale==null){a.finale=0;a.hp=1;a.mark=null;a.clk=null;a.wave=null;a.y=0;a.stun=0;notice='¡DOS GOLPES!';cue=time+4;pop(a,'¡DOS GOLPES!',gold);sound(262,.6,.16,'triangle',523);return}
+ if(a.inv>0)return
+ a.finale++;a.inv=.25;shake=.2;pop(a,a.finale===1?'¡UNO!':'¡DOS!',gold);sound(a.finale===1?392:523,.35,.16,'triangle',784)
+ if(a.finale<2){slowmo=.35;return}
+ slowmo=1.4;d=a.hp
+}
 if(clockKey(a,dir)){pop(a,'¡LA LLAVE!',gold);sound(700,.2,.1,'triangle',900)}
 if(a.antiochus&&dir===-a.dir&&(a.wind>0||a.dash>0||a.charge)){pop(a,'¡ESCUDO!',aqua);return}
 if(step<4&&a===chief&&(a.dash>0||a.wind>0)){pop(a,'¡BLOQUEO!',aqua);return}
@@ -1874,6 +1883,9 @@ let [l,h,u,b,z,x,v,m]=controls[a.id],dx=+held.has(h)-held.has(l),dz=+held.has(b)
 a.mp=min(100,a.mp+d*5);a.chain-=d
 collect(a)
 a.dodge=max(0,(a.dodge||0)-d)
+// JF-06: encerrado en la vitrina; sale con cinco golpes o con uno del compañero.
+if(a.glass){a.vx=a.atk=a.walk=0;a.stun=0;if(press.has(z)){a.glass.left--;sound(900,.08,.08,'square',1200);if(a.glass.left<=0){a.glass=null;a.inv=.8;pop(a,'¡LIBRE!',aqua)}}return}
+if(press.has(z))for(const o of heroes)if(o!==a&&o.glass&&abs(o.x-a.x)<1.8&&abs(o.z-a.z)<1){o.glass=null;o.inv=.8;pop(o,'¡LIBRE!',aqua)}
 if(a.stun>0)return
 a.follow=max(0,(a.follow||0)-d)
 a.heavy=press.has(heavyKeys[a.id])?.21:max(0,(a.heavy||0)-d)
@@ -1953,7 +1965,8 @@ if(a.stun>0&&!a.leader)return
 let target=heroes.filter(b=>b.hp>0).sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z))[0]
 if(!target)return
 if(a.antiochus&&a.actHp){if(bossTimers(a,d))return;const run=moveAntiochus(a,target,d,heroes,hit);if(run==='crash'){shake=.3;sound(140,.5,.2,'sawtooth',60);pop(a,'¡CHOCÓ CONTRA LA COLUMNA!',gold)}if(run)return}
-if(a.leader==='INSPECTORA'&&a.actHp){if(bossTimers(a,d))return;if(moveInspector(a,target,d,heroes,hit,foes,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.6,1.4][j%2];e.uniform=220}pop(a,'¡INSPECTORES!',gold)})||a.stun>0)return}
+if(a.leader==='COLECCIONISTA'&&a.actHp){if(a.finale!=null){a.walk=.4*sin(time*9);a.vx=a.wind=a.atk=0;return}if(bossTimers(a,d))return;if(moveCollector(a,target,d,heroes,hit,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.8,1.6,0][j%3];e.uniform=310;e.masked=true}pop(a,'¡LOS DOBLES!',gold)})||a.stun>0)return}
+else if(a.leader==='INSPECTORA'&&a.actHp){if(bossTimers(a,d))return;if(moveInspector(a,target,d,heroes,hit,foes,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.6,1.4][j%2];e.uniform=220}pop(a,'¡INSPECTORES!',gold)})||a.stun>0)return}
 else if(a.leader==='RELOJERO'&&a.actHp){if(bossTimers(a,d))return;const run=moveClock(a,target,d,heroes,hit);if(run==='unwound'){pop(a,'¡SIN CUERDA!',gold);sound(180,.5,.16,'square',90)}if(run||a.stun>0)return}
 else if(a.leader&&(bossTimers(a,d)||(a.act?movePrefect(a,target,d,heroes,hit):moveBoss(a,target,d,heroes,hit))||a.stun>0))return
 // JF-01: while a boss marks the floor, the escort holds back.
@@ -2256,14 +2269,14 @@ let art2,drawBorem,leonMode='ready',pick=0,chapter=0,travel=0,crown=3
 let focus=0,hazard=null,curse=3,recoil=0,jars=[],nextStrike=0,duo=0,opening=0
 // Guards arrive in three hordes; the last one brings a captain who cannot be thrown.
 const hordes=3
-let horde=1,ward=0,notice='',cue=0
+let horde=1,ward=0,notice='',cue=0,slowmo=0
 import {drawPlaza,drawBasket} from './shushan.js'
 import {drawCourier,drawSweep} from './mensaje.js'
 import {drawSeal} from './sello.js'
 import {drawClock} from './reloj.js'
 import {drawCarts,cell as cartCell} from './carros.js'
 import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
-import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker,moveInspector,inspectorMarker} from './jefes.js'
+import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker,moveInspector,inspectorMarker,moveCollector,glassMarker} from './jefes.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
 import {enlist,moveTroop,moveShots,blocks,drawThreat,drawGear,drawShot,drawEcho,echoAlpha} from './tropas.js'
@@ -2734,6 +2747,8 @@ function plagueOver(){
 function leonFrame(d){
  if(leonMode==='live'){
   time+=d;age+=d;music()
+  // JF-06: cámara lenta en el remate del Coleccionista.
+  if(slowmo>0){slowmo-=d;d*=.35}
   if(freeze>0&&!press.size)freeze-=d;else tick(d)
   // Keep a small gap for the illustrated silhouettes in the same lane.
   for(const hero of heroes)if(hero.hp>0)for(const guard of foes){
@@ -2787,6 +2802,7 @@ function leonFrame(d){
  for(const e of foes)if(e.antiochus&&e.charge&&e.hp>0)antiochusMarker(c,e,X,Y)
  for(const e of foes)if(e.leader==='RELOJERO'&&e.actHp&&e.hp>0)clockMarker(c,e,X,Y)
  for(const e of foes)if(e.leader==='INSPECTORA'&&e.actHp&&e.hp>0)inspectorMarker(c,e,X,Y)
+ for(const e of foes)if(e.leader==='COLECCIONISTA'&&e.act===2&&e.hp>0&&e.finale==null)clockMarker(c,e,X,Y)
  for(const e of foes)if(e.antiochus&&e.wind>0&&e.hp>0&&!e.actHp){
   const x=X(e),y=Y(e)
   bar(x,y-26,e.dir*373,52,'#d72848aa')
@@ -2902,6 +2918,7 @@ function leonFrame(d){
  })
  c.restore()
  if(chapter===2&&hazard)plagueOver()
+ for(const h of heroes)if(h.glass&&h.hp>0)glassMarker(c,h,X,Y)
  if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt,true)
  if(!chapter&&!travel)foreground()
  for(const a of heroes)if(a.grip){
@@ -2948,7 +2965,7 @@ function leonFrame(d){
  let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
  const leader=foes.find(e=>e.leader&&e.hp>0)
  if(leader){
-  const action=leader.pause>0?'ACTO '+(leader.act+1)+' / 3':leader.tired>0?(leader.leader==='RELOJERO'?'¡SIN CUERDA! PEGALE EN LA LLAVE':leader.leader==='INSPECTORA'?'¡SELLO PEGADO! ¡AHORA!':'¡AHORA, EL COMBO!'):leader.stamp?(leader.bag&&leader.bag.t<1?'¡SALÍ DE LA FILA DE LAS VALIJAS!':'¡SALÍ DEL SELLO!'):leader.clk?(leader.clk.kind==='needle'?'¡SALTÁ LA AGUJA!':leader.clk.kind==='rewind'?'¡SALÍ DEL CAMINO!':'¡SALÍ DEL RECUADRO!'):leader.wave?'¡SALTÁ LA ONDA!':leader.mark?(leader.mark.leap?'¡SALÍ DEL RECUADRO!':leader.mark.shadow?'¡SALÍ DE LA SOMBRA!':'¡MOVETE DE COSTADO!'):
+  const action=leader.pause>0?'ACTO '+(leader.act+1)+' / 3':leader.finale!=null?'¡DOS GOLPES!':leader.tired>0?(leader.leader==='RELOJERO'?'¡SIN CUERDA! PEGALE EN LA LLAVE':leader.leader==='INSPECTORA'?'¡SELLO PEGADO! ¡AHORA!':'¡AHORA, EL COMBO!'):leader.stamp?(leader.bag&&leader.bag.t<1?'¡SALÍ DE LA FILA DE LAS VALIJAS!':'¡SALÍ DEL SELLO!'):leader.clk?(leader.clk.kind==='needle'?'¡SALTÁ LA AGUJA!':leader.clk.kind==='rewind'?'¡SALÍ DEL CAMINO!':'¡SALÍ DEL RECUADRO!'):leader.wave?'¡SALTÁ LA ONDA!':leader.mark?(leader.mark.leap?'¡SALÍ DEL RECUADRO!':leader.mark.shadow?'¡SALÍ DE LA SOMBRA!':'¡MOVETE DE COSTADO!'):
    leader.memory?'BLOQUEA '+leader.memory:leader.phase?'FASE '+leader.phase+' / 3':leader.actHp?'ACTO '+(leader.act+1)+' / 3':''
   hint=leader.leader+(action?'   ·   '+action:'')
   bar(468,136,344,11,ink);bar(471,139,338*leader.hp/leader.total,5,red)
