@@ -53,11 +53,29 @@ export function prefectPlan(a,target){
  const L=clampX(t-1.8),M=t,R=clampX(t+1.8)
  return [{cols:[L,M],at:.9},{cols:[M,R],at:1.55},{cols:[L,R],at:2.2}]
 }
+// JF-01, acto 3 del Prefecto: una marca sigue a un jugador. De a dos, si el compañero
+// lo toca, la toma en su lugar (capítulo 7: «Yo me quedo en su lugar»). Solo, la marca
+// se agota después de la tercera serie de caídas. Devuelve el jugador nuevo si cambió.
+export function prefectTag(a,heroes,dt){
+ if(a.leader!=='PREFECTO'||a.act!==2||a.pause>0)return null
+ a.tagCd=Math.max(0,(a.tagCd||0)-dt)
+ const h=heroes[a.tag]
+ if(a.tag==null||!h||h.hp<=0)return null
+ if(a.tagCd>0)return null
+ for(const o of heroes)if(o!==h&&o.hp>0&&Math.abs(o.x-h.x)<1.1&&Math.abs(o.z-h.z)<.8){a.tag=heroes.indexOf(o);a.tagCd=1.2;return o}
+ return null
+}
 export function movePrefect(a,target,dt,heroes,hit,touch){
  if(!(a.leader==='PREFECTO'||a.vitrine)||!a.act)return false
  if(!a.mark){
   if((a.rest-=dt)>0)return false
   a.wind=a.atk=a.vx=a.vy=a.stun=0;a.walk=0
+  if(a.leader==='PREFECTO'&&a.act===2){
+   const alive=heroes.filter(h=>h.hp>0)
+   if(a.tag==null&&a.tagUses!==0){a.tag=heroes.indexOf(target);a.tagUses=heroes.length>1?-1:3}
+   if(a.tag!=null&&(!heroes[a.tag]||heroes[a.tag].hp<=0))a.tag=alive.length?heroes.indexOf(alive[0]):null
+   if(a.tag!=null){target=heroes[a.tag];if(a.tagUses>0&&--a.tagUses===0)a.tagEnd=true}
+  }
   a.mark={plan:prefectPlan(a,target),t:0,done:0}
  }
  const m=a.mark
@@ -71,7 +89,15 @@ export function movePrefect(a,target,dt,heroes,hit,touch){
  if(m.done<m.plan.length)return true
  // Tras la última caída, la lanza queda clavada: ventana para el combo.
  a.mark=null;a.tired=WINDOW;a.rest=Math.max(.9,2.4-.5*a.act);a.cd=1
+ if(a.tagEnd){a.tag=null;a.tagEnd=false;a.tagUses=0}
  return true
+}
+// Rombo rojo sobre la cabeza del jugador marcado.
+export function tagMarker(c,h,X,Y,time){
+ const x=X(h),y=Y(h)-300-8*Math.sin(time*6)
+ c.save();c.fillStyle='#ee284c';c.strokeStyle='#ffe77b';c.lineWidth=4
+ c.beginPath();c.moveTo(x,y-22);c.lineTo(x+16,y);c.lineTo(x,y+22);c.lineTo(x-16,y);c.closePath();c.fill();c.stroke()
+ c.restore()
 }
 // Dibuja las columnas del plan: la próxima, con el anillo que se llena; las ya
 // caídas, apagadas (son el lugar seguro). En los últimos 0,3 s el borde es continuo.
