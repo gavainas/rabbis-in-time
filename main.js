@@ -2849,15 +2849,47 @@ function leonFrame(d){
    c.restore()
   }
  }
- for(let o of burst){
-  const a=o.a
-  let r=o.range*74*Math.sqrt(1-o.t/.64)
-  c.save();c.globalAlpha=min(1,o.t*4)
-  for(let j=0;j<3;j++){
-   c.beginPath();c.ellipse(X(a),Y(a)-29,r*(1-j*.1),r*.3,0,0,7)
-   c.lineWidth=3+j;c.strokeStyle=j===1?white:a.i?aqua:gold;c.stroke()
+ // FX-01: la onda conserva el radio de combate. El dibujo se aplana contra el piso.
+ for(const {a,t,range} of burst){
+  const u=clamp(1-t/.64,0,1),r=range*74*Math.sqrt(u),water=!!a.i
+  const tone=water?aqua:gold,shade=water?'#005bc5':'#bc3215'
+  c.save()
+  c.globalAlpha=min(1,t*4)
+  c.save()
+  c.translate(X(a),Y(a)-29)
+  c.scale(r,r*.30)
+  const glow=c.createRadialGradient(0,0,.47,0,0,1)
+  glow.addColorStop(0,'transparent')
+  glow.addColorStop(.88,water?'#10eaff55':'#ff921755')
+  glow.addColorStop(1,'transparent')
+  c.fillStyle=glow;c.beginPath();c.arc(0,0,1,0,Math.PI*2);c.fill()
+  c.lineJoin='round'
+  const count=water?10:20
+  c.rotate(water?u*1.7:-u*.4)
+  for(let j=0;j<count;j++){
+   c.rotate(2*Math.PI/count)
+   c.beginPath()
+   c.moveTo(.67,0)
+   if(water){
+    c.bezierCurveTo(.93,-.34,1.16,-.12,1.03,.21)
+    c.bezierCurveTo(1,.04,.91,.01,.67,0)
+   }else{
+    c.lineTo(.92,-.09);c.lineTo(j%2?1.09:1.25,0);c.lineTo(.91,.09)
+   }
+   c.closePath();c.strokeStyle=shade;c.lineWidth=.033;c.stroke()
+   c.fillStyle=tone;c.fill()
+   c.beginPath();c.ellipse(1.15+u*.19,.12,.045,.022,0,0,Math.PI*2)
+   c.fillStyle=white;c.fill()
   }
-  txt(a.i?'PULSO DEL NILO':'LEÓN DE JUDÁ',clamp(X(a),130,1150),Y(a)-244,36,gold,'center','A',7);c.restore()
+  for(const [size,color,width] of [[.9,shade,.067],[.9,white,.024],[.75,tone,.028]]){
+   c.beginPath();c.arc(0,0,size,0,Math.PI*2)
+   c.strokeStyle=color;c.lineWidth=width;c.stroke()
+  }
+  c.restore()
+  // Separar rótulos incluso cuando los dos jugadores están en la misma fila.
+  const offset=a.id&&burst.length>1?48:0
+  txt(water?'PULSO DEL NILO':'LEÓN DE JUDÁ',clamp(X(a),130,1150),Y(a)-244-offset,36,tone,'center','A',7)
+  c.restore()
  }
  for(let b of fx)if(b.impact&&!b.hide)local(640+(b.x-640)*74/80,b.y+57,0,()=>{
   c.globalAlpha=min(1,b.t*4)

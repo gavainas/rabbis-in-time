@@ -11,3 +11,7 @@ Desde la raíz ejecutar `npm ci`, `python3 build.py` y, con Playwright y Chromiu
 1. **Hay un solo sitio:** [rabbis-nilo-leon.batistutu.chatgpt.site](https://rabbis-nilo-leon.batistutu.chatgpt.site/). No se usa GitHub Pages ni otra copia (pedido de Gabriel del 23/12).
 2. Con cada push a main, el flujo [publicar.yml](.github/workflows/publicar.yml) compila y deja el paquete listo como artefacto **«sitio»** de la ejecución, en [Actions](https://github.com/gavainas/rabbis-in-time/actions/workflows/publicar.yml), con el mismo contenido que produce `preparar-web.py`. Ese paquete es el que se despliega. Para armarlo a mano: desde la revisión limpia de main y tras compilar, ejecutar `python3 preparar-web.py /ruta/al/checkout-del-sitio/dist`. El exportador separa las imágenes del HTML por tamaño y registra el SHA en version.txt. Conservar los videos y la configuración del sitio. Comprobar el selector y #shushan, guardar y desplegar por Sites. Confirmar el estado final antes de anunciarlo.
 3. El sitio solo aloja la compilación. No desarrollar en su repositorio de distribución. Si no hay permisos, dejar registrado el SHA pendiente. Evitar nuevas copias, ZIP diarios y publicaciones de ramas divergentes.
+
+## Sincronización de main f379b6f · 26/12/2026
+
+Sites confirmó la publicación en el enlace compartido, con la audiencia existente. JF-01 Prefecto, JF-02 Antíoco y JF-04 Relojero. Prueba del paquete con prueba-interfaz.cjs desde #shushan correcta. Distribución 85af06f. [Captura del Relojero](evidencia/2026-12-26/JF-04-relojero.jpg).
