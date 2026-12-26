@@ -2,14 +2,15 @@
 // Tres actos con tope de daño, pausa entre actos, ventana de mareo tras el ataque
 // especial y escolta quieta mientras el jefe marca el piso. Por ahora la usa el
 // Prefecto; cada jefe se suma en su propia tarea (JF-02 a JF-06).
-export const ACTED=new Set(['PREFECTO','ANTÍOCO','RELOJERO','INSPECTORA'])
+export const ACTED=new Set(['PREFECTO','ANTÍOCO','RELOJERO','INSPECTORA','COLECCIONISTA'])
 const nameOf=a=>a.leader||(a.antiochus?'ANTÍOCO':'')
 export const ACT_PAUSE=1.5,WINDOW=2.4
 
 // Prepara la vida en tres actos (~220 cada uno; 300 de a dos).
 export function setupActs(a,players){
  if(!ACTED.has(nameOf(a)))return
- a.actHp=220+80*(players-1)
+ // El Coleccionista es la pelea más larga: 260 por acto (340 de a dos).
+ a.actHp=(a.leader==='COLECCIONISTA'?260:220)+80*(players-1)
  a.total=a.hp=3*a.actHp
  a.act=0;a.pause=0;a.tired=0
 }
@@ -52,8 +53,8 @@ export function prefectPlan(a,target){
  const L=clampX(t-1.8),M=t,R=clampX(t+1.8)
  return [{cols:[L,M],at:.9},{cols:[M,R],at:1.55},{cols:[L,R],at:2.2}]
 }
-export function movePrefect(a,target,dt,heroes,hit){
- if(a.leader!=='PREFECTO'||!a.act)return false
+export function movePrefect(a,target,dt,heroes,hit,touch){
+ if(!(a.leader==='PREFECTO'||a.vitrine)||!a.act)return false
  if(!a.mark){
   if((a.rest-=dt)>0)return false
   a.wind=a.atk=a.vx=a.vy=a.stun=0;a.walk=0
@@ -64,7 +65,7 @@ export function movePrefect(a,target,dt,heroes,hit){
  while(m.done<m.plan.length&&m.t>=m.plan[m.done].at){
   const drop=m.plan[m.done]
   a.x=drop.cols.at(-1);a.dir=target.x>a.x?1:-1
-  for(const h of heroes)if(h.hp>0&&h.y<.65&&drop.cols.some(x=>Math.abs(h.x-x)<1.1))hit(h,15,h.x<a.x?-1:1,.75)
+  for(const h of heroes)if(h.hp>0&&h.y<.65&&drop.cols.some(x=>Math.abs(h.x-x)<1.1))(touch||hit)(h,15,h.x<a.x?-1:1,.75)
   m.done++
  }
  if(m.done<m.plan.length)return true
@@ -173,7 +174,7 @@ export function antiochusMarker(c,a,X,Y){
 export const NEEDLE=2.6
 const CLOCK_MOVES=[['leap'],['leap','needle'],['leap','needle','rewind']]
 export function moveClock(a,target,dt,heroes,hit){
- if(a.leader!=='RELOJERO'||!a.actHp)return false
+ if((a.leader!=='RELOJERO'&&!a.clockMoves)||!a.actHp)return false
  if(a.spring==null)a.spring=4
  // Historia de posiciones para rebobinar.
  a.hist=(a.hist||[]).filter(p=>a.clock-p.t<3.2);a.clock=(a.clock||0)+dt;a.hist.push({x:a.x,z:a.z,t:a.clock})
@@ -186,7 +187,7 @@ export function moveClock(a,target,dt,heroes,hit){
  if(!a.clk){
   if((a.rest-=dt)>0)return false
   if(a.spring<=0){a.spring=4;a.tired=WINDOW;a.keyHit=false;a.rest=.8;return 'unwound'}
-  const list=CLOCK_MOVES[a.act],kind=list[(a.turn=(a.turn||0)+1)%list.length]
+  const list=a.clockMoves||CLOCK_MOVES[a.act],kind=list[(a.turn=(a.turn||0)+1)%list.length]
   a.wind=a.atk=a.vx=a.stun=0;a.walk=0;a.dir=target.x>a.x?1:-1
   if(kind==='leap'){a.clk={kind,t:0};a.mark={leap:true,x:target.x,z:target.z,fromX:a.x,fromZ:a.z,t:0,duration:1.05}}
   else if(kind==='needle')a.clk={kind,t:0,angle:-Math.PI/2,hit:new Set}
@@ -232,7 +233,7 @@ export function clockKey(a,dir){
 export function clockMarker(c,a,X,Y){
  c.save()
  const x=X(a),y=Y(a)
- for(let i=0;i<4;i++){c.fillStyle=i<a.spring?'#ffcc49':'#3a2f55';c.strokeStyle='#0b0e29';c.lineWidth=2;c.fillRect(x-30+i*16,y-268,12,12);c.strokeRect(x-30+i*16,y-268,12,12)}
+ if(a.leader==='RELOJERO')for(let i=0;i<4;i++){c.fillStyle=i<a.spring?'#ffcc49':'#3a2f55';c.strokeStyle='#0b0e29';c.lineWidth=2;c.fillRect(x-30+i*16,y-268,12,12);c.strokeRect(x-30+i*16,y-268,12,12)}
  if(a.wave){const w=a.wave;c.strokeStyle='#ffe77b';c.lineWidth=6;c.beginPath();c.ellipse(X(w),Y(w),w.r*74,w.r/1.6*31,0,0,7);c.stroke()}
  const k=a.clk
  if(k&&k.kind==='needle'){
@@ -322,5 +323,44 @@ export function inspectorMarker(c,a,X,Y){
    c.fillStyle='#ffe77b';c.font='bold 26px sans-serif';c.textAlign='center';c.fillText(g.dir>0?'VALIJAS →':'← VALIJAS',640,y-28)}
   else{const x=X(g);for(const k of [0,1]){const bx=x-g.dir*k*70;c.fillStyle=k?'#7b4a2a':'#a0522d';c.strokeStyle='#0b0e29';c.lineWidth=4;c.fillRect(bx-30,y-46,60,44);c.strokeRect(bx-30,y-46,60,44);c.fillRect(bx-10,y-56,20,10)}}
  }
+ c.restore()
+}
+
+// JF-06 · El Coleccionista · La armadura vacía. Usa un ataque de otro jefe por acto.
+// Acto 1 «Máscara y sombra»: entran dobles enmascarados (como los de Hamán) y él
+//   golpea dos veces seguidas la sombra del jugador, más rápido que en la v0.12.
+// Acto 2 «Vitrinas»: tres caídas como el Prefecto; al que toca lo encierra en vidrio.
+//   Sale pulsando golpe cinco veces, o con un golpe del compañero.
+// Acto 3 «Salto y aguja»: los ataques del Relojero, encadenados.
+// Remate: al vaciarse la barra queda tambaleando y bastan dos golpes (ver main.js).
+export const GLASS=5
+export function moveCollector(a,target,dt,heroes,hit,summon){
+ if(a.leader!=='COLECCIONISTA'||!a.actHp)return false
+ if(a.act===0&&summon&&!a.called){a.called=true;summon(heroes.length>1?3:2)}
+ if(a.act===1){a.vitrine=true;a.clockMoves=null;return movePrefect(a,target,dt,heroes,hit,h=>{if(!h.glass){h.glass={left:GLASS};h.vx=0;h.atk=0}})}
+ if(a.act===2){a.vitrine=false;a.clockMoves=['leap','needle'];return moveClock(a,target,dt,heroes,hit)}
+ // Acto 1: dos sombras seguidas, 0,6 s de aviso cada una.
+ if(!a.mark){
+  if((a.rest-=dt)>0)return false
+  a.wind=a.atk=a.vx=a.vy=a.stun=0;a.walk=0;a.dir=target.x>a.x?1:-1
+  a.mark={shadow:true,x:target.x,z:target.z,fromX:a.x,fromZ:a.z,t:0,duration:.6}
+ }
+ const m=a.mark
+ if((m.t+=dt)<m.duration)return true
+ a.x=m.x;a.z=m.z;a.mark=null
+ for(const h of heroes)if(h.hp>0&&h.y<.65&&Math.abs(h.x-m.x)<1.1&&Math.abs(h.z-m.z)<1.1)hit(h,14,h.x<a.x?-1:1,.75)
+ a.chain=((a.chain||0)+1)%2
+ if(a.chain){a.rest=.15;a.cd=.25}else{a.tired=WINDOW;a.rest=1.2;a.cd=1}
+ return true
+}
+// Vidrio alrededor de un jugador encerrado, con los golpes que le faltan.
+export function glassMarker(c,h,X,Y){
+ const x=X(h),y=Y(h)
+ c.save()
+ c.fillStyle='#bfe9ff55';c.strokeStyle='#e8fbff';c.lineWidth=5
+ c.fillRect(x-62,y-250,124,262);c.strokeRect(x-62,y-250,124,262)
+ c.strokeStyle='#ffffffaa';c.lineWidth=3;c.beginPath();c.moveTo(x-40,y-230);c.lineTo(x-20,y-150);c.moveTo(x+30,y-200);c.lineTo(x+45,y-160);c.stroke()
+ c.fillStyle='#ffe77b';c.strokeStyle='#0b0e29';c.lineWidth=6;c.font='bold 28px sans-serif';c.textAlign='center'
+ const t='Z × '+h.glass.left;c.strokeText(t,x,y-262);c.fillText(t,x,y-262)
  c.restore()
 }

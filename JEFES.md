@@ -1,6 +1,6 @@
 # Los jefes · Diseño de gameplay y arte
 
-**Estado: aprobado por Gabriel el 25/12.** Se implementa de a un jefe (JF-01 a JF-06). La base común, el Prefecto, Antíoco, el Relojero y la Inspectora ya están en el juego (`jefes.js`). Vale para la edición ilustrada (`Leon.html`). Los números son puntos de partida para ajustar jugando.
+**Estado: aprobado por Gabriel el 25/12.** Se implementa de a un jefe (JF-01 a JF-06). La base común, el Prefecto, Antíoco, el Relojero, la Inspectora y el Coleccionista ya están en el juego (`jefes.js`). Falta Hamán y faraón (JF-03). Vale para la edición ilustrada (`Leon.html`). Los números son puntos de partida para ajustar jugando.
 
 ![Los siete jefes](evidencia/jefes/alineacion.jpg)
 
