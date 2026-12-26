@@ -9,7 +9,7 @@ const KEYS=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','KeyC'
 const from=process.env.DESDE||'',until=+(process.env.HASTA||99)
 const LIMIT=60*600 // diez minutos de juego: desde la v0.10 la campaña completa (22 zonas) dura entre 4 y 6 minutos
 function page(){
- const extra='\nwindow.__see=()=>({mode:leonMode,chapter,travel,crown,ward:typeof ward==="undefined"?0:ward,hazard:hazard&&{...hazard},heroes:heroes.map(a=>({i:a.i,x:a.x,z:a.z,y:a.y,hp:a.hp,mp:a.mp,cd:a.cd,dir:a.dir,grip:!!a.grip})),foes:foes.filter(e=>e.hp>0&&!e.fly&&!e.caught).map(e=>({x:e.x,z:e.z,wind:e.wind,captain:!!e.captain,troop:e.troop,charge:e.charge?{lanes:e.charge.lanes,gap:e.charge.gap}:null})),courier:typeof courier==="undefined"||!courier?null:{done:courier.done,lit:courier.lit,lamp:courier.lamp,real:courier.figures.find(f=>f.real)},carts:typeof carts==="undefined"||!carts?null:{done:carts.done,pos:Object.fromEntries(carts.carts.map(c=>[c.id,c.pos]))},gears:typeof gears==="undefined"||!gears?null:{done:gears.done,list:gears.gears.map(g=>({x:g.x,z:g.z,pos:g.steps%4}))},seal:typeof seal==="undefined"||!seal?null:{done:seal.done,dest:seal.dest,jars:seal.jars.map(j=>({x:j.x,z:j.z,kind:j.kind,held:j.held,look:j.look,lookBy:j.lookBy}))}})\n'
+ const extra='\nwindow.__see=()=>({mode:leonMode,chapter,travel,crown,ward:typeof ward==="undefined"?0:ward,hazard:hazard&&{...hazard},heroes:heroes.map(a=>({i:a.i,x:a.x,z:a.z,y:a.y,hp:a.hp,mp:a.mp,cd:a.cd,dir:a.dir,grip:!!a.grip})),foes:foes.filter(e=>e.hp>0&&!e.fly&&!e.caught).map(e=>({x:e.x,z:e.z,wind:e.wind,captain:!!e.captain,troop:e.troop,charge:e.charge?{lanes:e.charge.lanes,gap:e.charge.gap}:null,clk:e.clk?{kind:e.clk.kind,t:e.clk.t,ghost:e.clk.ghost,from:e.clk.from}:null,wave:e.wave?{x:e.wave.x,z:e.wave.z,r:e.wave.r}:null})),courier:typeof courier==="undefined"||!courier?null:{done:courier.done,lit:courier.lit,lamp:courier.lamp,real:courier.figures.find(f=>f.real)},carts:typeof carts==="undefined"||!carts?null:{done:carts.done,pos:Object.fromEntries(carts.carts.map(c=>[c.id,c.pos]))},gears:typeof gears==="undefined"||!gears?null:{done:gears.done,list:gears.gears.map(g=>({x:g.x,z:g.z,pos:g.steps%4}))},seal:typeof seal==="undefined"||!seal?null:{done:seal.done,dest:seal.dest,jars:seal.jars.map(j=>({x:j.x,z:j.z,kind:j.kind,held:j.held,look:j.look,lookBy:j.lookBy}))}})\n'
  const out=require(path.resolve('node_modules/esbuild')).buildSync({stdin:{contents:fs.readFileSync(source,'utf8')+extra,resolveDir:process.cwd(),sourcefile:'juego.js'},bundle:true,minify:true,write:false}).outputFiles[0].text
  const html=fs.readFileSync('Leon.html','utf8'),game=fs.readFileSync('game.js','utf8').replace(/<\/script/g,'<\\/script'),at=html.indexOf(game)
  if(at<0)throw Error('Leon.html no corresponde a game.js: corré python3 build.py')
@@ -24,6 +24,19 @@ function decide(s,j){
  const h=s.hazard
  if(h&&h.t<.36&&a.y===0&&(h.vertical?Math.abs(a.x-h.x)<2:Math.abs(a.z-h.z)<1.6))tap.push(x)
  if(a.grip){if(a.cd<=0)tap.push(c);return {hold,tap}}
+ // Relojero: saltar la onda y la aguja; salir del camino al rebobinar.
+ const clock=s.foes.find(e=>e.clk||e.wave)
+ if(clock){
+  const w=clock.wave
+  if(w&&a.y===0&&Math.abs(Math.hypot(a.x-w.x,(a.z-w.z)*1.6)-w.r)<1.1)tap.push(x)
+  const k=clock.clk
+  if(k&&k.kind==='needle'){
+   const dist=Math.hypot(a.x-clock.x,(a.z-clock.z)*1.6)
+   if(dist<3.2){hold.push(a.x<clock.x?l:r);if(k.t>.8&&a.y===0&&dist<2.7)tap.push(x)}
+   return {hold,tap}
+  }
+  if(k&&k.kind==='rewind'){const mz=(k.ghost.z+k.from.z)/2;hold.push(a.z>mz?d:u);return {hold,tap}}
+ }
  // Antíoco: durante la embestida, salir de las filas marcadas (o ir al hueco de la falange).
  const anti=s.foes.find(e=>e.charge)
  if(anti){
