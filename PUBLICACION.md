@@ -6,6 +6,10 @@ La fuente común de Claude y Codex es `gavainas/rabbis-in-time`, rama `main`. An
 
 Desde la raíz ejecutar `npm ci`, `python3 build.py` y, con Playwright y Chromium disponibles, `node prueba-shushan.cjs`. La prueba coloca al jugador al final del mar, verifica el acceso directo con 5, derrota y reintento, y acelera el combate con movimientos y golpes simulados. Comprueba 39 oleadas entre Shushán y La Grieta en individual y cooperativo. Correr también `node prueba-judea.cjs` para verificar el escudo y `node prueba-epocas.cjs` para los cuatro últimos jefes. No simula una partida completa desde el Nilo. Para la campaña original ejecutar `python3 check.py`, `node sweep.cjs` y `node verify.cjs`. Esperar ocho victorias y todos los indicadores verdaderos.
 
+## Dibujos livianos
+
+Los originales son los PNG de `arte`. Al cambiar o sumar uno, ejecutar `python3 aligerar.py` (requiere Pillow) y subir también `arte/web`. `build.py` usa la copia liviana solo si corresponde al PNG actual; si no, usa el original y muestra un aviso.
+
 ## Enlace y actualización
 
 1. **Hay un solo sitio:** [rabbis-nilo-leon.batistutu.chatgpt.site](https://rabbis-nilo-leon.batistutu.chatgpt.site/). No se usa GitHub Pages ni otra copia (pedido de Gabriel del 23/12).
