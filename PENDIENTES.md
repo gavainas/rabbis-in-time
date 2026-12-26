@@ -41,6 +41,7 @@ Diseño en [JEFES.md](JEFES.md). Van después de ENE-01 (tropa por época, otra 
 - [x] **JF-04 · Relojero.** Hecho (26/12) en `jefes.js`: tres actos de 220 (300 de a dos) y cuatro muescas de cuerda sobre la cabeza; cada ataque gasta una y sin cuerda se frena 2,4 s (un golpe en la llave, por la espalda, lo alarga a 3 s). Acto 1, salto con onda que se salta. Acto 2, suma la aguja que barre en redondo. Acto 3, suma rebobinar: deja su silueta de hace 3 s y vuelve ahí. JF-03 se salteó esta noche porque se superpone con el PR #25 (máscaras de Hamán). [Prueba](evidencia/2026-12-26/relojero.cjs) · [capturas](evidencia/2026-12-26/JF-04-relojero.jpg).
 - [ ] **JF-05 · Inspectora.** Sellazo, tres seguidos y valijas.
 - [ ] **JF-06 · Coleccionista.** Tres peleas distintas y remate de dos golpes.
+- [ ] **JF-07 · Dificultad de Antíoco y prueba repetible.** `prueba-shushan.cjs` falla a veces: el jugador simulado, solo, perdió 3 de unas 20 corridas, siempre en la segunda oleada del Atrio (Antíoco). Ya pasaba antes de PESO-01. Fijar la semilla no alcanza, porque entre oleadas corre el reloj real: hay que controlar también el reloj. Después medir si el jefe quedó demasiado duro para una persona.
 
 ## Rabbis in Time · Egipto
 
