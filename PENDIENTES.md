@@ -89,4 +89,4 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 - Portada, selección directa de época, barras de vida y poder, pausa, derrota y epílogo en main.js. El mando táctil se muestra durante el combate. Capturas en evidencia/interfaz.
 - Para probar después de compilar, ejecutar `python3 preparar-web.py /tmp/ui-site`, `node prueba-interfaz.cjs /tmp/ui-site` y `node prueba-eg02.cjs`. Para las tropas y la campaña desde el mar, usar `node prueba-tropas.cjs` y `node prueba-shushan.cjs`.
 
-- [ ] [en curso: Codex] **FX-01 · Ondas de poder de Bórem y Shlomi.**
+- [x] **FX-01 · Ondas de poder.** Rayos dorados para Bórem y olas turquesas para Shlomi, sin cambiar daño ni alcance. [Captura cooperativa](evidencia/fx/poderes.jpg). Verificar con `node prueba-poderes.cjs RUTA_DIST`.
