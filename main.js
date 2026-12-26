@@ -1903,7 +1903,10 @@ if(press.has(v)||press.has(z)||a.hold<=0){
 drop(a);a.buffer=0
 if(press.has(z)&&!boss){
 a.len=.38;a.atk=.255;a.kind=3;a.cd=.31
-for(let q of foes)if(q!==e&&q!==chief&&q.hp>0&&near(q,e,5,1.4)&&(q.x-e.x)*a.dir>-.5)hit(q,40,a.dir,1.4)
+for(let q of foes)if(q!==e&&q!==chief&&q.hp>0&&near(q,e,5,1.4)&&(q.x-e.x)*a.dir>-.5){
+ // JF-02: un guardia lanzado de frente le baja el escudo a Antíoco.
+ if(q.antiochus&&q.actHp&&!(q.pause>0)&&!(q.tired>0)){q.charge=null;q.wind=q.dash=0;q.tired=2.4;pop(q,'¡SIN ESCUDO!',gold)}
+ hit(q,40,a.dir,1.4)}
 hit(e,100,a.dir,1.6);e.vy=6;pop(a,'¡BOLOS!',aqua);return}
 e.fly=.68;e.from=e.x;e.depth=e.z;e.target=boss?.x??e.x;e.stun=1;a.cd=.38;a.kind=3;a.len=.38;a.atk=.255
 sound(120,.55,.17,'sawtooth',800)
