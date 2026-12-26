@@ -106,7 +106,7 @@ Recorrido completo de la v0.11. Las 22 zonas tienen fondos ilustrados. Los enemi
 | 13 | Roma | La arena | Prefecto en tres actos (JF-01) | Definitivo | Provisorio |
 | 14 | Jerusalén | La muralla | 2 oleadas con alabarderos | Definitivo | Provisorio |
 | 15 | Jerusalén | El taller | 2 oleadas con alabarderos y desafío del reloj (ruedas encadenadas) | Definitivo | Provisorio |
-| 16 | Jerusalén | Torre del reloj | Relojero | Definitivo | Provisorio |
+| 16 | Jerusalén | Torre del reloj | Relojero en tres actos (JF-04) | Definitivo | Provisorio |
 | 17 | Presente | Montevideo | 2 oleadas con inspectores | Definitivo | Provisorio |
 | 18 | Presente | La terminal | 2 oleadas con inspectores | Definitivo | Provisorio |
 | 19 | Presente | Andén 04 | Inspectora | Definitivo | Provisorio |

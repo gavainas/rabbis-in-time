@@ -2,7 +2,7 @@
 // Tres actos con tope de daño, pausa entre actos, ventana de mareo tras el ataque
 // especial y escolta quieta mientras el jefe marca el piso. Por ahora la usa el
 // Prefecto; cada jefe se suma en su propia tarea (JF-02 a JF-06).
-export const ACTED=new Set(['PREFECTO','ANTÍOCO'])
+export const ACTED=new Set(['PREFECTO','ANTÍOCO','RELOJERO'])
 const nameOf=a=>a.leader||(a.antiochus?'ANTÍOCO':'')
 export const ACT_PAUSE=1.5,WINDOW=2.4
 
@@ -25,7 +25,7 @@ export function afterDamage(a){
  if(!a.actHp||a.act>=2)return 0
  const floor=a.total-a.actHp*(a.act+1)
  if(a.hp>floor)return 0
- a.act++;a.pause=ACT_PAUSE;a.tired=0;a.mark=null;a.charge=null;a.chain=0;a.rest=.4
+ a.act++;a.pause=ACT_PAUSE;a.tired=0;a.mark=null;a.charge=null;a.clk=null;a.spring=4;a.chain=0;a.rest=.4
  a.wind=a.atk=a.vx=a.vy=a.dash=0;a.y=0
  return a.act
 }
@@ -37,7 +37,7 @@ export function bossTimers(a,dt){
  return false
 }
 // ¿Hay un jefe marcando el piso? Mientras tanto la escolta no ataca.
-export const marking=foes=>foes.some(e=>(e.leader||e.antiochus)&&e.hp>0&&(e.mark||e.charge||e.pause>0))
+export const marking=foes=>foes.some(e=>(e.leader||e.antiochus)&&e.hp>0&&(e.mark||e.charge||e.clk||e.pause>0))
 
 // Prefecto, actos 2 y 3. Acto 1 es el de siempre (I, II y III, una por vez, en epocas.js).
 // Acto 2 «La orden»: muestra las tres columnas juntas y cae en ese orden.
@@ -161,5 +161,90 @@ export function antiochusMarker(c,a,X,Y){
  }
  if(k.gap!=null){const y=Y({x:0,z:k.gap});c.fillStyle='#ffcc49';c.font='bold 26px sans-serif';c.textAlign='center';c.strokeStyle='#0b0e29';c.lineWidth=5
   c.strokeText('HUECO',640,y+9);c.fillText('HUECO',640,y+9)}
+ c.restore()
+}
+
+// JF-04 · Relojero · La cuerda. Es un autómata: cuatro muescas muestran la cuerda
+// que le queda y cada ataque especial gasta una. Sin cuerda se frena 2,4 s; un golpe
+// en la llave de la espalda lo alarga a 3 s.
+// Acto 1 «El salto»: cae donde estaba el jugador y suelta una onda que se salta.
+// Acto 2 «La aguja»: se planta y barre en redondo; se salta o se sigue el giro.
+// Acto 3 «Rebobinar»: deja su silueta de hace 3 s y vuelve ahí corriendo.
+export const NEEDLE=2.6
+const CLOCK_MOVES=[['leap'],['leap','needle'],['leap','needle','rewind']]
+export function moveClock(a,target,dt,heroes,hit){
+ if(a.leader!=='RELOJERO'||!a.actHp)return false
+ if(a.spring==null)a.spring=4
+ // Historia de posiciones para rebobinar.
+ a.hist=(a.hist||[]).filter(p=>a.clock-p.t<3.2);a.clock=(a.clock||0)+dt;a.hist.push({x:a.x,z:a.z,t:a.clock})
+ // La onda sigue creciendo aunque él ya haga otra cosa.
+ if(a.wave){
+  const w=a.wave;w.r+=6*dt
+  for(const h of heroes)if(h.hp>0&&h.y<.3&&!w.hit.has(h)&&Math.abs(Math.hypot(h.x-w.x,(h.z-w.z)*1.6)-w.r)<.45){w.hit.add(h);hit(h,12,h.x<w.x?-1:1,.6)}
+  if(w.r>5.5)a.wave=null
+ }
+ if(!a.clk){
+  if((a.rest-=dt)>0)return false
+  if(a.spring<=0){a.spring=4;a.tired=WINDOW;a.keyHit=false;a.rest=.8;return 'unwound'}
+  const list=CLOCK_MOVES[a.act],kind=list[(a.turn=(a.turn||0)+1)%list.length]
+  a.wind=a.atk=a.vx=a.stun=0;a.walk=0;a.dir=target.x>a.x?1:-1
+  if(kind==='leap'){a.clk={kind,t:0};a.mark={leap:true,x:target.x,z:target.z,fromX:a.x,fromZ:a.z,t:0,duration:1.05}}
+  else if(kind==='needle')a.clk={kind,t:0,angle:-Math.PI/2,hit:new Set}
+  else{const back=a.hist[0]||{x:a.x,z:a.z};a.clk={kind,t:0,ghost:{x:back.x,z:back.z},from:{x:a.x,z:a.z},hit:new Set}}
+ }
+ const k=a.clk;k.t+=dt
+ if(k.kind==='leap'){
+  const m=a.mark,u=Math.min(1,(m.t+=dt)/m.duration)
+  a.x=m.fromX+(m.x-m.fromX)*u;a.z=m.fromZ+(m.z-m.fromZ)*u;a.y=3.1*Math.sin(Math.PI*u)
+  if(u<1)return true
+  a.y=0;a.mark=null
+  for(const h of heroes)if(h.hp>0&&h.y<.65&&Math.abs(h.x-a.x)<1.65&&Math.abs(h.z-a.z)<1.1)hit(h,15,h.x<a.x?-1:1,.75)
+  a.wave={x:a.x,z:a.z,r:.8,hit:new Set(heroes.filter(h=>Math.abs(h.x-a.x)<1.65&&Math.abs(h.z-a.z)<1.1))}
+ }else if(k.kind==='needle'){
+  // 0,9 s de aviso, después una vuelta entera en 1,2 s.
+  if(k.t<.9)return true
+  k.angle=-Math.PI/2+2*Math.PI*Math.min(1,(k.t-.9)/1.2)
+  for(const h of heroes){
+   if(h.hp<=0||h.y>.5||k.hit.has(h))continue
+   const dx=h.x-a.x,dz=(h.z-a.z)*1.6,dist=Math.hypot(dx,dz)
+   let diff=Math.atan2(dz,dx)-k.angle;diff=Math.atan2(Math.sin(diff),Math.cos(diff))
+   if(dist<NEEDLE&&Math.abs(diff)<.3){k.hit.add(h);hit(h,15,dx<0?-1:1,.8)}
+  }
+  if(k.t<2.1)return true
+ }else{
+  // 1 s de aviso con la silueta, después vuelve en 0,35 s y golpea en el camino.
+  if(k.t<1)return true
+  const u=Math.min(1,(k.t-1)/.35)
+  a.x=k.from.x+(k.ghost.x-k.from.x)*u;a.z=k.from.z+(k.ghost.z-k.from.z)*u;a.walk=Math.sin(k.t*30)
+  for(const h of heroes)if(h.hp>0&&h.y<.65&&!k.hit.has(h)&&Math.abs(h.x-a.x)<1&&Math.abs(h.z-a.z)<.8){k.hit.add(h);hit(h,15,h.x<a.x?-1:1,.8)}
+  if(u<1)return true
+ }
+ // Entre ataque y ataque, tiempo para pelearlo de cerca.
+ a.clk=null;a.spring--;a.rest=a.spring?Math.max(1.4,2.4-.3*a.act):.4;a.cd=1
+ return true
+}
+// Golpe por la espalda durante la ventana: la llave alarga el frenado a 3 s.
+export function clockKey(a,dir){
+ if(a.leader!=='RELOJERO'||!(a.tired>0)||a.keyHit||dir!==a.dir)return false
+ a.keyHit=true;a.tired=Math.max(a.tired,3);return true
+}
+// Muescas, onda, círculo de la aguja y silueta de rebobinar.
+export function clockMarker(c,a,X,Y){
+ c.save()
+ const x=X(a),y=Y(a)
+ for(let i=0;i<4;i++){c.fillStyle=i<a.spring?'#ffcc49':'#3a2f55';c.strokeStyle='#0b0e29';c.lineWidth=2;c.fillRect(x-30+i*16,y-268,12,12);c.strokeRect(x-30+i*16,y-268,12,12)}
+ if(a.wave){const w=a.wave;c.strokeStyle='#ffe77b';c.lineWidth=6;c.beginPath();c.ellipse(X(w),Y(w),w.r*74,w.r/1.6*31,0,0,7);c.stroke()}
+ const k=a.clk
+ if(k&&k.kind==='needle'){
+  const rx=NEEDLE*74,ry=NEEDLE*31/1.6
+  c.fillStyle=k.t<.9?'#ee284c55':'#ee284c33';c.strokeStyle='#ffe77b';c.lineWidth=4
+  c.setLineDash(k.t<.9&&k.t<.6?[14,10]:[]);c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill();c.stroke();c.setLineDash([])
+  if(k.t>=.9){c.strokeStyle='#fff5df';c.lineWidth=10;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(k.angle)*rx,y+Math.sin(k.angle)*ry);c.stroke()}
+ }
+ if(k&&k.kind==='rewind'&&k.t<1.35){
+  const gx=X(k.ghost),gy=Y(k.ghost)
+  c.strokeStyle='#ffe77b';c.lineWidth=4;c.setLineDash(k.t>.7?[]:[14,10]);c.beginPath();c.moveTo(x,y-20);c.lineTo(gx,gy-20);c.stroke();c.setLineDash([])
+  c.globalAlpha=.55;c.fillStyle='#8fd8ff';c.beginPath();c.ellipse(gx,gy-110,34,100,0,0,7);c.fill();c.beginPath();c.arc(gx,gy-225,24,0,7);c.fill()
+ }
  c.restore()
 }
