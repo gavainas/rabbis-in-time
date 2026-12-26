@@ -2243,6 +2243,7 @@ onblur=()=>{if(pilot){if(leonMode==='live')leonInput('Escape');return}held.clear
 ui.onclick=e=>{if(['menu','intro','lost','win','pesaj','sea'].includes(state))input('Enter')}
 import {updateMotion} from './movimiento.js'
 import {contactAt} from './combo.js'
+import {drawShards} from './mascaras.js'
 import {createBorem,drawGuard,drawFlight} from './borem2d.js'
 import {illustrate} from './leon.js'
 
@@ -2451,7 +2452,7 @@ function persianGroup(){
  const masked=chapter===courtIndex?~~(r()*foes.length):-1
  for(const [j,e] of foes.entries()){
   e.persian=true
-  if(chapter===courtIndex)e.uniform=165
+  if(chapter===courtIndex)e.courtMask=horde
   if(j===masked){
    e.haman=e.captain=true
    e.total=e.hp=80+20*horde+20*(n-1)
@@ -2566,7 +2567,7 @@ function advanceEgypt(d){
   }
   return
  }
- if(chapter===courtIndex)for(const e of foes)if(e.haman&&e.hp<e.total)e.uniform=310
+ if(chapter===courtIndex)for(const e of foes)if(e.haman&&e.hp<e.total)e.unmaskedAt??=time
  if(foes.length)return
  if(horde<wavesHere()){reinforce();return}
  if(chapter===finalZone){
@@ -2809,6 +2810,7 @@ function leonFrame(d){
    if(b.troop==='eco'&&!b.dead){drawEcho(c,b,time);c.globalAlpha=echoAlpha(b)}
    if(!(b.i===1?shlomi(c,b,time):b.i?drawGuard(c,b,time):drawBorem(b,time)))fighter(b,time)
    drawGear(c,b,time)
+   if(b.unmaskedAt!=null)drawShards(c,b.dir,time-b.unmaskedAt,b.courtMask)
    if(b.antiochus&&b.hp>0){
     const x=b.dir*(b.wind>0||b.dash>0?61:30)
     oval(x,-86,31,48,ink);oval(x,-86,27,44,gold)

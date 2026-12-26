@@ -95,9 +95,9 @@ Recorrido completo de la v0.11. Las 22 zonas tienen fondos ilustrados. Los enemi
 | 02 | Egipto | El mercado | 3 oleadas, vasijas y desafío de los carros (Pésaj; carros provisorios) | Definitivo | Definitivo |
 | 03 | Egipto | El faraón | 3 lanzamientos y plagas | Definitivo | Definitivo |
 | 04 | Egipto | Mar Rojo | Cruce | Definitivo | — |
-| 05 | Shushán | Calles de Shushán | 3 oleadas y desafío del mensaje (farol y sombra) | Definitivo | Provisorio |
-| 06 | Shushán | La puerta del rey | Canastas, dobles | Definitivo | Provisorio |
-| 07 | Shushán | Patio del palacio | Hamán, 3 máscaras; solo él proyecta sombra | Definitivo | Provisorio |
+| 05 | Shushán | Calles de Shushán | 3 oleadas y desafío del mensaje (farol y sombra) | Definitivo | Máscaras propias · cuerpo provisorio |
+| 06 | Shushán | La puerta del rey | Canastas, dobles | Definitivo | Máscaras propias · cuerpo provisorio |
+| 07 | Shushán | Patio del palacio | Hamán, 3 máscaras; solo él proyecta sombra | Definitivo | [Tres máscaras y revelación](evidencia/art-02/poses.jpg) · cuerpo provisorio |
 | 08 | Judea | Los olivos | 2 oleadas con lanceros | Definitivo | Provisorio |
 | 09 | Judea | La ventana | 2 oleadas con lanceros y desafío del sello (aceite) | Definitivo | Provisorio |
 | 10 | Judea | Atrio de Judea | Antíoco en tres actos (JF-02) | Definitivo | Provisorio |
