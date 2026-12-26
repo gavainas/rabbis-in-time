@@ -14,10 +14,28 @@ const read=file=>fs.readFileSync(file,'utf8')
   sea:()=>{enterEgypt(3);opening=2;heroes[0].x=5.1},
   fight:()=>{
    const wave=horde
-   for(let j=0;j<3600&&horde===wave&&foes.length&&leonMode==='live';j++){
+   // JF-01/02: los jefes en tres actos duran 45 a 75 s; margen de 150 s.
+   for(let j=0;j<9000&&horde===wave&&foes.length&&leonMode==='live';j++){
     held.clear()
     for(const a of heroes){
      const keys=controls[a.id]
+     // Relojero: saltar la onda y la aguja; salir del camino al rebobinar.
+     const clock=foes.find(b=>b.leader==='RELOJERO'&&b.hp>0&&(b.clk||b.wave))
+     if(clock){
+      const w=clock.wave
+      if(w&&a.y===0&&abs(Math.hypot(a.x-w.x,(a.z-w.z)*1.6)-w.r)<1.1)press.add(keys[5])
+      const k=clock.clk
+      if(k&&k.kind==='leap'&&clock.mark&&abs(a.x-clock.mark.x)<2.2){held.add(keys[a.x<clock.mark.x?0:1]);continue}
+      if(k&&k.kind==='needle'){const dist=Math.hypot(a.x-clock.x,(a.z-clock.z)*1.6);if(dist<3.2){held.add(keys[a.x<clock.x?0:1]);if(k.t>.8&&a.y===0&&dist<2.7)press.add(keys[5])}continue}
+      if(k&&k.kind==='rewind'){const mz=(k.ghost.z+k.from.z)/2;held.add(keys[a.z>mz?3:2]);continue}
+     }
+     // Antíoco: durante la embestida, salir de las filas marcadas (o ir al hueco de la falange).
+     const anti=foes.find(b=>b.antiochus&&b.charge&&b.hp>0)
+     if(anti){
+      const k=anti.charge,free=k.gap!=null?k.gap:[-2.2,-.2,1.8].sort((p,q)=>Math.abs(q-k.lanes[0])-Math.abs(p-k.lanes[0]))[0]
+      if(abs(free-a.z)>.2)held.add(keys[free>a.z?3:2])
+      continue
+     }
      const dist=b=>abs(b.x-a.x)+abs(b.z-a.z)*2
      const target=foes.filter(b=>b.hp>0).sort((b,c)=>dist(b)-dist(c))[0]
      if(!target)continue

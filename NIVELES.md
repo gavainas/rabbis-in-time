@@ -100,13 +100,13 @@ Recorrido completo de la v0.11. Las 22 zonas tienen fondos ilustrados. Los enemi
 | 07 | Shushán | Patio del palacio | Hamán, 3 máscaras; solo él proyecta sombra | Definitivo | [Tres máscaras y revelación](evidencia/art-02/poses.jpg) · cuerpo provisorio |
 | 08 | Judea | Los olivos | 2 oleadas con lanceros | Definitivo | Provisorio |
 | 09 | Judea | La ventana | 2 oleadas con lanceros y desafío del sello (aceite) | Definitivo | Provisorio |
-| 10 | Judea | Atrio de Judea | Antíoco | Definitivo | Provisorio |
+| 10 | Judea | Atrio de Judea | Antíoco en tres actos (JF-02) | Definitivo | Provisorio |
 | 11 | Roma | Vía Apia | 2 oleadas con legionarios | Definitivo | Provisorio |
 | 12 | Roma | Los arcos | 2 oleadas con legionarios | Definitivo | Provisorio |
-| 13 | Roma | La arena | Prefecto | Definitivo | Provisorio |
+| 13 | Roma | La arena | Prefecto en tres actos (JF-01) | Definitivo | Provisorio |
 | 14 | Jerusalén | La muralla | 2 oleadas con alabarderos | Definitivo | Provisorio |
 | 15 | Jerusalén | El taller | 2 oleadas con alabarderos y desafío del reloj (ruedas encadenadas) | Definitivo | Provisorio |
-| 16 | Jerusalén | Torre del reloj | Relojero | Definitivo | Provisorio |
+| 16 | Jerusalén | Torre del reloj | Relojero en tres actos (JF-04) | Definitivo | Provisorio |
 | 17 | Presente | Montevideo | 2 oleadas con inspectores | Definitivo | Provisorio |
 | 18 | Presente | La terminal | 2 oleadas con inspectores | Definitivo | Provisorio |
 | 19 | Presente | Andén 04 | Inspectora | Definitivo | Provisorio |
@@ -140,7 +140,7 @@ Estos diez tramos pertenecen a `Rabbis.html`. La columna de la derecha permite c
 | 04 · El faraón | Lanzar guardias en las ventanas del escudo | [Palacio](#palacio) con plagas y tres impactos, sin ese escudo |
 | 05 · Shushán | Reconocer al verdadero Hamán por la sombra | Tres zonas y combate final. Pista de sombras pendiente |
 | 06 · Judea | Superar la guardia de Antíoco | Tres zonas y jefe con escudo |
-| 07 · Roma | Esquivar las tres marcas del Prefecto | [Tres zonas y jefe](EPOCAS.md) |
+| 07 · Roma | Esquivar las caídas del Prefecto en sus tres actos y castigarlo con la lanza clavada | [Tres zonas y jefe](EPOCAS.md) |
 | 08 · Jerusalén medieval | Evitar el salto del Relojero | [Tres zonas y jefe](EPOCAS.md) |
 | 09 · Presente alterado | Variar los golpes contra la Inspectora | [Tres zonas y jefe](EPOCAS.md) |
 | 10 · La grieta | Vencer las tres fases del Coleccionista | [Tres zonas y jefe](EPOCAS.md) |

@@ -55,6 +55,8 @@ export function moveBoss(a,target,dt,heroes,hit){
  a.mark=null
  a.chain=m.leap||m.shadow?0:((a.chain||0)+1)%3
  a.rest=a.chain ? .13 : 2.4
+ // JF-01: tras la III queda la lanza clavada y se lo puede combear (ver jefes.js).
+ if(!a.chain&&a.actHp&&!(m.leap||m.shadow)){a.tired=2.4;a.rest=.6}
  a.cd=a.chain ? .25 : 1.4
  return true
 }

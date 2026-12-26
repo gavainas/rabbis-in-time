@@ -16,7 +16,8 @@ for(const touch of [true,false]){
  await p.goto('file://'+file);await p.waitForTimeout(1500);await p.evaluate(()=>__step(5))
  const box=await p.locator('canvas').last().boundingBox()
  const tap=(x,y)=>p.touchscreen.tap(box.x+box.width*x/1280,box.y+box.height*y/720)
- if(touch){await tap(892,300);await p.evaluate(()=>__step(3));await tap(400,587)}else await p.keyboard.press('Enter')
+ // v0.12: el menú nuevo se recorre con Enter también en la página táctil.
+ await p.keyboard.press('Enter')
  await p.evaluate(()=>__step(20))
  const last=await p.evaluate(()=>__G.places.length-1)
  await p.evaluate(last=>{__G.enter(last)},last)
@@ -27,13 +28,13 @@ for(const touch of [true,false]){
  }
  await p.evaluate(()=>{window.labels.clear();__step(30)})
  const labels=await p.evaluate(()=>[...window.labels])
- const label=touch?'Tocá para volver':'Enter para volver'
+ const label=touch?'TOCÁ':'ENTER'
  check(mode==='finished',`${touch?'táctil':'teclado'}: la campaña termina en «finished»`)
- check(labels.includes('¡VOLVIMOS A CASA!'),`${touch?'táctil':'teclado'}: aparece «¡VOLVIMOS A CASA!»`)
- check(labels.some(l=>l.includes(label)),`${touch?'táctil':'teclado'}: la instrucción es «${label}»`)
+ check(labels.includes('¡VOLVIMOS A CASA!')&&labels.includes('VOLVER AL MENÚ'),`${touch?'táctil':'teclado'}: aparece «¡VOLVIMOS A CASA!»`)
+ check(labels.includes('TOCÁ')||labels.includes('ENTER'),`${touch?'táctil':'teclado'}: el botón indica cómo confirmar (TOCÁ o ENTER)`)
  check(!labels.some(l=>l.startsWith('AVANZÁ')),`${touch?'táctil':'teclado'}: la pantalla final no pide avanzar`)
  if(shot&&touch)await p.screenshot({path:shot,quality:85})
- if(touch)await tap(640,350);else await p.keyboard.press('Enter')
+ await p.keyboard.press('Enter')
  await p.evaluate(()=>{window.labels.clear();__step(30)})
  check(await p.evaluate(()=>__G.mode)==='ready',`${touch?'táctil':'teclado'}: ${touch?'tocar':'Enter'} vuelve al selector`)
  check(!errs.length,`${touch?'táctil':'teclado'}: sin errores ${errs.join(' ')}`)

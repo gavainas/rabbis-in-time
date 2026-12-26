@@ -33,14 +33,14 @@ Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas q
 
 ### Jefes · gameplay
 
-Diseño en [JEFES.md](JEFES.md). Van después de ENE-01 (tropa por época, otra sesión). La tarea nocturna no los toma hasta que Gabriel apruebe el diseño y se quite la marca.
+Diseño en [JEFES.md](JEFES.md). Van después de ENE-01 (tropa por época, otra sesión). Diseño aprobado por Gabriel el 25/12. La tarea nocturna toma un jefe por noche.
 
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-01 · Base común.** Tres actos con tope de daño, ventana de agotado, pausa entre actos y escolta quieta durante los avisos, en `jefes.js`. Probar con el Prefecto.
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-02 · Antíoco.** Choque contra la columna, ida y vuelta, falange.
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-03 · Hamán y faraón.** Suertes y amanecer. Plagas que voltean guardias.
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-04 · Relojero.** Cuerda, aguja y rebobinar.
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-05 · Inspectora.** Sellazo, tres seguidos y valijas.
-- [ ] [en curso: espera visto bueno de Gabriel] **JF-06 · Coleccionista.** Tres peleas distintas y remate de dos golpes.
+- [x] **JF-01 · Base común.** Hecho (25/12) en `jefes.js`, por ahora con el Prefecto: tres actos de 220 de vida (300 de a dos) con tope de daño, 1,5 s de pausa entre actos sin recibir daño, 2,4 s de ventana tras la última caída (lanza clavada) y escolta quieta mientras un jefe marca el piso (vale para todos los jefes de las épocas). El Prefecto suma sus actos 2 («La orden»: tres columnas a la vista que caen en orden) y 3 («El que vuelve»: caen de a dos y cambia el corredor libre). Pendiente: la marca que se pasa de un jugador a otro en el acto 3 de a dos. [Prueba](evidencia/2026-12-25/jefes.cjs) · [capturas](evidencia/2026-12-25/JF-01-prefecto.jpg).
+- [x] **JF-02 · Antíoco.** Hecho (25/12) en `jefes.js`: tres actos de 220 (300 de a dos). Acto 1, embiste por la fila marcada; si se lo esquiva, choca contra la columna del borde y queda 2,4 s sin escudo. Si alcanza a alguien, no choca. Acto 2, rebota y vuelve por la fila del jugador; choca en la segunda pasada. Acto 3, falange: él y dos soldados cubren dos filas y queda un HUECO que cambia. De frente, durante la embestida, rebota en el escudo. Pendiente: el atajo de lanzarle un guardia por delante. [Prueba](evidencia/2026-12-25/antioco.cjs) · [capturas](evidencia/2026-12-25/JF-02-antioco.jpg).
+- [ ] **JF-03 · Hamán y faraón.** Suertes y amanecer. Plagas que voltean guardias.
+- [x] **JF-04 · Relojero.** Hecho (26/12) en `jefes.js`: tres actos de 220 (300 de a dos) y cuatro muescas de cuerda sobre la cabeza; cada ataque gasta una y sin cuerda se frena 2,4 s (un golpe en la llave, por la espalda, lo alarga a 3 s). Acto 1, salto con onda que se salta. Acto 2, suma la aguja que barre en redondo. Acto 3, suma rebobinar: deja su silueta de hace 3 s y vuelve ahí. JF-03 se salteó esta noche porque se superpone con el PR #25 (máscaras de Hamán). [Prueba](evidencia/2026-12-26/relojero.cjs) · [capturas](evidencia/2026-12-26/JF-04-relojero.jpg).
+- [ ] **JF-05 · Inspectora.** Sellazo, tres seguidos y valijas.
+- [ ] **JF-06 · Coleccionista.** Tres peleas distintas y remate de dos golpes.
 
 ## Rabbis in Time · Egipto
 
@@ -89,3 +89,5 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 - Codex integró ENE-01 de Claude y la corrección del sello cooperativo. Los diseños de JEFES.md siguen como propuestas pendientes de aprobación. Se conservan las reservas de arte.
 - Portada, selección directa de época, barras de vida y poder, pausa, derrota y epílogo en main.js. El mando táctil se muestra durante el combate. Capturas en evidencia/interfaz.
 - Para probar después de compilar, ejecutar `python3 preparar-web.py /tmp/ui-site`, `node prueba-interfaz.cjs /tmp/ui-site` y `node prueba-eg02.cjs`. Para las tropas y la campaña desde el mar, usar `node prueba-tropas.cjs` y `node prueba-shushan.cjs`.
+
+- [x] **FX-01 · Ondas de poder.** Rayos dorados para Bórem y olas turquesas para Shlomi, sin cambiar daño ni alcance. [Captura cooperativa](evidencia/fx/poderes.jpg). Verificar con `node prueba-poderes.cjs RUTA_DIST`.

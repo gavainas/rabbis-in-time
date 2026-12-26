@@ -22,7 +22,8 @@ const read=p=>fs.readFileSync(p,'utf8')
      b.rest=0;move(.1);check(b.mark&&!b.mark.leap)
      move(.8);check(b.chain===(j+1)%3)
     }
-    check(b.rest>2)
+    // JF-01: tras la III queda la lanza clavada (tired) o descansa (rest).
+    check(b.rest>2||b.tired>2)
    }else if(b.leader==='RELOJERO'){
     b.rest=0;move(.5);check(b.y>2)
     a.x=4;move(.6);check(!b.mark&&b.y===0&&b.x===0)
