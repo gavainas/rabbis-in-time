@@ -1,3 +1,6 @@
+import {nuevoVisor,usarVisor,avanzarVisor,cercaDelMuro,muro,filtro} from './visor.js'
+let visor=nuevoVisor()
+const hayVisor=()=>!travel&&(chapter===1||chapter===courtIndex&&corte?.real.hp>0)
 import {mandos} from './mandos.js'
 const cover = new Image()
 if(!document.body.hasAttribute('data-leon'))cover.src = 'https://media.app.layer.ai/workspaces/2a6cfe75-4044-47e3-9b36-de1476f3216d/files/d584a3c6-e818-4a08-a8a1-d0ee5c4ca226/square_full_bleed_premium_hand_inked_arcade_game_cover_illustration-2026-12-14-185706.png'
@@ -2566,6 +2569,7 @@ function breathe(){
  for(const a of heroes)if(a.hp>0&&a.hp<120){a.hp=120;pop(a,'¡RESPIRO!',aqua)}
 }
 function enterEgypt(index){
+ visor=nuevoVisor()
  corte=null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  if(index>0&&!practice){saveGame();saved=loadGame()}
@@ -2737,6 +2741,11 @@ function leonInput(k){
  }
  if(k==='Escape'){leonMode=leonMode==='pause'?'live':'pause';held.clear();press.clear();return}
  if(leonMode==='pause'&&k!=='Enter')return
+ if(k==='KeyB'&&hayVisor()){
+  usarVisor(visor,chapter===1,heroes)
+  sound(visor.activo?570:340,.12,.07,'triangle',visor.activo?920:200)
+  return
+ }
  leonMode='live';held.add(k);press.add(k)
 }
 function backdrop(d){
@@ -2844,6 +2853,12 @@ function plagueOver(){
 }
 function leonFrame(d){
  if(leonMode==='live'){
+  if(chapter===1&&!travel&&avanzarVisor(visor,d)){
+   score+=1000;shake=.21
+   for(const h of heroes)if(h.hp>0)h.mp=100
+   sound(180,.34,.22,'sawtooth',38)
+   notice='¡CASETE! +1000 · PODER LLENO';cue=time+2
+  }
   time+=d;age+=d;music()
   // JF-06: cámara lenta en el remate del Coleccionista.
   if(slowmo>0){slowmo-=d;d*=.35}
@@ -2885,6 +2900,7 @@ function leonFrame(d){
  if(shake>0&&leonMode==='live')c.translate(4*sin(time*145),2*cos(time*85))
  if(chapter===plazaIndex)drawCourier(c,courier,time,X,Y,txt)
  if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt)
+ if(chapter===1&&!travel)muro(c,visor,640-focus*3,time)
  if(chapter===1)drawCarts(c,carts,time,X,Y,txt,heroes.map(cartNear).find(v=>v!=null))
  if(chapter===workshopIndex)drawClock(c,gears,time,X,Y,txt,heroes.map(clockNear).find(v=>v!=null))
  if(corte&&corte.real.hp>0)pisoCorte(c,corte,X,Y,txt)
@@ -3029,6 +3045,7 @@ function leonFrame(d){
   edge.addColorStop(.8,'#ff193600');edge.addColorStop(1,'#ff19369c')
   bar(0,0,W,H,edge)
  }
+ if(hayVisor())filtro(c,visor,corte?.real,X,Y)
  const label=chapter===2?['¡LIBRES!','OSCURIDAD','LANGOSTAS','GRANIZO'][crown]:places[chapter]
  plaque(421,10,438,76,night,gold)
  txt(label,640,33,28,gold)
@@ -3090,9 +3107,26 @@ function leonFrame(d){
   }else txt(notice,640,205,52,gold,'center','A',8)
  }
  if(chapter===2&&crown&&curse<.8&&!hazard&&recoil<=0)txt('¡NO LOS DEJO IR!',640,180,28,gold,'center','A',6)
+ if(chapter===1&&!travel&&visor.activo){
+  const x=640-focus*3
+  txt('▼',x,351+5*sin(time*6),28,gold,'center','sans-serif',5)
+  c.save()
+  c.beginPath();c.ellipse(x,458,88,16,0,0,7)
+  c.lineWidth=5;c.strokeStyle=ink;c.stroke()
+  c.lineWidth=3;c.strokeStyle=gold;c.stroke();c.restore()
+ }
+ if(hayVisor()&&!visor.abierto){
+  const accion=visor.mecha?'¡CARGA ARMADA!':!visor.activo?'VISOR':chapter===1&&cercaDelMuro(heroes)?'DETONAR': 'APAGAR VISOR'
+  plaque(915,111,335,44,night,visor.activo?aqua:gold)
+  txt((touchHints?'TOCÁ':'B')+'   ·   '+accion,1082,133,22,white,'center','B')
+  if(visor.activo&&chapter===1&&!visor.mecha&&!cercaDelMuro(heroes))
+   txt('ACERCATE AL CÍRCULO DEL MURO',640,317,23,white,'center','B',5)
+ }
  if(corte)cartelCorte(c,corte,X,Y,txt,touchHints)
  bar(0,670,1280,50,'#130f25f5')
- txt(n===1?'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar':'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
+ if(corte?.llamada&&!corte.dados&&corte.sonaron.size<n)
+  txt(touchHints?'AGARRAR   ·   HACÉ RUIDO':n===1?'C   ·   HACÉ RUIDO':'J1   C      J2   H      ·      HAGAN RUIDO',640,695,22,gold,'center','B')
+ else txt(n===1?'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar':'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
  if(leonMode!=='live'){
   const end=leonMode==='finished',lost=leonMode==='lost'
   bar(0,0,W,H,'#09061cb8')
@@ -3209,7 +3243,11 @@ if(pilot){
  resetLeon()
  mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip)
  ui.onclick=e=>{
-  if(leonMode==='live')return
+  if(leonMode==='live'){
+   const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
+   if(hayVisor()&&!visor.abierto&&x>=915&&x<=1250&&y>=111&&y<=155)input('KeyB')
+   return
+  }
   if(leonMode==='ready'){
    const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
    // Solo cuentan los límites visibles que dibuja selection(): tarjetas y botones

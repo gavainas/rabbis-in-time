@@ -50,3 +50,7 @@ Movimiento-v062.mp4 muestra la partida cooperativa a velocidad normal y después
 - **Oleadas:** muelle y mercado tienen tres. En la última llega un capitán: no se puede agarrar y los puños no le cortan el golpe. Usá la patada, el poder o la esquiva.
 - **Faraón:** un escudo lo protege. Cae después de una plaga, después de dos y después de tres. Recién ahí sirve lanzarle un guardia.
 - **Prueba:** `node prueba-egipto.cjs [borem|shlomi|coop|todos] [semillas]`. `CHROMIUM` permite indicar el navegador.
+
+### Visor temporal en León de Judá
+
+En el mercado, pulsá B o tocá VISOR. Buscá la grieta bajo la flecha y parate dentro del óvalo, al fondo. Volvé a pulsar B o tocá DETONAR. El casete suma 1000 puntos y llena el poder de los jugadores en pie. Es opcional y no afecta a los carros. En el patio de Hamán, el visor marca al verdadero con un círculo y una flecha. Ambos jugadores comparten el visor. Fuera del círculo, B lo apaga.
