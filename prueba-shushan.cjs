@@ -92,8 +92,18 @@ const read=file=>fs.readFileSync(file,'utf8')
  }`
  const js=require('esbuild').buildSync({stdin:{contents:code,resolveDir:process.cwd()},bundle:true,minify:true,write:false}).outputFiles[0].text
  const html=read('Leon.html').replace(read('game.js'),()=>js)
+ // Reloj y azar controlados: la misma corrida da siempre el mismo resultado. SEMILLA=7 prueba otra.
+ await page.evaluate(seed=>{
+  let q=seed*7919+13,now=0,queue=[]
+  Math.random=()=>((q=(q*1103515245+12345)%2147483648)/2147483648)
+  performance.now=()=>now;window.requestAnimationFrame=f=>{queue.push(f);return 1}
+  window.testStep=k=>{while(k--){now+=1000/60;const run=queue;queue=[];run.forEach(f=>f(now))}}
+ },+(process.env.SEMILLA||1))
  await page.setContent(html)
- await page.waitForFunction(()=>window.testPlaza&&[...document.images].every(i=>i.complete))
+ const step=k=>page.evaluate(k=>testStep(k),k)
+ const until=async(i,want)=>{for(let j=0;j<60;j++){await step(10);if((await info())[i]===want)return}assert.fail('no llegó a '+want)}
+ await page.waitForFunction(()=>window.testPlaza&&[...document.images].every(i=>i.complete),null,{polling:100})
+ await step(5)
  const info=()=>page.evaluate(()=>testPlaza.info())
  const press=k=>page.keyboard.press(k)
  for(const n of [1,2]){
@@ -103,17 +113,17 @@ const read=file=>fs.readFileSync(file,'utf8')
    assert.equal((await info())[0],0)
    await page.evaluate(()=>testPlaza.sea())
    await page.keyboard.down('ArrowRight')
-   await page.waitForFunction(()=>testPlaza.info()[0]===4)
+   await until(0,4)
    await page.keyboard.up('ArrowRight')
   }
   assert.deepEqual(await info(),[4,n,1,n+2,'live',false])
   await press('Escape');assert.equal((await info())[4],'pause');await press('Enter')
   await page.evaluate(()=>testPlaza.lose())
-  await page.waitForFunction(()=>testPlaza.info()[4]==='lost')
+  await until(4,'lost')
   await press('Enter')
   assert.deepEqual(await info(),[4,n,1,n+2,'live',false])
   for(const zone of Array.from({length:18},(_,i)=>4+i)){
-   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+   await step(2)
    if(process.env.CAPTURAS)await page.screenshot({path:'/tmp/shushan-'+zone+'-'+n+'.png'})
    const total=zone>=7?2:3
    for(let wave=1;wave<=total;wave++){

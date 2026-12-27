@@ -841,7 +841,15 @@ function sound(freq,d=.13,v=.09,type='triangle',end=freq,at=ac?.currentTime){
 if(!ac)return
 let o=ac.createOscillator(),gain=ac.createGain()
 o.type=type;o.frequency.setValueAtTime(freq,at);o.frequency.exponentialRampToValueAtTime(end,at+d);gain.gain.setValueAtTime(v,at);gain.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(gain).connect(master);o.start(at);o.stop(at+d)}
+// MUS-01: the illustrated campaign never moves `step`, so it always played the Nile tune.
+// Each era now uses the melody written for it; the sea crossing and the pharaoh, theirs.
+function tune(){
+ if(!pilot)return step
+ if(leonMode!=='live')return 0
+ return chapter<plazaIndex?[0,1,3,2][chapter]:4+~~((chapter-plazaIndex)/3)
+}
 function music(){
+const step=tune()
 if(!ac||state==='album'||state==='pesaj'||state==='sea'||state==='puzzle'||inStory()||state==='pause'||state==='keys')return
 let interval=state==='play'?[.106,.101,.096,.091,.102,.113,.094,.109,.088,.097][step]:.113
 if(next<ac.currentTime)next=ac.currentTime
@@ -1992,7 +2000,7 @@ if(a.wind>0){
 a.wind-=d
 if(a.wind<=0){a.cd=a.antiochus?2.25:a===chief?1.85:1.34;a.len=.34;a.atk=.232;a.kind=0
 if(jack)a.dash=a===chief?.82:.56
-else for(let b of heroes)if(near(a,b,pilot?leonSpacing+.17:1.78,.96)&&b.y<.75)hit(b,a.captain?14:10,a.dir,.64)}
+else for(let b of heroes)if(near(a,b,pilot?leonSpacing+.17:1.78,.96)&&b.y<.75)hit(b,a.captain&&a.leader!=='INSPECTORA'?14:10,a.dir,.64)}
 return}
 a.dir=dx>0?1:-1;a.walk=0
 if(pilot){
@@ -2264,6 +2272,7 @@ onblur=()=>{if(pilot){if(leonMode==='live')leonInput('Escape');return}held.clear
 ui.onclick=e=>{if(['menu','intro','lost','win','pesaj','sea'].includes(state))input('Enter')}
 import {updateMotion} from './movimiento.js'
 import {contactAt} from './combo.js'
+import {drawShards} from './mascaras.js'
 import {createBorem,drawGuard,drawFlight} from './borem2d.js'
 import {illustrate} from './leon.js'
 
@@ -2472,7 +2481,7 @@ function persianGroup(){
  const masked=chapter===courtIndex?~~(r()*foes.length):-1
  for(const [j,e] of foes.entries()){
   e.persian=true
-  if(chapter===courtIndex)e.uniform=165
+  if(chapter===courtIndex)e.courtMask=horde
   if(j===masked){
    e.haman=e.captain=true
    e.total=e.hp=80+20*horde+20*(n-1)
@@ -2497,6 +2506,11 @@ function resetLeon(){
  clear();n=1;choices=[0,1];duel=false;score=step=wave=scroll=0
  burst=[];chief=null;leonMode='ready';start()
  art2=illustrate(c);drawBorem=createBorem(c);gl.domElement.hidden=true
+}
+// JF-07: life carries over between waves; nobody should meet a boss half beaten.
+function breathe(){
+ if(chapter<templeIndex||chapter%3||horde!==wavesHere())return
+ for(const a of heroes)if(a.hp>0&&a.hp<120){a.hp=120;pop(a,'¡RESPIRO!',aqua)}
 }
 function enterEgypt(index){
  chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
@@ -2554,6 +2568,7 @@ function reinforce(){
   if(chapter===courtIndex)notice='HAMÁN  ·  MÁSCARA '+horde+' / 3'
   else if(horde===2)notice='¡DOBLES ENMASCARADOS!'
  }
+ breathe()
  enlistTroops()
  sound(last?131:196,.6,.16,'sawtooth',last?98:262)
 }
@@ -2594,7 +2609,7 @@ function advanceEgypt(d){
   }
   return
  }
- if(chapter===courtIndex)for(const e of foes)if(e.haman&&e.hp<e.total)e.uniform=310
+ if(chapter===courtIndex)for(const e of foes)if(e.haman&&e.hp<e.total)e.unmaskedAt??=time
  if(foes.length)return
  if(horde<wavesHere()){reinforce();return}
  if(chapter===finalZone){
@@ -2843,6 +2858,7 @@ function leonFrame(d){
    if(b.troop==='eco'&&!b.dead){drawEcho(c,b,time);c.globalAlpha=echoAlpha(b)}
    if(!(b.i===1?shlomi(c,b,time):b.i?drawGuard(c,b,time):drawBorem(b,time)))fighter(b,time)
    drawGear(c,b,time)
+   if(b.unmaskedAt!=null)drawShards(c,b.dir,time-b.unmaskedAt,b.courtMask)
    if(b.antiochus&&b.hp>0){
     const x=b.dir*(b.wind>0||b.dash>0?61:30)
     oval(x,-86,31,48,ink);oval(x,-86,27,44,gold)
