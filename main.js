@@ -1144,7 +1144,7 @@ function saveTime(){
 try{let k='ritRecord'+n;best=min(+localStorage[k]||Infinity,elapsed);localStorage[k]=best}catch{best=elapsed}}
 
 function intro(k){page=taps=0;try{if(!duel)localStorage.ritLevel=JSON.stringify({k,n,choices,score,peak})}catch{};clear();wave=scroll=0;chief=null;burst=[];checkpoint=score;step=k;land(k);show('intro');sound(180,.55,.18,'triangle',700)}
-function start(){resetArcade();
+function start(){resetArcade();forgetTroops();
 heroes=choices.slice(0,n).map((i,j)=>actor(i,-5.22+j*1.56,n===1?-.6:(j%2?1.64:-1.45),j))
 if(duelStart())return
 if(step===3){boss=actor(5,4,7);foes.push(boss);boss.cd=0;boss.shield=3.5;boss.round=0}
@@ -1787,12 +1787,17 @@ streak++;rush=1.85;peak=max(streak,peak);score+=min(15,streak)*10
 freeze=max(freeze,pilot?(force>=1?.048:.022):(force>=1?.084:.038))
 if(a.hp<=d&&a!==chief&&loot.length<2&&foes.filter(b=>b.hp>0).length===3)loot.push({x:a.x,z:a.z,power:(wave+step)%2===1})
 }
-const braced=a.captain&&force<1&&a.wind
+const braced=(a.captain||a.troop==='grandote')&&force<1&&a.wind
+// ENE-02: el grandote agotado recibe más daño.
+if(a.troop==='grandote'&&a.tired>0&&a.hp>0){d=Math.round(d*1.5);if(!a.told){a.told=true;pop(a,'¡AHORA!',gold)}}
 a.hp-=d;if(a===chief&&a.hp<=0)resetFight();
 if(a.actHp){const act=afterDamage(a);if(act){notice='¡'+a.leader+' SE LEVANTA!  ·  '+(act+1)+' / 3';cue=time+1.5;sound(330,.5,.16,'triangle',660);shake=.2;return}}
 a.stun=a===chief?(step>=4?0:.19):.32;a.atk=0;a.pending=null;a.wind=0;a.dash=0;a.vx=a===chief&&step>=4?0:dir*force*9
 // Jabs do not interrupt the captain's swing. Kick him, use the power or dodge.
 if(braced>0&&a.hp>0){a.stun=a.vx=0;a.wind=braced}
+// El grandote apenas se frena con los golpes, salvo cuando está agotado.
+if(a.troop==='grandote'&&a.hp>0&&!(a.tired>0)){a.stun=Math.min(a.stun,.1);a.vx*=.25}
+if(a.troop==='ligero'&&a.hp>0){a.lunge=0}
 if(a.i<4){
  if(pilot&&d>=15){a.stun=.62;a.vy=3.4;a.down=time+.64}
  a.inv=1.1;drop(a)
@@ -1847,7 +1852,7 @@ if(b===boss||b.fly||b.caught||b.hp<=0)continue
 if(near(a,b,range,special?3:1.13)&&(special||a.dir*(b.x-a.x)>-.52)){
 if(!special&&blocks(b,a)){
  // A kick, or any charged blow, splits the shield; jabs bounce off it.
- if(k<2){pop(b,'¡ESCUDO!',aqua);sound(720,.09,.1,'square',360);b.vx=a.dir*1.2;continue}
+ if(k<2||b.troop==='escudero'){pop(b,'¡ESCUDO!',aqua);sound(720,.09,.1,'square',360);b.vx=a.dir*1.2;continue}
  b.shielded=false;pop(b,'¡ESCUDO ROTO!',gold);sound(190,.3,.2,'square',60);score+=150
 }
 if(b.leader==='INSPECTORA'){
@@ -1950,9 +1955,9 @@ if(pilot&&a.buffer&&a.y===0&&seal&&!foes.length&&useSeal(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&gears&&!foes.length&&useClock(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&carts&&!foes.length&&useCarts(a))a.buffer=0
 if(a.buffer&&a.y===0){a.buffer=0
-let e=foes.filter(e=>e!==boss&&e!==chief&&!e.captain&&!(e.vanish>0)&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
+let e=foes.filter(e=>e!==boss&&e!==chief&&!e.captain&&e.troop!=='grandote'&&!(e.vanish>0)&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
 if(e){a.grip=e;e.caught=true;if(pilot){e.dir=e.x>a.x?-1:1;e.atk=0;}e.air=0;rings=rings.filter(o=>o.source!==e);e.vx=e.vy=e.wind=e.dash=0;a.hold=3;a.dir=e.x>a.x?1:-1;sound(384);pop(a,boss?'¡OTRA VEZ!':'¡TIRÁ!',aqua)}
-else if(pilot&&foes.some(e=>e.captain&&e.hp>0&&near(a,e,2.03,1.34)))pop(a,'¡PESA MUCHO!',aqua)
+else if(pilot&&foes.some(e=>(e.captain||e.troop==='grandote')&&e.hp>0&&near(a,e,2.03,1.34)))pop(a,'¡PESA MUCHO!',aqua)
 else say('Acercate más y alineate con el guardia',1)
 }else if(a.power&&a.mp>=100){a.power=0;attack(a,4)}
 else if(held.has(z)||press.has(z)){a.combo=a.chain>0?(a.combo+1)%3:0;a.chain=.72;attack(a,a.y>.1||a.vy>0?2:a.combo)}
@@ -2298,7 +2303,7 @@ import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,s
 import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker,moveInspector,inspectorMarker,moveCollector,glassMarker,prefectTag,tagMarker} from './jefes.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
-import {enlist,moveTroop,moveShots,blocks,drawThreat,drawGear,drawShot,drawEcho,echoAlpha} from './tropas.js'
+import {enlist,forgetTroops,moveTroop,moveShots,blocks,drawThreat,drawGear,drawShot,drawEcho,echoAlpha} from './tropas.js'
 // ENE-01: one rival per era, see tropas.js.
 let shots=[]
 const troopEnv={
@@ -2308,8 +2313,10 @@ const troopEnv={
  fade(a){sound(880,.3,.08,'sine',180);pop(a,'¡PUF!',aqua)}
 }
 function enlistTroops(){
- const era=chapter>=first?erasFinales[~~((chapter-first)/3)].id:chapter>=oliveIndex?'judea':''
- const tip=enlist(era,(chapter-oliveIndex)%3,horde,foes,n)
+ // ENE-02: Egipto (muelle, mercado) y Shushán (calles, puerta) tienen sus propias clases.
+ const early=chapter<2?'egipto':chapter===plazaIndex||chapter===gateIndex?'shushan':''
+ const era=early||(chapter>=first?erasFinales[~~((chapter-first)/3)].id:chapter>=oliveIndex?'judea':'')
+ const tip=enlist(era,early==='egipto'?chapter:early?chapter-plazaIndex:(chapter-oliveIndex)%3,horde,foes,n)
  if(tip)say(tip,5.5)
 }
 const oliveIndex=7,windowIndex=8,templeIndex=9
@@ -2906,7 +2913,7 @@ function leonFrame(d){
  const cast=[...heroes.filter(b=>b.hp>0),...foes.filter(e=>!e.fly&&e.dead!==.001)].sort((u,v)=>u.z-v.z)
  for(let b of cast){
   const ground=b.y<.05&&!b.fly
-  const width=(b.i?85:99)*(1-.13*min(3,b.y))
+  const width=(b.i?85:99)*(1-.13*min(3,b.y))*(b.size||1)
   oval(X(b)-10,Y(b),width,11,ground?'#39163269':'#4a204441')
   if(ground)oval(X(b),Y(b),width*.86,6,'#2c102b94')
  }
@@ -2922,6 +2929,7 @@ function leonFrame(d){
     c.rotate(-b.dir*1.28*sin(pi*u))
    }
    if(b.captain&&!(b.haman&&!b.revelado))c.scale(1.18,1.18)
+   if(b.size)c.scale(b.size,b.size)
    if(b.troop==='eco'&&!b.dead){drawEcho(c,b,time);c.globalAlpha=echoAlpha(b)}
    if(!(b.i===1?shlomi(c,b,time):b.i?drawGuard(c,b,time):drawBorem(b,time)))fighter(b,time)
    drawGear(c,b,time)

@@ -53,10 +53,18 @@ const read=file=>fs.readFileSync(file,'utf8')
       if(abs(free-a.z)>.2)held.add(keys[free>a.z?3:2])
       continue
      }
+     // ENE-02: lanzar al que tiene agarrado; salir del mazo del grandote y de la línea del ligero.
+     if(a.grip){if(j%8===0)press.add(keys[6]);continue}
+     const big=foes.find(b=>b.troop==='grandote'&&b.hp>0&&b.wind>0&&abs(b.x-a.x)<3&&abs(b.z-a.z)<1.5)
+     if(big){held.add(keys[a.z>big.z?3:2]);held.add(keys[a.x>big.x?1:0]);continue}
+     const dart=foes.find(b=>b.troop==='ligero'&&b.hp>0&&b.wind>0&&abs(b.z-a.z)<.8)
+     if(dart){held.add(keys[a.z>dart.z?3:2]);continue}
      const dist=b=>abs(b.x-a.x)+abs(b.z-a.z)*2
      const target=foes.filter(b=>b.hp>0).sort((b,c)=>dist(b)-dist(c))[0]
      if(!target)continue
      const dx=target.x-a.x,dz=target.z-a.z
+     // Escudero: de frente no le entra nada; se lo agarra y se lo lanza.
+     if(target.troop==='escudero'&&!(target.tired>0)&&abs(dx)<2&&abs(dz)<.8){if(dx*a.dir<0)held.add(keys[dx>0?1:0]);else if(j%5===0)press.add(keys[6]);continue}
      if(abs(dz)>.25)held.add(keys[dz>0?3:2])
      if(abs(dx)>1.6||dx*a.dir<0)held.add(keys[dx>0?1:0])
      if(abs(dx)<2&&abs(dz)<.8&&j%5===0)press.add(keys[4])
