@@ -841,7 +841,15 @@ function sound(freq,d=.13,v=.09,type='triangle',end=freq,at=ac?.currentTime){
 if(!ac)return
 let o=ac.createOscillator(),gain=ac.createGain()
 o.type=type;o.frequency.setValueAtTime(freq,at);o.frequency.exponentialRampToValueAtTime(end,at+d);gain.gain.setValueAtTime(v,at);gain.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(gain).connect(master);o.start(at);o.stop(at+d)}
+// MUS-01: the illustrated campaign never moves `step`, so it always played the Nile tune.
+// Each era now uses the melody written for it; the sea crossing and the pharaoh, theirs.
+function tune(){
+ if(!pilot)return step
+ if(leonMode!=='live')return 0
+ return chapter<plazaIndex?[0,1,3,2][chapter]:4+~~((chapter-plazaIndex)/3)
+}
 function music(){
+const step=tune()
 if(!ac||state==='album'||state==='pesaj'||state==='sea'||state==='puzzle'||inStory()||state==='pause'||state==='keys')return
 let interval=state==='play'?[.106,.101,.096,.091,.102,.113,.094,.109,.088,.097][step]:.113
 if(next<ac.currentTime)next=ac.currentTime
@@ -1992,7 +2000,7 @@ if(a.wind>0){
 a.wind-=d
 if(a.wind<=0){a.cd=a.antiochus?2.25:a===chief?1.85:1.34;a.len=.34;a.atk=.232;a.kind=0
 if(jack)a.dash=a===chief?.82:.56
-else for(let b of heroes)if(near(a,b,pilot?leonSpacing+.17:1.78,.96)&&b.y<.75)hit(b,a.captain?14:10,a.dir,.64)}
+else for(let b of heroes)if(near(a,b,pilot?leonSpacing+.17:1.78,.96)&&b.y<.75)hit(b,a.captain&&a.leader!=='INSPECTORA'?14:10,a.dir,.64)}
 return}
 a.dir=dx>0?1:-1;a.walk=0
 if(pilot){
@@ -2494,6 +2502,11 @@ function resetLeon(){
  burst=[];chief=null;leonMode='ready';start()
  art2=illustrate(c);drawBorem=createBorem(c);gl.domElement.hidden=true
 }
+// JF-07: life carries over between waves; nobody should meet a boss half beaten.
+function breathe(){
+ if(chapter<templeIndex||chapter%3||horde!==wavesHere())return
+ for(const a of heroes)if(a.hp>0&&a.hp<120){a.hp=120;pop(a,'¡RESPIRO!',aqua)}
+}
 function enterEgypt(index){
  chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
@@ -2548,6 +2561,7 @@ function reinforce(){
   if(chapter===courtIndex)notice='HAMÁN  ·  MÁSCARA '+horde+' / 3'
   else if(horde===2)notice='¡DOBLES ENMASCARADOS!'
  }
+ breathe()
  enlistTroops()
  sound(last?131:196,.6,.16,'sawtooth',last?98:262)
 }
