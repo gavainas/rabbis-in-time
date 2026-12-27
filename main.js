@@ -2497,6 +2497,19 @@ const startNames=['EGIPTO','SHUSHÁN','JUDEA',...erasFinales.map(e=>e.name)]
 // Modo «Solo jefes» (tecla 6 en el selector): encadena las siete peleas de jefe, del
 // faraón al Coleccionista, salteando las zonas de paso y la primera oleada.
 let bossRun=false
+// GUARDA-01: la última zona alcanzada queda guardada en el navegador (zona, modo,
+// personajes y puntaje al entrar). En el selector, C o el botón «Continuar» la retoma.
+// Si el navegador no deja guardar, el juego sigue igual y no aparece el botón.
+const SAVE='rabbisLeonPartida'
+function loadGame(){try{const g=JSON.parse(localStorage.getItem(SAVE));return g&&g.chapter>0&&g.chapter<=finalZone?g:null}catch{return null}}
+function saveGame(){try{localStorage.setItem(SAVE,JSON.stringify({chapter,n,pick:choices[0],score:checkpoint,bossRun}))}catch{}}
+function forgetGame(){try{localStorage.removeItem(SAVE)}catch{}}
+let saved=loadGame()
+function resume(){
+ const g=saved;if(!g)return
+ n=g.n===2?2:1;pick=g.pick?1:0;bossRun=!!g.bossRun
+ clear();choices=[pick,1-pick];start();score=g.score||0;enterEgypt(g.chapter);leonMode='live'
+}
 const bossZones=()=>[2,courtIndex,templeIndex,first+2,first+5,first+8,finalZone]
 const nextZone=i=>bossRun?(bossZones().find(z=>z>i)??finalZone):i+1
 const hashes=['egipto','shushan','judea',...erasFinales.map(e=>e.id)]
@@ -2515,6 +2528,7 @@ function breathe(){
 function enterEgypt(index){
  chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
+ if(index>0){saveGame();saved=loadGame()}
  for(const a of foes)scene.remove(a.root)
  foes=[];loot=[];burst=[];fx=[];dust=[];jars=[];shots=[]
  for(const a of heroes){
@@ -2613,7 +2627,7 @@ function advanceEgypt(d){
  if(foes.length)return
  if(horde<wavesHere()){reinforce();return}
  if(chapter===finalZone){
-  cue=0;score+=1500;leonMode='finished';sound(392,.8,.19,'triangle',784)
+  cue=0;score+=1500;leonMode='finished';forgetGame();saved=null;sound(392,.8,.19,'triangle',784)
   return
  }
  if(chapter===plazaIndex&&!travel){
@@ -2660,6 +2674,7 @@ function leonInput(k){
   if(k==='ArrowLeft'||k==='ArrowRight'){pick=1-pick;return}
   if(k==='Digit5'){startAt=(startAt+1)%starts.length;return}
   if(k==='Digit6'){bossRun=!bossRun;return}
+  if(k==='KeyC'){resume();return}
   if(k==='Digit2')n=2
   else if(!['Enter','Digit1','KeyZ'].includes(k))return
   clear();choices=[pick,1-pick];start();enterEgypt(bossRun?bossZones().find(z=>z>=starts[startAt]):starts[startAt]);leonMode='live';return
@@ -3093,6 +3108,10 @@ function selection(){
  txt('ELEGÍ TU RABINO',640,335,23,white,'center','B',5)
  menuButton(366,'JUGAR SOLO',touchHints?'TOCÁ':'ENTER',true)
  menuButton(449,'COOPERATIVO','2',false)
+ if(saved){
+  plaque(441,514,398,24,night,aqua)
+  txt((touchHints?'TOCÁ':'C')+'   ·   CONTINUAR:  '+places[saved.chapter]+(saved.n===2?'  ·  DE A DOS':''),640,527,17,aqua,'center','B')
+ }
  bar(0,542,W,178,night)
  bar(0,542,W,3,gold)
  txt(bossRun?'ÉPOCA INICIAL   ·   SOLO JEFES':'ÉPOCA INICIAL',29,570,22,gold,'left')
@@ -3132,6 +3151,7 @@ if(pilot){
    for(let i=0;i<starts.length;i++)if(hit(tileX(i),596,165,94)){startAt=i;return}
    // Tocar «ÉPOCA INICIAL» o «6 / SOLO JEFES» prende y apaga el modo.
    if(hit(20,550,400,40)||hit(1020,550,170,40)){bossRun=!bossRun;return}
+   if(saved&&hit(441,514,398,26)){resume();return}
    for(let i=0;i<2;i++){
     if(hit(cardX(i),47,320,443)){pick=i;return}
     if(hit(441,366+i*83,398,60)){input(i?'Digit2':'Enter');return}
