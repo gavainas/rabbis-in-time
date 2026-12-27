@@ -19,3 +19,7 @@ Los originales son los PNG de `arte`. Al cambiar o sumar uno, ejecutar `python3 
 ## Sincronización de main f379b6f · 26/12/2026
 
 Sites confirmó la publicación en el enlace compartido, con la audiencia existente. JF-01 Prefecto, JF-02 Antíoco y JF-04 Relojero. Prueba del paquete con prueba-interfaz.cjs desde #shushan correcta. Distribución 85af06f. [Captura del Relojero](evidencia/2026-12-26/JF-04-relojero.jpg).
+
+## Sincronización de main 8c95741
+
+Sites confirmó la distribución 210b781 en el sitio habitual. Incluye GUARDA-01 ([Continuar](evidencia/2026-12-27/continuar.jpg)), ART-02 de Shushán y recursos WebP. Pasó prueba-interfaz.cjs con entrada #shushan en el paquete web. TR-01 sigue aparte.
