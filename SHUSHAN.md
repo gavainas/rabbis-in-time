@@ -1,14 +1,18 @@
 # Shushán · Detrás de la máscara
 
-## Estado jugable · v0.8
+## Estado jugable · JF-03
 
 [Acceso directo](https://rabbis-nilo-leon.batistutu.chatgpt.site/#shushan) o tecla 5 en el selector. El cruce del Mar Rojo también lleva a la ciudad. Las calles nocturnas, la puerta con dos canastas y el patio tienen tres oleadas cada uno. Avanzá a la derecha tras las dos primeras zonas. Derrotá a Hamán y sus dobles en tres rondas y avanzá a la derecha para llegar a [Judea](JUDEA.md).
 
-Los fondos ya están ilustrados. Los guardias llevan túnica, coraza, pantalones, botas y máscaras sobre las poses de Egipto. En el patio, cada ronda tiene una máscara compartida. Al recibir daño por primera vez, Hamán pierde la máscara y se distingue por la corona y el manto en movimiento. [Combate](evidencia/art-02/calles.jpg) · [Poses](evidencia/art-02/poses.jpg). Los dobles caen de un golpe. Hamán usa la base del capitán. Las máscaras se indican en el marcador. La escena de Ester, los retratos, los ataques sincronizados y la mecánica de sombras del diseño siguiente siguen pendientes. Primero completar la campaña de combate, luego evaluar [desafíos temáticos](DESAFIOS-TEMATICOS.md).
+Los fondos ya están ilustrados. Los guardias llevan túnica, coraza, pantalones, botas y máscaras sobre las poses de Egipto. En el patio, cada ronda tiene una máscara compartida. Durante 2,4 segundos tras recibir daño, Hamán pierde la máscara y se distingue por la corona y el manto en movimiento. [Combate](evidencia/art-02/calles.jpg) · [Poses](evidencia/art-02/poses.jpg). Los dobles caen de un golpe. Hamán usa la base del capitán. Las máscaras se indican en el marcador. La escena de Ester, los retratos y los ataques sincronizados del diseño siguiente siguen pendientes. Primero completar la campaña de combate, luego evaluar [desafíos temáticos](DESAFIOS-TEMATICOS.md).
 
 [Calles](evidencia/shushan/calles.png) · [Puerta](evidencia/shushan/puerta.png) · [Patio](evidencia/shushan/patio.png)
 
-## Diseño de referencia
+[Practicá contra Hamán](https://rabbis-nilo-leon.batistutu.chatgpt.site/#practica-shushan). Mirá la pared en Noche, esquivá las cruces en Suertes y seguí la sombra del piso en Amanecer. Al aparecer el cartel grande, usá C o H para la matraca. [Reglas actuales](JEFES.md#jf-03-en-juego).
+
+## Diseño inicial de referencia
+
+La propuesta de lanzar guardias contra Hamán quedó descartada. El lanzamiento contra un jefe se reserva para el faraón. Las escenas narrativas de esta sección siguen como propuestas.
 
 *Diseño del segundo nivel de la edición ilustrada, con Bórem y Shlomi. Parte del capítulo 5 del [guion](Guion.md), inspirado en Ester 4, 13–16. Retoma la mecánica del tramo 05 de la [campaña 3D](NIVELES.md#original), en la que el verdadero Hamán es el único que proyecta sombra.*
 

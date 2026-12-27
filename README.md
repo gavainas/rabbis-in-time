@@ -1,6 +1,12 @@
 # Rabbis in Time · León de Judá
 
 **[Jugar online](https://rabbis-nilo-leon.batistutu.chatgpt.site/) · [Empezar en Shushán](https://rabbis-nilo-leon.batistutu.chatgpt.site/#shushan) · [Empezar en Judea](https://rabbis-nilo-leon.batistutu.chatgpt.site/#judea)** · [v0.11 · 18 fondos nuevos](evidencia/epocas/fondos.jpg) · [Publicación compartida](PUBLICACION.md)
+### Práctica de jefes
+
+[Faraón](https://rabbis-nilo-leon.batistutu.chatgpt.site/#practica-egipto) · [Hamán](https://rabbis-nilo-leon.batistutu.chatgpt.site/#practica-shushan) · [Antíoco](https://rabbis-nilo-leon.batistutu.chatgpt.site/#practica-judea) · [Prefecto](https://rabbis-nilo-leon.batistutu.chatgpt.site/#practica-roma) · [Relojero](https://rabbis-nilo-leon.batistutu.chatgpt.site/#practica-jerusalen) · [Inspectora](https://rabbis-nilo-leon.batistutu.chatgpt.site/#practica-presente) · [Coleccionista](https://rabbis-nilo-leon.batistutu.chatgpt.site/#practica-grieta)
+
+Tocá **Práctica** o pulsá **7**, elegí un jefe y arrancá con Enter o 2. Se juega una pelea completa sin modificar la partida guardada. Volvé a pulsar 7 para salir del modo. Con 6 se juega la serie de jefes y se guarda el progreso. [Ver selector](evidencia/jf03/practica.jpg).
+
 **v0.12** · [Portada](evidencia/interfaz/menu.jpg) · [Cooperativo](evidencia/interfaz/duo.jpg) · [Pausa](evidencia/interfaz/pausa.jpg)
 
 Tocá una tarjeta o usá las flechas para elegir a J1. Elegí una de las siete épocas abajo o cambiá con 5. Enter inicia la partida individual y 2 inicia el cooperativo local con teclado. Esc pausa y R vuelve al menú. Con 6, o tocando «Solo jefes», se encadenan solo las siete peleas de jefe desde la época elegida, del faraón al Coleccionista, sin las zonas de paso ni la primera oleada. Si dejaste una partida a medias, C (o tocar «Continuar») la retoma en la última zona alcanzada.

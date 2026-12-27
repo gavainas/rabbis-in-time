@@ -22,7 +22,7 @@ function path(s){
 export function drawMask(c,a,sheet,i,cx,cy){
  if(!a.persian)return
  const [x,y,angle]=eyes[sheet][i]
- const kind=a.haman&&a.hp<a.total?4:a.courtMask||(a.double?1:0)
+ const kind=a.haman&&a.revelado>0?4:a.courtMask||(a.double?1:0)
  const [dark,mid,gem]=colors[kind]
  dress(c,a,sheet,i,cx,cy,colors[kind])
  foregroundArm(c,sheet,i,cx,cy)

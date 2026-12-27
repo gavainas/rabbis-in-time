@@ -1,6 +1,6 @@
 # Los jefes · Diseño de gameplay y arte
 
-**Estado: aprobado por Gabriel el 25/12.** Se implementa de a un jefe (JF-01 a JF-06). La base común, el Prefecto, Antíoco, el Relojero, la Inspectora y el Coleccionista ya están en el juego (`jefes.js`). Falta Hamán y faraón (JF-03). Vale para la edición ilustrada (`Leon.html`). Los números son puntos de partida para ajustar jugando.
+**Estado: aprobado por Gabriel el 25/12.** Se implementa de a un jefe (JF-01 a JF-06). La base común, el Prefecto, Antíoco, el Relojero, la Inspectora y el Coleccionista ya están en el juego (`jefes.js`). JF-03 incorpora las peleas de Hamán y el faraón en `main.js` y `palacio.js`. Vale para la edición ilustrada (`Leon.html`). Los números son puntos de partida para ajustar jugando.
 
 ![Los siete jefes](evidencia/jefes/alineacion.jpg)
 
@@ -209,3 +209,12 @@ Paletas: Hamán `#8b2f6b #4b1d5e #f2b134 #2aa8a0` · Antíoco `#1f6b52 #c98a35 #
 **Listo cuando:** el jugador automático que no esquiva pierde contra cada jefe, uno que respeta los avisos gana en 45 a 75 s, y se completa con Bórem, con Shlomi y de a dos.
 
 Las láminas se regeneran con `node evidencia/jefes/laminas.cjs`.
+
+## JF-03 en juego
+
+- **Faraón.** La negativa antecede a la plaga. El granizo marca una columna, las langostas una fila y la oscuridad dos filas consecutivas. Las dos filas cuentan como una sola plaga. Un guardia alcanzado queda aturdido 1,5 s. Agarralo y lanzalo al caer el escudo. [Granizo](evidencia/jf03/granizo.jpg).
+- **Hamán.** Cada máscara tiene 180, 195 o 210 PV, más 70 en cooperativo. Al acertar un golpe queda visible 2,4 s. En [Noche](evidencia/jf03/noche.jpg) mirá la pared. En [Suertes](evidencia/jf03/suertes.jpg) hay tres casillas seguras y tres con cruz. El borde se vuelve continuo en los últimos 0,3 s. En [Amanecer](evidencia/jf03/amanecer.jpg) seguí el intercambio y buscá la corona en el piso.
+- **Matraca.** Con las manos libres, al aparecer el cartel de Hamán, C, H o Agarrar disuelven a los dobles libres. El ruido lo frena 2,4 s. Si ambos jugadores participan en el mismo aviso, el segundo activa 3,6 s de aturdimiento. [Dúo](evidencia/jf03/matraca.jpg). Ignorar el aviso permite seguir peleando.
+- **Arte pendiente.** El faraón reutiliza la reacción del impacto. El mareo de Hamán se señala con estrellas. Faltan las poses específicas de cubrirse y taparse los oídos.
+
+Después de `python3 build.py`, ejecutar `node prueba-palacio.cjs` para probar eventos y selección con un reloj controlado. Este ensayo fuerza el cierre de cada práctica para comprobar el regreso y el guardado. No simula siete victorias reales. `node prueba-shushan.cjs` simula los combates desde el mar en ambas modalidades.

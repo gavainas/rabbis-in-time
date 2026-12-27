@@ -66,7 +66,7 @@ Revisión del 16 de diciembre de 2026 sobre [8f93a4d](https://github.com/gavaina
 
 - [x] Faraón con tres vidas, reacción al impacto y guardias de reemplazo.
 - [x] Lanzamiento con C para J1, H para J2 o «Agarrar» y «Lanzar» en pantalla.
-- [x] Granizo, langostas y oscuridad. La franja avisa antes de hacer daño y permite saltar o salir de la zona.
+- [x] Granizo, langostas y oscuridad doble. Las plagas derriban guardias. La franja avisa antes de hacer daño y permite saltar o salir de la zona.
 - [x] **Probado · EG-07** · Cada lanzamiento válido descuenta una vida, también con los dos jugadores lanzando casi al mismo tiempo, y el paso al mar ocurre una sola vez. El acierto se anuncia en pantalla ([prueba](evidencia/2026-12-23/lanzar.cjs)).
 - [x] **Probado · EG-08** · Granizo, langostas y oscuridad se distinguen por forma y movimiento, y el área de peligro se ve aunque los dos personajes estén superpuestos ([antes y ahora](evidencia/2026-12-23/EG-08-plagas.jpg)).
 
@@ -97,7 +97,7 @@ Recorrido completo de la v0.11. Las 22 zonas tienen fondos ilustrados. Los enemi
 | 04 | Egipto | Mar Rojo | Cruce | Definitivo | — |
 | 05 | Shushán | Calles de Shushán | 3 oleadas y desafío del mensaje (farol y sombra) | Definitivo | Vestuario persa · poses de Egipto |
 | 06 | Shushán | La puerta del rey | Canastas, dobles | Definitivo | Vestuario persa · poses de Egipto |
-| 07 | Shushán | Patio del palacio | Hamán, 3 máscaras; solo él proyecta sombra | Definitivo | [Tres máscaras y manto](evidencia/art-02/poses.jpg) · poses de Egipto |
+| 07 | Shushán | Patio del palacio | Hamán, tres máscaras, matraca, suertes y sombra con corona | Definitivo | [Tres máscaras y manto](evidencia/art-02/poses.jpg) · poses de Egipto |
 | 08 | Judea | Los olivos | 2 oleadas con lanceros | Definitivo | Provisorio |
 | 09 | Judea | La ventana | 2 oleadas con lanceros y desafío del sello (aceite) | Definitivo | Provisorio |
 | 10 | Judea | Atrio de Judea | Antíoco en tres actos (JF-02) | Definitivo | Provisorio |
@@ -138,7 +138,7 @@ Estos diez tramos pertenecen a `Rabbis.html`. La columna de la derecha permite c
 | 02 · Envío especial | Agarrar y lanzar guardias | Mecánica disponible desde el muelle |
 | 03 · La guardia del Jacal | Esquivar la carga del capitán y contraatacar | El capitán solo está en 3D |
 | 04 · El faraón | Lanzar guardias en las ventanas del escudo | [Palacio](#palacio) con plagas y tres impactos, sin ese escudo |
-| 05 · Shushán | Reconocer al verdadero Hamán por la sombra | Tres zonas y combate final. Pista de sombras pendiente |
+| 05 · Shushán | Reconocer al verdadero Hamán por la sombra | Tres zonas y combate final. [Sombras y matraca](JEFES.md#jf-03-en-juego) |
 | 06 · Judea | Superar la guardia de Antíoco | Tres zonas y jefe con escudo |
 | 07 · Roma | Esquivar las caídas del Prefecto en sus tres actos y castigarlo con la lanza clavada | [Tres zonas y jefe](EPOCAS.md) |
 | 08 · Jerusalén medieval | Evitar el salto del Relojero | [Tres zonas y jefe](EPOCAS.md) |

@@ -138,7 +138,7 @@ export function foregroundArm(c,sheet,i,cx,cy){
 // The minister's long mantle is only visible after the player finds him.
 // Let the hem lag behind a step without changing the collision footprint.
 export function mantle(c,a,sheet,i,cx,cy,time){
- if(!a.haman||a.hp>=a.total||a.dead)return
+ if(!a.haman||!a.revelado||a.dead)return
  const [x,y,angle]=anchors[sheet][i]
  c.save()
  c.translate(2*x-cx,2*y-cy)

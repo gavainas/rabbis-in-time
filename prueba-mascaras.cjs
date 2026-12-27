@@ -32,7 +32,7 @@ const assert=require('node:assert/strict')
    return canvas.toDataURL()
   }
   const checks=[]
-  const walking={walk:1,courtMask:2,hp:90,haman:true}
+  const walking={walk:1,courtMask:2,hp:90,haman:true,revelado:1}
   checks.push(pose(walking,0)!==pose(walking,.09))
   for(const state of [{walk:1},{wind:1},{atk:.3},{stun:.2},{dead:.25}]){
    const hidden=pose({...state,haman:true,courtMask:2})
@@ -40,10 +40,10 @@ const assert=require('node:assert/strict')
   }
   for(let courtMask=1;courtMask<=3;courtMask++){
    const boss=pose({haman:true,courtMask})
-   checks.push(boss===pose({double:true,courtMask}),boss!==pose({haman:true,courtMask,hp:99}))
+   checks.push(boss===pose({double:true,courtMask}),boss!==pose({haman:true,courtMask,hp:99,revelado:1}))
   }
   if(!checks.every(Boolean))throw Error("Vestuario o identidad del jefe incorrectos")
-  const poses=[{},{courtMask:1},{courtMask:2},{courtMask:3},{haman:true,hp:90},{dir:1},
+  const poses=[{},{courtMask:1},{courtMask:2},{courtMask:3},{haman:true,hp:90,revelado:1},{dir:1},
    {walk:1},{walk:1},{wind:1},{atk:.3},{stun:.04},{stun:.2},
    {stun:.2,bodyBlow:true},{stun:.15,hp:20},{dead:.54},{dead:.24}]
   poses.forEach((p,i)=>{pose(p,i===7?.15:0);pen.drawImage(canvas,(i%5)*320,Math.floor(i/5)*235)})
