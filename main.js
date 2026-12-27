@@ -1144,7 +1144,7 @@ function saveTime(){
 try{let k='ritRecord'+n;best=min(+localStorage[k]||Infinity,elapsed);localStorage[k]=best}catch{best=elapsed}}
 
 function intro(k){page=taps=0;try{if(!duel)localStorage.ritLevel=JSON.stringify({k,n,choices,score,peak})}catch{};clear();wave=scroll=0;chief=null;burst=[];checkpoint=score;step=k;land(k);show('intro');sound(180,.55,.18,'triangle',700)}
-function start(){resetArcade();forgetTroops();
+function start(){resetArcade();forgetTroops();Object.assign(tools,createTools());
 heroes=choices.slice(0,n).map((i,j)=>actor(i,-5.22+j*1.56,n===1?-.6:(j%2?1.64:-1.45),j))
 if(duelStart())return
 if(step===3){boss=actor(5,4,7);foes.push(boss);boss.cd=0;boss.shield=3.5;boss.round=0}
@@ -1896,6 +1896,7 @@ function player(a,d){
 let [l,h,u,b,z,x,v,m]=controls[a.id],dx=+held.has(h)-held.has(l),dz=+held.has(b)-held.has(u)
 a.mp=min(100,a.mp+d*5);a.chain-=d
 collect(a)
+if(pilot&&toolKeys[a.id]&&a.stun<=0&&!a.glass){const [use,next]=toolKeys[a.id];if(press.has(next))cycleTool(tools,a);if(press.has(use))useTool(tools,a,toolEnv)}
 a.dodge=max(0,(a.dodge||0)-d)
 // JF-06: encerrado en la vitrina; sale con cinco golpes o con uno del compañero.
 if(a.glass){a.vx=a.atk=a.walk=0;a.stun=0;if(press.has(z)){a.glass.left--;sound(900,.08,.08,'square',1200);if(a.glass.left<=0){a.glass=null;a.inv=.8;pop(a,'¡LIBRE!',aqua)}}return}
@@ -2303,9 +2304,19 @@ import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,s
 import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker,moveInspector,inspectorMarker,moveCollector,glassMarker,prefectTag,tagMarker} from './jefes.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
+import {createTools,enterZone as toolsZone,useTool,cycle as cycleTool,updateTools,blocking as toolLock,drawToolsWorld,drawToolsOverlay} from './herramientas.js'
 import {enlist,forgetTroops,moveTroop,moveShots,blocks,drawThreat,drawGear,drawShot,drawEcho,echoAlpha} from './tropas.js'
 // ENE-01: one rival per era, see tropas.js.
 let shots=[]
+// HERR-01: herramientas (soga, lentes, pañuelo). J1 B usa y N cambia; J2 K usa y L cambia.
+const tools=createTools(),toolKeys=[['KeyB','KeyN'],['KeyK','KeyL']]
+let toolDemo=false
+const toolEnv={
+ get heroes(){return heroes},get foes(){return foes},hit:(a,d,dir,f)=>hit(a,d,dir,f),
+ pop:(a,t)=>pop(a,t,gold),sound:(...a)=>sound(...a),say:(t,d)=>say(t,d),
+ notice(t){notice=t;cue=time+1.6},
+ reward(k,x,z){if(k==='puntos')score+=500;else loot.push({x,z,power:k==='poder'})}
+}
 const troopEnv={
  get time(){return time},get heroes(){return heroes},get foes(){return foes},get shots(){return shots},hit,
  busy:()=>nextStrike>time,claim(){nextStrike=time+(n===1?.78:.43)},
@@ -2534,13 +2545,13 @@ function practiceWin(){
 // Si el navegador no deja guardar, el juego sigue igual y no aparece el botón.
 const SAVE='rabbisLeonPartida'
 function loadGame(){try{const g=JSON.parse(localStorage.getItem(SAVE));return g&&g.chapter>0&&g.chapter<=finalZone?g:null}catch{return null}}
-function saveGame(){try{localStorage.setItem(SAVE,JSON.stringify({chapter,n,pick:choices[0],score:checkpoint,bossRun}))}catch{}}
+function saveGame(){try{localStorage.setItem(SAVE,JSON.stringify({chapter,n,pick:choices[0],score:checkpoint,bossRun,tools:tools.have}))}catch{}}
 function forgetGame(){try{localStorage.removeItem(SAVE)}catch{}}
 let saved=loadGame()
 function resume(){
  const g=saved;if(!g)return
  practice=false;n=g.n===2?2:1;pick=g.pick?1:0;bossRun=!!g.bossRun
- clear();choices=[pick,1-pick];start();score=g.score||0;enterEgypt(g.chapter);leonMode='live'
+ clear();choices=[pick,1-pick];start();score=g.score||0;tools.have=(g.tools||[]).filter(t=>typeof t==='string');enterEgypt(g.chapter);leonMode='live'
 }
 const bossZones=()=>[2,courtIndex,templeIndex,first+2,first+5,first+8,finalZone]
 const nextZone=i=>bossRun?(bossZones().find(z=>z>i)??finalZone):i+1
@@ -2548,6 +2559,8 @@ const hashes=['egipto','shushan','judea',...erasFinales.map(e=>e.id)]
 let startAt=0
 function readStart(){
  const hash=location.hash.slice(1),single=hash.startsWith('practica-')
+ toolDemo=hash==='herramientas'
+ if(toolDemo){startAt=0;practice=bossRun=false;return true}
  const idx=hashes.indexOf(single?hash.slice(9):hash)
  if(idx<0)return false
  startAt=idx;practice=bossRun=single
@@ -2599,6 +2612,9 @@ function enterEgypt(index){
  }
  if(index===1)jars=[{x:-6,z:2},{x:5,z:-2.8,power:true}]
  enlistTroops()
+ toolsZone(tools,index,toolDemo&&index===0)
+ // Sala de prueba de herramientas: sin guardias en el muelle.
+ if(toolDemo&&index===0){for(const e of foes){e.hp=0;e.dead=.001};horde=wavesHere();say('Sala de herramientas: juntá la soga, los lentes y el pañuelo',4)}
  // Solo jefes: la primera oleada no cuenta, el jefe llega enseguida.
  if(bossRun&&index!==courtIndex&&index!==2&&wavesHere()>1)for(const e of foes){e.hp=0;e.dead=.001}
 }
@@ -2628,6 +2644,7 @@ function reinforce(){
 }
 function advanceEgypt(d){
  if(shots.length)shots=moveShots(shots,d,heroes,hit)
+ updateTools(tools,d,toolEnv)
  dust=dust.filter(o=>time-o.t<.4)
  const alive=heroes.filter(a=>a.hp>0)
  if(chapter===3){
@@ -2713,6 +2730,9 @@ function advanceEgypt(d){
   if(carts.done){const f=carts.carts[0];carts.out+=d*4;f.show=f.pos+carts.out}
   else return
  }
+ // HERR-01: un punto que bloquea (por ejemplo, una puerta escondida) hay que resolverlo antes de salir.
+ const lock=!travel&&toolLock(tools)
+ if(lock){if(alive.some(a=>a.x>4&&held.has(controls[a.id][1]))&&ttl<=0)say(lock.kind==='oculto'?'Algo está escondido acá: probá con los lentes':'Falta resolver algo antes de seguir',2.2);return}
  if(!travel&&!alive.some(a=>a.x>1&&held.has(controls[a.id][1])))return
  travel+=d*695
  for(const a of alive){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
@@ -2888,6 +2908,7 @@ function leonFrame(d){
  if(chapter===1)drawCarts(c,carts,time,X,Y,txt,heroes.map(cartNear).find(v=>v!=null))
  if(chapter===workshopIndex)drawClock(c,gears,time,X,Y,txt,heroes.map(clockNear).find(v=>v!=null))
  if(corte&&corte.real.hp>0)pisoCorte(c,corte,X,Y,txt)
+ drawToolsWorld(c,tools,X,Y,time)
  if(corte&&horde!==3&&foes.some(e=>e.haman&&e.hp>0))drawSweep(c,time,foes.filter(e=>e.haman&&e.hp>0&&!e.fly&&!e.caught).map(X))
  for(const b of jars)if(!b.broken){oval(X(b),Y(b),46,9,'#42133088');chapter===gateIndex?drawBasket(c,X(b),Y(b)):royal(c,3,X(b),Y(b),104)}
  for(let b of loot){
@@ -3014,6 +3035,7 @@ function leonFrame(d){
  })
  c.restore()
  if(chapter===2&&hazard)plagueOver()
+ drawToolsOverlay(c,tools,heroes,X,Y,time,1280,720)
  for(const h of heroes)if(h.glass&&h.hp>0)glassMarker(c,h,X,Y)
  for(const e of foes)if(e.leader==='PREFECTO'&&e.act===2&&e.tag!=null&&e.hp>0&&heroes[e.tag]&&heroes[e.tag].hp>0)tagMarker(c,heroes[e.tag],X,Y,time)
  if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt,true)
@@ -3092,7 +3114,7 @@ function leonFrame(d){
  if(chapter===2&&crown&&curse<.8&&!hazard&&recoil<=0)txt('¡NO LOS DEJO IR!',640,180,28,gold,'center','A',6)
  if(corte)cartelCorte(c,corte,X,Y,txt,touchHints)
  bar(0,670,1280,50,'#130f25f5')
- txt(n===1?'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar':'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
+ txt(n===1?(tools.have.length?'Flechas   Mover     Z   Combo     X   Saltar     C × 2   Lanzar     V   Poder     B   Objeto     N   Cambiar     Esc   Pausa':'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar'):'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
  if(leonMode!=='live'){
   const end=leonMode==='finished',lost=leonMode==='lost'
   bar(0,0,W,H,'#09061cb8')

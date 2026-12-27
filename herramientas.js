@@ -1,0 +1,201 @@
+// HERR-01 · Herramientas para resolver partes de la pantalla (ver HERRAMIENTAS.md).
+// El sistema está listo; el contenido de cada zona se carga en LAYOUT.
+// Teclas: J1 B usa y N cambia; J2 K usa y L cambia. En táctil, el botón «Objeto».
+const {abs,min,max,sin,cos,PI,hypot}=Math
+
+export const TOOLS={
+ soga:{name:'SOGA',color:'#d9a25a',hint:'SOGA: tirá de los ganchos o atraé a un guardia (B)'},
+ lentes:{name:'LENTES',color:'#ff4d5e',hint:'LENTES: mostrá lo que está oculto por unos segundos (B)'},
+ panuelo:{name:'PAÑUELO',color:'#8fe3ff',hint:'PAÑUELO: cubrite para cruzar el humo sin perder vida (B)'}
+}
+export const ORDER=['soga','lentes','panuelo']
+export const LENS={on:6,rest:3}
+const ROPE={reach:6,pull:5.5}
+
+// Contenido por zona (índice de zona de Leon). Vacío a propósito: se llena con el diseño de cada nivel.
+// Tipos de punto:
+//  {kind:'regalo',x,z,tool}                 se consigue la herramienta al pasar por encima
+//  {kind:'gancho',x,z,premio?,bloquea?,texto?}  la soga tira de él (palanca, toldo, puerta alta)
+//  {kind:'oculto',x,z,premio?,bloquea?,texto?}  solo se ve con los lentes; B lo abre
+//  {kind:'humo',x,z,w,d,dano?}               resta vida si no tenés el pañuelo puesto
+// premio: 'comida' | 'poder' | 'puntos'. bloquea: true impide salir de la zona hasta resolverlo.
+export const LAYOUT={}
+
+// Sala de prueba (Leon.html#herramientas): las tres herramientas y un punto de cada tipo.
+export const DEMO=[
+ {kind:'regalo',x:-4.5,z:1.6,tool:'soga'},
+ {kind:'regalo',x:-3,z:-1.8,tool:'lentes'},
+ {kind:'regalo',x:-1.5,z:1.6,tool:'panuelo'},
+ {kind:'gancho',x:2,z:-2.2,premio:'poder',texto:'¡CAYÓ EL TOLDO!'},
+ {kind:'oculto',x:5.4,z:1.2,premio:'comida',bloquea:true,texto:'¡UNA PUERTA ESCONDIDA!'},
+ {kind:'humo',x:3.6,z:0,w:2.2,d:5,dano:4}
+]
+
+export function createTools(){return {have:[],sel:[0,0],lens:[0,0],rest:[0,0],scarf:[false,false],points:[],rope:[],tick:[0,0]}}
+export function enterZone(T,zone,demo){
+ T.points=(demo?DEMO:LAYOUT[zone]||[]).map(p=>({...p,done:false,show:0}))
+ T.rope=[];T.lens=[0,0];T.rest=[0,0];T.scarf=[false,false]
+}
+export function give(T,id){if(TOOLS[id]&&!T.have.includes(id))T.have.push(id)}
+export function current(T,h){return T.have.length?T.have[T.sel[h.id]%T.have.length]:null}
+export function cycle(T,h){if(T.have.length)T.sel[h.id]=(T.sel[h.id]+1)%T.have.length;return current(T,h)}
+export const lensOn=T=>T.lens.some(t=>t>0)
+export function blocking(T){return T.points.find(p=>p.bloquea&&!p.done)||null}
+
+function finish(p,env){
+ p.done=true
+ // El premio cae un poco hacia el centro, para que se vea antes de juntarlo.
+ if(p.premio)env.reward(p.premio,p.x+(p.x>0?-1.8:1.8),p.z)
+ env.notice(p.texto||'¡LISTO!')
+ env.sound(523,.4,.14,'triangle',784)
+}
+function hookInReach(T,h){
+ return T.points.filter(p=>p.kind==='gancho'&&!p.done&&h.dir*(p.x-h.x)>-.3&&abs(p.x-h.x)<ROPE.reach&&abs(p.z-h.z)<1.6)
+  .sort((a,b)=>abs(a.x-h.x)-abs(b.x-h.x))[0]
+}
+function hiddenNear(T,h){return T.points.find(p=>p.kind==='oculto'&&!p.done&&abs(p.x-h.x)<1.6&&abs(p.z-h.z)<1.2)}
+
+// Usa la herramienta: primero la que pide lo que tiene cerca, si no la elegida.
+export function useTool(T,h,env){
+ if(!T.have.length)return null
+ const hook=T.have.includes('soga')&&hookInReach(T,h)
+ if(hook){
+  T.rope.push({from:h,x:hook.x,z:hook.z,t:0,len:.35});h.dir=hook.x>h.x?1:-1
+  finish(hook,env);return 'soga'
+ }
+ const secret=T.have.includes('lentes')&&T.lens[h.id]>0&&hiddenNear(T,h)
+ if(secret){finish(secret,env);return 'lentes'}
+ const tool=current(T,h)
+ if(tool==='soga'){
+  const e=env.foes.filter(e=>e.hp>0&&!e.caught&&!e.fly&&!e.captain&&!e.leader&&!e.antiochus&&e.troop!=='grandote'&&h.dir*(e.x-h.x)>.4&&abs(e.x-h.x)<ROPE.pull&&abs(e.z-h.z)<.9)
+   .sort((a,b)=>abs(a.x-h.x)-abs(b.x-h.x))[0]
+  T.rope.push({from:h,x:e?e.x:h.x+h.dir*ROPE.pull,z:e?e.z:h.z,t:0,len:.35,foe:e||null})
+  env.sound(330,.18,.1,'triangle',160)
+  if(e){e.pull={x:h.x+h.dir*1.6,t:.3};e.stun=max(e.stun||0,.9);e.atk=e.wind=0;env.pop(e,'¡ENLAZADO!')}
+  return 'soga'
+ }
+ if(tool==='lentes'){
+  if(T.lens[h.id]>0){T.lens[h.id]=0;T.rest[h.id]=LENS.rest;return 'lentes'}
+  if(T.rest[h.id]>0){env.pop(h,'¡ESPERÁ!');return null}
+  T.lens[h.id]=LENS.on;env.sound(880,.3,.08,'sine',1320);return 'lentes'
+ }
+ if(tool==='panuelo'){
+  T.scarf[h.id]=!T.scarf[h.id];env.pop(h,T.scarf[h.id]?'¡CUBIERTO!':'¡SIN PAÑUELO!');return 'panuelo'
+ }
+ return null
+}
+
+export function inSmoke(T,h){return T.points.find(p=>p.kind==='humo'&&abs(h.x-p.x)<p.w/2&&abs(h.z-p.z)<p.d/2)}
+export function updateTools(T,d,env){
+ for(const h of env.heroes){
+  const id=h.id
+  if(T.lens[id]>0&&(T.lens[id]-=d)<=0){T.lens[id]=0;T.rest[id]=LENS.rest}
+  T.rest[id]=max(0,T.rest[id]-d)
+  if(h.hp<=0)continue
+  for(const p of T.points)if(p.kind==='regalo'&&!p.done&&abs(h.x-p.x)<1&&abs(h.z-p.z)<.9){
+   p.done=true;give(T,p.tool);T.sel[id]=T.have.indexOf(p.tool)
+   env.notice('¡CONSEGUISTE '+(p.tool==='lentes'?'LOS ':'LA ')+TOOLS[p.tool].name+'!');env.say(TOOLS[p.tool].hint,4)
+   env.sound(659,.5,.15,'triangle',988)
+  }
+  const smoke=inSmoke(T,h)
+  if(smoke&&!T.scarf[id]){
+   T.tick[id]-=d
+   // El humo resta vida de a poco, sin empujar ni frenar.
+   if(T.tick[id]<=0){T.tick[id]=.5;h.hp=max(0,h.hp-(smoke.dano||4)/2);env.pop(h,'¡COF!');if(!T.have.includes('panuelo'))env.say('El humo lastima: buscá algo para cubrirte',2)}
+  }else T.tick[id]=0
+ }
+ for(const p of T.points)p.show=p.kind==='oculto'?max(0,min(1,p.show+(lensOn(T)?3:-3)*d)):p.show
+ for(const e of env.foes)if(e.pull){
+  e.pull.t-=d;e.x+=(e.pull.x-e.x)*min(1,10*d)
+  if(e.pull.t<=0)e.pull=null
+ }
+ T.rope=T.rope.filter(r=>(r.t+=d)<r.len)
+}
+
+// Dibujo en el piso (antes de los personajes).
+export function drawToolsWorld(c,T,X,Y,time){
+ for(const p of T.points){
+  const x=X(p),y=Y(p)
+  if(p.kind==='humo'){
+   const w=p.w*74,dd=p.d*31
+   c.save()
+   c.globalAlpha=.28;c.fillStyle='#5b5468';c.beginPath();c.ellipse(x,y,w/2,dd/2,0,0,7);c.fill()
+   for(let i=0;i<22;i++){
+    const u=(i*.37+time*.16)%1,px=x+(((i*53)%100)/100-.5)*w,py=y+(((i*29)%100)/100-.5)*dd-u*170
+    c.globalAlpha=.55*(1-u)
+    c.fillStyle=i%3?'#6f6a80':'#a7a2b6';c.beginPath();c.ellipse(px,py,40+26*u,26+16*u,0,0,7);c.fill()
+   }
+   c.globalAlpha=.5;c.strokeStyle='#d6d2e4';c.lineWidth=3;c.setLineDash([12,9]);c.strokeRect(x-w/2,y-dd/2,w,dd)
+   c.restore()
+  }else if(p.kind==='regalo'&&!p.done){
+   const bob=6*sin(time*4+p.x)
+   c.save();c.translate(x,y-58+bob)
+   c.fillStyle='#39163259';c.beginPath();c.ellipse(0,58-bob,26,7,0,0,7);c.fill()
+   c.fillStyle='#1c1126';c.beginPath();c.arc(0,0,27,0,7);c.fill()
+   c.strokeStyle='#ffc547';c.lineWidth=4;c.beginPath();c.arc(0,0,27,0,7);c.stroke()
+   icon(c,p.tool,0,0,1);c.restore()
+  }else if(p.kind==='gancho'&&!p.done){
+   c.save();c.translate(x,y-190)
+   // Viga de madera con un aro colgando.
+   c.fillStyle='#1c1126';c.fillRect(-46,-44,92,16);c.fillStyle='#8d5630';c.fillRect(-43,-41,86,10)
+   c.strokeStyle='#d9a25a';c.lineWidth=3;c.beginPath();c.moveTo(0,-30);c.lineTo(0,-17);c.stroke()
+   c.strokeStyle='#1c1126';c.lineWidth=9;c.beginPath();c.arc(0,0,18,PI*.1,PI*1.9);c.stroke()
+   c.strokeStyle='#d9a25a';c.lineWidth=5;c.beginPath();c.arc(0,0,18,PI*.1,PI*1.9);c.stroke()
+   c.fillStyle='#ffc547';c.globalAlpha=.6+.4*sin(time*5);c.beginPath();c.arc(0,0,5,0,7);c.fill()
+   c.restore()
+  }else if(p.kind==='oculto'&&!p.done&&p.show>0){
+   c.save();c.globalAlpha=p.show
+   // Una puerta en arco, marcada en rojo como la ven los lentes.
+   c.shadowColor='#ff4d5e';c.shadowBlur=18
+   c.fillStyle='#ff3a4f40';c.strokeStyle='#ff4d5e';c.lineWidth=6;c.setLineDash([14,8])
+   c.beginPath();c.moveTo(x-70,y);c.lineTo(x-70,y-200);c.arc(x,y-200,70,PI,0);c.lineTo(x+70,y);c.closePath();c.fill();c.stroke()
+   c.setLineDash([]);c.shadowBlur=0;c.fillStyle='#ffd0d6';c.font='bold 22px sans-serif';c.textAlign='center'
+   c.fillText('B',x,y-226)
+   c.restore()
+  }
+ }
+}
+// Encima de todo: la soga, el tinte de los lentes y los íconos de cada jugador.
+export function drawToolsOverlay(c,T,heroes,X,Y,time,W,H){
+ for(const r of T.rope){
+  const u=min(1,r.t/(r.len*.5)),hx=X(r.from),hy=Y(r.from)-120,tx=X(r),ty=Y(r)-(r.foe?110:190)
+  c.save();c.strokeStyle='#1c1126';c.lineWidth=7;c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo((hx+tx)/2,(hy+ty)/2+30*(1-u),hx+(tx-hx)*u,hy+(ty-hy)*u);c.stroke()
+  c.strokeStyle='#d9a25a';c.lineWidth=4;c.stroke();c.restore()
+ }
+ if(lensOn(T)){
+  const g=c.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.85)
+  g.addColorStop(0,'#ff203400');g.addColorStop(1,'#ff203480')
+  c.save();c.fillStyle=g;c.fillRect(0,0,W,H);c.restore()
+ }
+ if(!T.have.length)return
+ for(const h of heroes){
+  const x0=h.id?W-400:120,y0=104
+  T.have.forEach((id,i)=>{
+   const x=x0+i*44,sel=current(T,h)===id,active=id==='lentes'?T.lens[h.id]>0:id==='panuelo'?T.scarf[h.id]:false
+   c.save();c.translate(x+18,y0+18)
+   c.fillStyle=sel?'#ffc547':'#15112be6';c.strokeStyle=active?'#ff4d5e':'#f5ad40';c.lineWidth=active?4:2
+   c.beginPath();c.roundRect(-18,-18,36,36,8);c.fill();c.stroke()
+   icon(c,id,0,0,.62)
+   if(id==='lentes'&&T.lens[h.id]>0){c.fillStyle='#ff4d5e';c.fillRect(-16,14,32*T.lens[h.id]/LENS.on,3)}
+   c.restore()
+  })
+ }
+}
+export function icon(c,id,x,y,s){
+ c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';c.lineJoin='round'
+ if(id==='soga'){
+  c.strokeStyle='#1c1126';c.lineWidth=7;c.beginPath();c.arc(-3,2,11,0,7);c.stroke()
+  c.strokeStyle='#d9a25a';c.lineWidth=4;c.beginPath();c.arc(-3,2,11,0,7);c.stroke()
+  c.beginPath();c.moveTo(6,-6);c.lineTo(15,-15);c.stroke()
+  c.strokeStyle='#dfe6ee';c.lineWidth=3;c.beginPath();c.arc(15,-11,4,PI*1.2,PI*.3);c.stroke()
+ }else if(id==='lentes'){
+  c.fillStyle='#ff4d5e';c.strokeStyle='#1c1126';c.lineWidth=3
+  for(const sx of [-9,9]){c.beginPath();c.ellipse(sx,0,8,6,0,0,7);c.fill();c.stroke()}
+  c.beginPath();c.moveTo(-2,-1);c.lineTo(2,-1);c.stroke()
+ }else{
+  c.fillStyle='#8fe3ff';c.strokeStyle='#1c1126';c.lineWidth=3
+  c.beginPath();c.moveTo(-15,-6);c.quadraticCurveTo(0,-11,15,-6);c.lineTo(11,8);c.quadraticCurveTo(0,13,-11,8);c.closePath();c.fill();c.stroke()
+  c.beginPath();c.moveTo(-9,1);c.lineTo(9,1);c.stroke()
+ }
+ c.restore()
+}
