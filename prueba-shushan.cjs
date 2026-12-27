@@ -19,8 +19,25 @@ const read=file=>fs.readFileSync(file,'utf8')
     held.clear()
     for(const a of heroes){
      const keys=controls[a.id]
+     // Coleccionista: encerrado en la vitrina, golpear hasta salir.
+     if(a.glass){if(j%4===0)press.add(keys[4]);continue}
+     // Sombra y vitrinas: salir del recuadro o de la columna que va a caer.
+     const mk=foes.find(b=>b.leader&&b.hp>0&&b.mark&&(b.mark.shadow||b.mark.plan))
+     if(mk){
+      const m=mk.mark
+      if(m.shadow&&abs(a.x-m.x)<1.4&&abs(a.z-m.z)<1.4){held.add(keys[a.z>m.z?3:2]);held.add(keys[a.x>m.x?1:0]);continue}
+      const drop=m.plan&&m.plan[m.done]
+      if(drop&&drop.cols.some(x=>abs(a.x-x)<1.4)){const x=drop.cols.find(x=>abs(a.x-x)<1.4);held.add(keys[a.x>x?1:0]);continue}
+     }
+     // Inspectora: no quedarse delante del sello ni en la fila de las valijas.
+     const ins=foes.find(b=>b.leader==='INSPECTORA'&&b.hp>0&&(b.stamp||b.bag))
+     if(ins){
+      if(ins.bag&&abs(a.z-ins.bag.z)<1.1){held.add(keys[a.z>ins.bag.z?3:2]);continue}
+      // Se corre hacia el lado con más lugar (cerca del borde no hay escape).
+      if(ins.stamp&&abs(a.z-ins.z)<1.3&&(a.x-ins.x)*ins.dir>-.3&&(a.x-ins.x)*ins.dir<4.5){held.add(keys[ins.z<0?3:2]);continue}
+     }
      // Relojero: saltar la onda y la aguja; salir del camino al rebobinar.
-     const clock=foes.find(b=>b.leader==='RELOJERO'&&b.hp>0&&(b.clk||b.wave))
+     const clock=foes.find(b=>(b.leader==='RELOJERO'||b.clockMoves)&&b.hp>0&&(b.clk||b.wave))
      if(clock){
       const w=clock.wave
       if(w&&a.y===0&&abs(Math.hypot(a.x-w.x,(a.z-w.z)*1.6)-w.r)<1.1)press.add(keys[5])

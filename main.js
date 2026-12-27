@@ -1701,13 +1701,14 @@ let a=actor((j+step+wave)%4?4:6,j%2?7.18:4.38+(j%3)*.36,-2.7+(j>>1)*1.77)
 dress(a,step-4,false);outfit(a,j);a.cd=1+j*.12;foes.push(a);return}
 let a=actor((step===2&&j%2===0)||(step===1&&wave&&j%3===0)?6:4,step===3?(r()<.5?-7.2:7.2):step>=1&&j%3===1?7.15:3+j%4*1.23,-2+j%5);outfit(a,j);a.cd=.75+r();foes.push(a)}
 function say(s,d=1.6){msg=s;ttl=d}
-function pop(a,s,f=gold){
+import {impacto} from './impactos.js'
+function pop(a,s,f=gold,dir=1,kind,actor){
 let x=a.x*80+640,y=328+a.z*24-a.y*75,impact=['¡OY!','¡PÁF!','¡TAC!','¡PUM!'].includes(s)
 for(let o of fx)if(abs(o.x-x)<153&&o.t>.09){
 if(impact&&o.impact&&o.t>.555)return
 if(impact&&!o.impact)s=''
 else o.hide=true}
-fx.push({x,y,s,f,t:.6,impact})
+fx.push({x,y,s,f,t:.6,impact,dir,kind,actor})
 }
 const heavyKeys=['ShiftLeft','KeyQ','KeyU','NumpadEnter']
 let lens=1,pan=0,tilt=0,kickTime=-1,shock=0,sideHit=1,dust=[],lastThud=-1
@@ -1755,11 +1756,20 @@ let x=sin(j*7)*t*(120+j*4),y=cos(j*3)*t*28-4*t*(1-t)*(j%6)*14
 glow(x,y*.23,15+t*27,'#ffc27d54',c)
 rect(x,y,3+j%6,2+j%4,j%3?'#663423':'#ffe496')}
 c.restore()}}
-function hit(a,d,dir,force=.33){
+function hit(a,d,dir,force=.33,kind,actor){
 if(a.inv>0||a.hp<=0||a.fly||a===boss||a.caught)return
 if(a.leader&&a.mark&&(a.mark.shadow||a.mark.leap))return
 // JF-01: each act has a damage cap and the pause between acts does not hurt.
+if(a.glass)return
 if(a.actHp){d=capDamage(a,d);if(!d)return}
+// JF-06: al vaciarse la barra del Coleccionista queda tambaleando; dos golpes lo abren.
+if(a.finale!=null||(a.leader==='COLECCIONISTA'&&a.actHp&&a.act===2&&a.hp-d<=0)){
+ if(a.finale==null){a.finale=0;a.hp=1;a.mark=null;a.clk=null;a.wave=null;a.y=0;a.stun=0;notice='¡DOS GOLPES!';cue=time+4;pop(a,'¡DOS GOLPES!',gold);sound(262,.6,.16,'triangle',523);return}
+ if(a.inv>0)return
+ a.finale++;a.inv=.25;shake=.2;pop(a,a.finale===1?'¡UNO!':'¡DOS!',gold);sound(a.finale===1?392:523,.35,.16,'triangle',784)
+ if(a.finale<2){slowmo=.35;return}
+ slowmo=1.4;d=a.hp
+}
 if(clockKey(a,dir)){pop(a,'¡LA LLAVE!',gold);sound(700,.2,.1,'triangle',900)}
 if(a.antiochus&&dir===-a.dir&&(a.wind>0||a.dash>0||a.charge)){pop(a,'¡ESCUDO!',aqua);return}
 if(step<4&&a===chief&&(a.dash>0||a.wind>0)){pop(a,'¡BLOQUEO!',aqua);return}
@@ -1782,7 +1792,7 @@ if(a.i<4){
 else {
 if(pilot){a.bodyBlow=force<1&&!a.bodyBlow;a.hitDuration=a.stun;a.dir=-dir}
 score+=d*5;if(a.hp<=0){a.dead=pilot?.76:.48;a.vy=5;a.vx=dir*6}}
-pop(a,a.i<4?'¡OY!':['¡PÁF!','¡TAC!','¡PUM!'][~~(r()*3)],a.i<4?red:gold)
+pop(a,a.i<4?'¡OY!':['¡PÁF!','¡TAC!','¡PUM!'][~~(r()*3)],a.i<4?red:gold,dir,kind,actor)
 shake=.095;thud(a,dir,force>=1||a.hp<=0);sound(147,.105,.105,'triangle',33)}
 function drop(a){if(a.grip){a.grip.caught=false;a.grip.stun=.6;a.grip=null}}
 function near(a,b,x,z){return abs(a.x-b.x)<x&&abs(a.z-b.z)<z}
@@ -1834,7 +1844,8 @@ if(!special&&blocks(b,a)){
 }
 if(b.leader==='INSPECTORA'){
  const current=style(k,special)
- if(b.memory===current){pop(b,'¡BLOQUEO!',aqua);continue}
+ // JF-05: mientras tira del sello pegado no bloquea nada (es la ventana).
+ if(b.memory===current&&!(b.tired>0)){pop(b,'¡BLOQUEO!',aqua);continue}
  if(!b.inv)b.memory=current
 }
 if(b===chief&&step>=4){
@@ -1854,11 +1865,11 @@ if(k===5){b.vy=8.1;b.vx=a.dir*2;b.stun=.82;a.follow=.64}
 else{b.vy=-13;b.stun=.53}}
 continue}
 if(pilot&&b.partner!==undefined&&b.partner!==a.id&&time-b.contact<.85){
- hit(b,24,a.dir,.38);score+=300;duo=time+1
+ hit(b,24,a.dir,.38,k,a.i);score+=300;duo=time+1
 }
 if(pilot){b.partner=a.id;b.contact=time}
 const kit=pilot&&kits[a.i]
-if(kit)hit(b,special?kit.power:k===2?kit.kick:kit.jab,b.x>a.x?1:-1,special?1.55:k===2?kit.shove:kit.push)
+if(kit)hit(b,special?kit.power:k===2?kit.kick:kit.jab,b.x>a.x?1:-1,special?1.55:k===2?kit.shove:kit.push,k,a.i)
 else hit(b,special?[60,72,49,42][a.i]:[18,15,13,16][a.i]+(k===2?14:0),b.x>a.x?1:-1,k>=2?1.55:.25)
 if(special&&b!==chief&&!b.dead){
 if(a.i===0)b.vy=7
@@ -1873,6 +1884,9 @@ let [l,h,u,b,z,x,v,m]=controls[a.id],dx=+held.has(h)-held.has(l),dz=+held.has(b)
 a.mp=min(100,a.mp+d*5);a.chain-=d
 collect(a)
 a.dodge=max(0,(a.dodge||0)-d)
+// JF-06: encerrado en la vitrina; sale con cinco golpes o con uno del compañero.
+if(a.glass){a.vx=a.atk=a.walk=0;a.stun=0;if(press.has(z)){a.glass.left--;sound(900,.08,.08,'square',1200);if(a.glass.left<=0){a.glass=null;a.inv=.8;pop(a,'¡LIBRE!',aqua)}}return}
+if(press.has(z))for(const o of heroes)if(o!==a&&o.glass&&abs(o.x-a.x)<1.8&&abs(o.z-a.z)<1){o.glass=null;o.inv=.8;pop(o,'¡LIBRE!',aqua)}
 if(a.stun>0)return
 a.follow=max(0,(a.follow||0)-d)
 a.heavy=press.has(heavyKeys[a.id])?.21:max(0,(a.heavy||0)-d)
@@ -1890,7 +1904,10 @@ if(press.has(v)||press.has(z)||a.hold<=0){
 drop(a);a.buffer=0
 if(press.has(z)&&!boss){
 a.len=.38;a.atk=.255;a.kind=3;a.cd=.31
-for(let q of foes)if(q!==e&&q!==chief&&q.hp>0&&near(q,e,5,1.4)&&(q.x-e.x)*a.dir>-.5)hit(q,40,a.dir,1.4)
+for(let q of foes)if(q!==e&&q!==chief&&q.hp>0&&near(q,e,5,1.4)&&(q.x-e.x)*a.dir>-.5){
+ // JF-02: un guardia lanzado de frente le baja el escudo a Antíoco.
+ if(q.antiochus&&q.actHp&&!(q.pause>0)&&!(q.tired>0)){q.charge=null;q.wind=q.dash=0;q.tired=2.4;pop(q,'¡SIN ESCUDO!',gold)}
+ hit(q,40,a.dir,1.4)}
 hit(e,100,a.dir,1.6);e.vy=6;pop(a,'¡BOLOS!',aqua);return}
 e.fly=.68;e.from=e.x;e.depth=e.z;e.target=boss?.x??e.x;e.stun=1;a.cd=.38;a.kind=3;a.len=.38;a.atk=.255
 sound(120,.55,.17,'sawtooth',800)
@@ -1952,8 +1969,10 @@ if(a.stun>0&&!a.leader)return
 let target=heroes.filter(b=>b.hp>0).sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z))[0]
 if(!target)return
 if(a.antiochus&&a.actHp){if(bossTimers(a,d))return;const run=moveAntiochus(a,target,d,heroes,hit);if(run==='crash'){shake=.3;sound(140,.5,.2,'sawtooth',60);pop(a,'¡CHOCÓ CONTRA LA COLUMNA!',gold)}if(run)return}
-if(a.leader==='RELOJERO'&&a.actHp){if(bossTimers(a,d))return;const run=moveClock(a,target,d,heroes,hit);if(run==='unwound'){pop(a,'¡SIN CUERDA!',gold);sound(180,.5,.16,'square',90)}if(run||a.stun>0)return}
-else if(a.leader&&(bossTimers(a,d)||(a.act?movePrefect(a,target,d,heroes,hit):moveBoss(a,target,d,heroes,hit))||a.stun>0))return
+if(a.leader==='COLECCIONISTA'&&a.actHp){if(a.finale!=null){a.walk=.4*sin(time*9);a.vx=a.wind=a.atk=0;return}if(bossTimers(a,d))return;if(moveCollector(a,target,d,heroes,hit,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.8,1.6,0][j%3];e.uniform=310;e.masked=true}pop(a,'¡LOS DOBLES!',gold)})||a.stun>0)return}
+else if(a.leader==='INSPECTORA'&&a.actHp){if(bossTimers(a,d))return;if(moveInspector(a,target,d,heroes,hit,foes,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.6,1.4][j%2];e.uniform=220}pop(a,'¡INSPECTORES!',gold)})||a.stun>0)return}
+else if(a.leader==='RELOJERO'&&a.actHp){if(bossTimers(a,d))return;const run=moveClock(a,target,d,heroes,hit);if(run==='unwound'){pop(a,'¡SIN CUERDA!',gold);sound(180,.5,.16,'square',90)}if(run||a.stun>0)return}
+else if(a.leader&&((()=>{const o=prefectTag(a,heroes,d);if(o){pop(o,'«YO ME QUEDO EN SU LUGAR»',aqua);sound(660,.3,.12,'triangle',880)}})(),bossTimers(a,d)||(a.act?movePrefect(a,target,d,heroes,hit):moveBoss(a,target,d,heroes,hit))||a.stun>0))return
 // JF-01: while a boss marks the floor, the escort holds back.
 if(!a.leader&&marking(foes)&&!(a.wind>0)&&!(a.atk>0)&&!(a.dash>0)){a.walk=0;return}
 if(a.troop&&moveTroop(a,target,d,troopEnv))return
@@ -2254,14 +2273,14 @@ let art2,drawBorem,leonMode='ready',pick=0,chapter=0,travel=0,crown=3
 let focus=0,hazard=null,curse=3,recoil=0,jars=[],nextStrike=0,duo=0,opening=0
 // Guards arrive in three hordes; the last one brings a captain who cannot be thrown.
 const hordes=3
-let horde=1,ward=0,notice='',cue=0
+let horde=1,ward=0,notice='',cue=0,slowmo=0
 import {drawPlaza,drawBasket} from './shushan.js'
 import {drawCourier,drawSweep} from './mensaje.js'
 import {drawSeal} from './sello.js'
 import {drawClock} from './reloj.js'
 import {drawCarts,cell as cartCell} from './carros.js'
 import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
-import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker} from './jefes.js'
+import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker,moveInspector,inspectorMarker,moveCollector,glassMarker,prefectTag,tagMarker} from './jefes.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
 import {enlist,moveTroop,moveShots,blocks,drawThreat,drawGear,drawShot,drawEcho,echoAlpha} from './tropas.js'
@@ -2732,6 +2751,8 @@ function plagueOver(){
 function leonFrame(d){
  if(leonMode==='live'){
   time+=d;age+=d;music()
+  // JF-06: cámara lenta en el remate del Coleccionista.
+  if(slowmo>0){slowmo-=d;d*=.35}
   if(freeze>0&&!press.size)freeze-=d;else tick(d)
   // Keep a small gap for the illustrated silhouettes in the same lane.
   for(const hero of heroes)if(hero.hp>0)for(const guard of foes){
@@ -2784,6 +2805,8 @@ function leonFrame(d){
  for(const e of foes)if(e.mark&&e.hp>0)(e.mark.plan?prefectMarker:marker)(c,e.mark)
  for(const e of foes)if(e.antiochus&&e.charge&&e.hp>0)antiochusMarker(c,e,X,Y)
  for(const e of foes)if(e.leader==='RELOJERO'&&e.actHp&&e.hp>0)clockMarker(c,e,X,Y)
+ for(const e of foes)if(e.leader==='INSPECTORA'&&e.actHp&&e.hp>0)inspectorMarker(c,e,X,Y)
+ for(const e of foes)if(e.leader==='COLECCIONISTA'&&e.act===2&&e.hp>0&&e.finale==null)clockMarker(c,e,X,Y)
  for(const e of foes)if(e.antiochus&&e.wind>0&&e.hp>0&&!e.actHp){
   const x=X(e),y=Y(e)
   bar(x,y-26,e.dir*373,52,'#d72848aa')
@@ -2890,15 +2913,14 @@ function leonFrame(d){
  }
  for(let b of fx)if(b.impact&&!b.hide)local(640+(b.x-640)*74/80,b.y+57,0,()=>{
   c.globalAlpha=min(1,b.t*4)
-  if(b.t>.49){
-   c.translate(heroes[0].dir*10,6);c.scale(b.t*.62,b.t*.62)
-   path('M0 -57L8 -15 33 -39 16 -6 58 -2 16 6 30 31 3 15 -20 44 -13 10 -55 20 -18 -4 -40 -32 -6 -17Z',gold,3,'#dc4512')
-   oval(0,0,12,12,white)
-  }
-  txt(b.s,0,-107+95*b.t,30,white,'center','A',5)
+  impacto(c,b)
+  const label=['¡PÁF!','¡TAC!','¡PUM!'][b.kind]
+  if(b.s)txt(label||b.s,0,-67-84*(.6-b.t),b.kind===2?36:28,b.kind===2?gold:white,'center','A',5)
  })
  c.restore()
  if(chapter===2&&hazard)plagueOver()
+ for(const h of heroes)if(h.glass&&h.hp>0)glassMarker(c,h,X,Y)
+ for(const e of foes)if(e.leader==='PREFECTO'&&e.act===2&&e.tag!=null&&e.hp>0&&heroes[e.tag]&&heroes[e.tag].hp>0)tagMarker(c,heroes[e.tag],X,Y,time)
  if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt,true)
  if(!chapter&&!travel)foreground()
  for(const a of heroes)if(a.grip){
@@ -2945,7 +2967,7 @@ function leonFrame(d){
  let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?'¡SALTÁ O SALÍ DE LA FRANJA!':ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
  const leader=foes.find(e=>e.leader&&e.hp>0)
  if(leader){
-  const action=leader.pause>0?'ACTO '+(leader.act+1)+' / 3':leader.tired>0?(leader.leader==='RELOJERO'?'¡SIN CUERDA! PEGALE EN LA LLAVE':'¡AHORA, EL COMBO!'):leader.clk?(leader.clk.kind==='needle'?'¡SALTÁ LA AGUJA!':leader.clk.kind==='rewind'?'¡SALÍ DEL CAMINO!':'¡SALÍ DEL RECUADRO!'):leader.wave?'¡SALTÁ LA ONDA!':leader.mark?(leader.mark.leap?'¡SALÍ DEL RECUADRO!':leader.mark.shadow?'¡SALÍ DE LA SOMBRA!':'¡MOVETE DE COSTADO!'):
+  const action=leader.pause>0?'ACTO '+(leader.act+1)+' / 3':leader.finale!=null?'¡DOS GOLPES!':leader.tired>0?(leader.leader==='RELOJERO'?'¡SIN CUERDA! PEGALE EN LA LLAVE':leader.leader==='INSPECTORA'?'¡SELLO PEGADO! ¡AHORA!':'¡AHORA, EL COMBO!'):leader.stamp?(leader.bag&&leader.bag.t<1?'¡SALÍ DE LA FILA DE LAS VALIJAS!':'¡SALÍ DEL SELLO!'):leader.clk?(leader.clk.kind==='needle'?'¡SALTÁ LA AGUJA!':leader.clk.kind==='rewind'?'¡SALÍ DEL CAMINO!':'¡SALÍ DEL RECUADRO!'):leader.wave?'¡SALTÁ LA ONDA!':leader.mark?(leader.mark.leap?'¡SALÍ DEL RECUADRO!':leader.mark.shadow?'¡SALÍ DE LA SOMBRA!':'¡MOVETE DE COSTADO!'):
    leader.memory?'BLOQUEA '+leader.memory:leader.phase?'FASE '+leader.phase+' / 3':leader.actHp?'ACTO '+(leader.act+1)+' / 3':''
   hint=leader.leader+(action?'   ·   '+action:'')
   bar(468,136,344,11,ink);bar(471,139,338*leader.hp/leader.total,5,red)
