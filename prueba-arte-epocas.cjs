@@ -16,14 +16,17 @@ const out=process.env.PROOF
     return draw.call(this,image,...args)
    }
   })
-  for(const [j,era] of ['judea','roma','jerusalen','presente','grieta'].entries()){
-   await page.goto('https://demo.test/?start='+j+'#'+era)
-   await page.waitForFunction(()=>[...document.images].every(i=>i.naturalWidth))
+  await page.goto('https://demo.test/')
+  await page.waitForFunction(()=>[...document.images].every(i=>i.naturalWidth))
+  for(const prefix of ['','practica-'])for(const [j,era] of ['judea','roma','jerusalen','presente','grieta'].entries()){
+   const name=prefix+era
+   await page.goto('https://demo.test/#'+name)
+   await page.waitForTimeout(120)
    await page.keyboard.press('2')
-   await page.waitForFunction(id=>window.scene===id,'fondo'+(7+3*j))
-   await page.waitForTimeout(950)
-   if(out)await page.screenshot({path:out+'/'+era+'.jpg',quality:90})
-   console.log(era,'OK')
+   await page.waitForFunction(id=>window.scene===id,'fondo'+(7+3*j+(prefix?2:0)))
+   await page.waitForTimeout(prefix?2800:950)
+   if(out)await page.screenshot({path:out+'/'+name+'.jpg',quality:90})
+   console.log(name,'OK')
   }
   const {outputFiles}=require('esbuild').buildSync({stdin:{contents:`
    export {drawGuard,drawFlight} from './borem2d.js'
