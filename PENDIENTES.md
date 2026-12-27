@@ -16,7 +16,7 @@ Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas q
 - [x] **SH-02 · Shushán jugable.** Tres zonas en [v0.8](SHUSHAN.md), con [pruebas](prueba-shushan.cjs) y [capturas](evidencia/shushan/).
 - [ ] [en curso: ChatGPT con Layer] **PJ-01 · Silueta y espera.** Hoy los dos comparten casi el mismo torso, saco y piernas, y esperan con la misma guardia muy abierta. Dibujar una espera propia para cada uno, con los pies al ancho de los hombros, y separar las siluetas: Bórem ancho y macizo, Shlomi alto y delgado, apoyado en el bastón. Pedido con medidas en [este issue](https://github.com/gavainas/rabbis-in-time/issues/6). Claude conecta las hojas cuando estén. La tarea nocturna no la toma.
 
-- [x] **NIV-01 · Campaña completa y arte provisorio señalado.** Las 22 zonas se juegan de punta a punta. Desde Shushán aparece en pantalla «ENEMIGOS PROVISORIOS». Estado de cada zona en [NIVELES.md](NIVELES.md#campana).
+- [x] **NIV-01 · Campaña completa y arte provisorio señalado.** Las 22 zonas se juegan de punta a punta. En Shushán aparece en pantalla «ENEMIGOS PROVISORIOS». Estado de cada zona en [NIVELES.md](NIVELES.md#campana).
 - [x] **PU-01 · ¿A quién le entregás el mensaje?** Primer desafío temático (Purim) jugable en las Calles de Shushán, según [DESAFIOS-TEMATICOS.md](DESAFIOS-TEMATICOS.md): farol, sombra en la pared, dobles que se disuelven sin quitar vida, pista tras dos errores y una sola entrega aunque pulsen los dos a la vez. Los jugadores automáticos de `prueba-egipto.cjs` y `prueba-shushan.cjs` lo resuelven. [Prueba](evidencia/2026-12-23/mensaje.cjs).
 - [x] **PU-02 · Hamán y la sombra.** En el patio del palacio, Hamán lleva la misma máscara, color, tamaño y barra que sus dobles y aparece en un lugar al azar. La luz barre la pared y solo él proyecta sombra, con la corona alta. Al golpearlo se descubre: recupera su color y su cartel. [Prueba](evidencia/2026-12-23/patio.cjs) · [captura](evidencia/2026-12-23/PU-02-patio.jpg).
 - [x] **JA-01 · El sello.** Desafío de Janucá en La Ventana: cuatro vasijas, solo una con el sello intacto; mirarla de cerca, llevarla a la lámpara. [Prueba](evidencia/2026-12-23/sello.cjs) · [capturas](evidencia/2026-12-23/JA-01-sello.jpg).
@@ -32,6 +32,7 @@ Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas q
 - [x] **ART-01 · Fondos ilustrados.** Integrados los 18 escenarios en [arte/fondos](arte/fondos). [Capturas](evidencia/epocas/fondos.jpg). Evitar regenerar las piezas existentes.
 - [en curso: ChatGPT manual con Layer] **ART-02 · Enemigos por época.** Hojas de guardia, golpe y reacción para los guardias de Hamán, soldados seléucidas, legionarios, guardias medievales, inspectores y la escolta del Coleccionista, y los seis jefes, con el mismo formato que `arte/guardia.png` y `arte/reaccion.png`. Para ChatGPT con Layer. La tarea nocturna no la toma.
   - Avance de ART-02. Seis láminas de concepto de 1536 × 1024 en Layer, conjunto `Rabbis in Time · ART-02 · Enemigos y jefes`. Una por pareja de enemigo y jefe en Shushán (Hamán), Judea (Antíoco), Roma (Prefecto), Jerusalén (Relojero), presente (Inspectora) y La Grieta (Coleccionista). No regenerar en la tarea diaria. Faltan revisión visual, hojas animadas e integración. Los fondos siguen en ART-01.
+  - Judea a La Grieta · [Reparto](evidencia/art-02/reparto.jpg) y [poses](evidencia/art-02/acciones.webp) en revisión. Cinco tropas y cinco jefes dibujados en Canvas en `rivales.js`. Probar con `node prueba-arte-epocas.cjs` tras compilar. Las hojas ilustradas siguen pendientes.
   - Shushán · [Vestuario en combate](evidencia/art-02/calles.jpg) y [poses](evidencia/art-02/poses.jpg). Túnica, coraza, pantalones y botas sobre las poses de Egipto. Hamán despliega un manto después del primer daño. Probar con `node prueba-mascaras.cjs` después de compilar. Quedan pendientes cuerpos y animaciones propias.
   - Armas que ya usa el juego (ENE-01) y que la silueta debe mostrar: lanza larga, escudo rectangular, alabarda, multas en la mano y doble traslúcido. Conviene dibujar el arma en la hoja; hoy la superpone `drawGear` en `tropas.js`.
   - Para las hojas de los jefes: poses, alturas y formato propuestos en [JEFES.md](JEFES.md#arte--guía-para-art-02), a la espera de Gabriel. Partir de los conceptos de Layer.
@@ -70,11 +71,11 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 |---|---|---|
 | Egipto | Jugable, en revisión | Cerrar el recorrido y definir la salida del Mar Rojo |
 | Shushán | Tres zonas jugables | Arte provisorio. Avanzar hacia Judea tras vencer a Hamán |
-| Judea | [Tres zonas jugables](JUDEA.md) | Arte provisorio. Avanzar hacia Roma tras vencer a Antíoco |
-| Roma | [Tres zonas jugables](EPOCAS.md) | Arte propio del jefe pendiente · Prefecto |
-| Jerusalén | [Tres zonas jugables](EPOCAS.md) | Arte propio del jefe pendiente · Relojero |
-| Terminal | [Tres zonas jugables](EPOCAS.md) | Arte propio del jefe pendiente · Inspectora |
-| La Grieta | [Tres zonas jugables](EPOCAS.md) | Arte propio del jefe pendiente · Coleccionista |
+| Judea | [Tres zonas jugables](JUDEA.md) | Revisar dibujos articulados de Antíoco y los lanceros |
+| Roma | [Tres zonas jugables](EPOCAS.md) | Revisar dibujo articulado de Prefecto |
+| Jerusalén | [Tres zonas jugables](EPOCAS.md) | Revisar dibujo articulado de Relojero |
+| Terminal | [Tres zonas jugables](EPOCAS.md) | Revisar dibujo articulado de Inspectora |
+| La Grieta | [Tres zonas jugables](EPOCAS.md) | Revisar dibujo articulado de Coleccionista |
 
 - [x] **CAM-01 · Identidad.** Decisión de Gabriel (24/12): el juego se llama **Rabbis in Time**. No se usa «Rabbids», que es marca registrada de Ubisoft. Ya era el título en el selector, la pestaña y la descarga; solo se corrigió este archivo, que lo nombraba mal.
 - [ ] [en curso: Gabriel, en espera] **EG-14 · Alcance de Egipto.** Por ahora Egipto queda con muelle, mercado, palacio y Mar Rojo (Gabriel, 24/12); se retoma más adelante. Comparar el guion con muelle, mercado, palacio y Mar Rojo. Acordar si esas cuatro zonas completan el nivel, la duración objetivo, cómo se enseña el lanzamiento contra el faraón y qué escena conecta con Shushán.

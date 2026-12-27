@@ -1988,8 +1988,8 @@ if(a.stun>0&&!a.leader)return
 let target=heroes.filter(b=>b.hp>0).sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z))[0]
 if(!target)return
 if(a.antiochus&&a.actHp){if(bossTimers(a,d))return;const run=moveAntiochus(a,target,d,heroes,hit);if(run==='crash'){shake=.3;sound(140,.5,.2,'sawtooth',60);pop(a,'¡CHOCÓ CONTRA LA COLUMNA!',gold)}if(run)return}
-if(a.leader==='COLECCIONISTA'&&a.actHp){if(a.finale!=null){a.walk=.4*sin(time*9);a.vx=a.wind=a.atk=0;return}if(bossTimers(a,d))return;if(moveCollector(a,target,d,heroes,hit,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.8,1.6,0][j%3];e.uniform=310;e.masked=true}pop(a,'¡LOS DOBLES!',gold)})||a.stun>0)return}
-else if(a.leader==='INSPECTORA'&&a.actHp){if(bossTimers(a,d))return;if(moveInspector(a,target,d,heroes,hit,foes,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.6,1.4][j%2];e.uniform=220}pop(a,'¡INSPECTORES!',gold)})||a.stun>0)return}
+if(a.leader==='COLECCIONISTA'&&a.actHp){if(a.finale!=null){a.walk=.4*sin(time*9);a.vx=a.wind=a.atk=0;return}if(bossTimers(a,d))return;if(moveCollector(a,target,d,heroes,hit,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.8,1.6,0][j%3];e.era='grieta';e.masked=true}pop(a,'¡LOS DOBLES!',gold)})||a.stun>0)return}
+else if(a.leader==='INSPECTORA'&&a.actHp){if(bossTimers(a,d))return;if(moveInspector(a,target,d,heroes,hit,foes,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.6,1.4][j%2];e.era='presente'}pop(a,'¡INSPECTORES!',gold)})||a.stun>0)return}
 else if(a.leader==='RELOJERO'&&a.actHp){if(bossTimers(a,d))return;const run=moveClock(a,target,d,heroes,hit);if(run==='unwound'){pop(a,'¡SIN CUERDA!',gold);sound(180,.5,.16,'square',90)}if(run||a.stun>0)return}
 else if(a.leader&&((()=>{const o=prefectTag(a,heroes,d);if(o){pop(o,'«YO ME QUEDO EN SU LUGAR»',aqua);sound(660,.3,.12,'triangle',880)}})(),bossTimers(a,d)||(a.act?movePrefect(a,target,d,heroes,hit):moveBoss(a,target,d,heroes,hit))||a.stun>0))return
 // JF-01: while a boss marks the floor, the escort holds back.
@@ -2934,16 +2934,12 @@ function leonFrame(d){
    if(!(b.i===1?shlomi(c,b,time):b.i?drawGuard(c,b,time):drawBorem(b,time)))fighter(b,time)
    drawGear(c,b,time)
    if(b.unmaskedAt!=null)drawShards(c,b.dir,time-b.unmaskedAt,b.courtMask)
-   if(b.antiochus&&b.hp>0){
-    const x=b.dir*(b.wind>0||b.dash>0?61:30)
-    oval(x,-86,31,48,ink);oval(x,-86,27,44,gold)
-    oval(x,-86,22,38,'#802237');oval(x,-86,10,16,gold)
-   }
    c.restore()
    if(b.i>=4&&b.hp>0&&!(b.vanish>0)){
     // PU-02: a masked Hamán shows a double's bar until he is hit.
     const boss=b.captain&&!(b.haman&&!b.revelado)
     if(boss)c.translate(0,-36)
+    if(b.leader||b.antiochus)c.translate(0,-28)
     bar(-28,-221,56,7,ink);bar(-26,-219,52*(b.haman&&!b.revelado?1:min(1,b.hp/(b.total||72))),3,boss?gold:red)
     if(b.haman&&b.revelado>0||b.antiochus)txt(b.antiochus?'ANTÍOCO':'HAMÁN',0,-236,16,b.haman?gold:white,'center','B',4)
     // EG-06: the warning badge fills up as the swing approaches and turns red
@@ -3036,8 +3032,8 @@ function leonFrame(d){
  const label=chapter===2?['¡LIBRES!','OSCURIDAD','LANGOSTAS','GRANIZO'][crown]:places[chapter]
  plaque(421,10,438,76,night,gold)
  txt(label,640,33,28,gold)
- // Enemy art still uses the Egyptian guard silhouettes.
- if(chapter>=plazaIndex&&!travel){
+ // Shushan still uses the original Egyptian guard poses.
+ if(chapter>=plazaIndex&&chapter<=courtIndex&&!travel){
   c.save();c.globalAlpha=.85
   bar(W-201,H-84,187,26,'#0b0e29c0')
   txt('ENEMIGOS PROVISORIOS',W-108,H-71,14,'#ffdb69','center','B')

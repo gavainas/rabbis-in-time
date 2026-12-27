@@ -4,7 +4,7 @@
 
 **León de Judá · v0.11** · [Roma al final](EPOCAS.md) · [Judea](JUDEA.md) · [Shushán](SHUSHAN.md) · [Descargar v0.7](https://github.com/gavainas/rabbis-in-time/raw/refs/heads/main/Jugar-Leon.zip) · [Controles](Egipto-v06.md) · [Pendientes](PENDIENTES.md) · [Campaña 3D](#original)
 
-La campaña se juega **de punta a punta en 22 zonas y siete épocas**, del Muelle del Nilo al Lado B. Desde Shushán, los enemigos son provisorios y el juego lo avisa en pantalla. Ver [toda la campaña y estado del arte](#campana). La tabla de abajo detalla Egipto; elegí una fila para abrir su checklist.
+La campaña se juega **de punta a punta en 22 zonas y siete épocas**, del Muelle del Nilo al Lado B. Shushán mantiene el aviso de poses provisorias. De Judea a La Grieta hay diseños articulados en revisión. Ver [toda la campaña y estado del arte](#campana). La tabla de abajo detalla Egipto; elegí una fila para abrir su checklist.
 
 | Zona | Qué hay que hacer | Ya está en la demo | Falta revisar |
 |---|---|---|---|
@@ -98,26 +98,28 @@ Recorrido completo de la v0.11. Las 22 zonas tienen fondos ilustrados. Los enemi
 | 05 | Shushán | Calles de Shushán | 3 oleadas y desafío del mensaje (farol y sombra) | Definitivo | Vestuario persa · poses de Egipto |
 | 06 | Shushán | La puerta del rey | Canastas, dobles | Definitivo | Vestuario persa · poses de Egipto |
 | 07 | Shushán | Patio del palacio | Hamán, tres máscaras, matraca, suertes y sombra con corona | Definitivo | [Tres máscaras y manto](evidencia/art-02/poses.jpg) · poses de Egipto |
-| 08 | Judea | Los olivos | 2 oleadas con lanceros | Definitivo | Provisorio |
-| 09 | Judea | La ventana | 2 oleadas con lanceros y desafío del sello (aceite) | Definitivo | Provisorio |
-| 10 | Judea | Atrio de Judea | Antíoco en tres actos (JF-02) | Definitivo | Provisorio |
-| 11 | Roma | Vía Apia | 2 oleadas con legionarios | Definitivo | Provisorio |
-| 12 | Roma | Los arcos | 2 oleadas con legionarios | Definitivo | Provisorio |
-| 13 | Roma | La arena | Prefecto en tres actos (JF-01) | Definitivo | Provisorio |
-| 14 | Jerusalén | La muralla | 2 oleadas con alabarderos | Definitivo | Provisorio |
-| 15 | Jerusalén | El taller | 2 oleadas con alabarderos y desafío del reloj (ruedas encadenadas) | Definitivo | Provisorio |
-| 16 | Jerusalén | Torre del reloj | Relojero en tres actos (JF-04) | Definitivo | Provisorio |
-| 17 | Presente | Montevideo | 2 oleadas con inspectores | Definitivo | Provisorio |
-| 18 | Presente | La terminal | 2 oleadas con inspectores | Definitivo | Provisorio |
-| 19 | Presente | Andén 04 | Inspectora en tres actos (JF-05) | Definitivo | Provisorio |
-| 20 | La Grieta | Los recuerdos | 2 oleadas con ecos | Definitivo | Provisorio |
-| 21 | La Grieta | La vitrina | 2 oleadas con rivales de varias épocas | Definitivo | Provisorio |
-| 22 | La Grieta | El lado B | Coleccionista en tres actos, remate de dos golpes (JF-06) y epílogo | Definitivo | Provisorio |
+| 08 | Judea | Los olivos | 2 oleadas con lanceros | Definitivo | [Lancero](evidencia/art-02/judea.jpg) · en revisión |
+| 09 | Judea | La ventana | 2 oleadas con lanceros y desafío del sello (aceite) | Definitivo | [Lancero](evidencia/art-02/reparto.jpg) · en revisión |
+| 10 | Judea | Atrio de Judea | Antíoco en tres actos (JF-02) | Definitivo | [Antíoco](evidencia/art-02/practica-judea.jpg) · en revisión |
+| 11 | Roma | Vía Apia | 2 oleadas con legionarios | Definitivo | [Legionario](evidencia/art-02/roma.jpg) · en revisión |
+| 12 | Roma | Los arcos | 2 oleadas con legionarios | Definitivo | [Legionario](evidencia/art-02/reparto.jpg) · en revisión |
+| 13 | Roma | La arena | Prefecto en tres actos (JF-01) | Definitivo | [Prefecto](evidencia/art-02/practica-roma.jpg) · en revisión |
+| 14 | Jerusalén | La muralla | 2 oleadas con alabarderos | Definitivo | [Alabardero](evidencia/art-02/jerusalen.jpg) · en revisión |
+| 15 | Jerusalén | El taller | 2 oleadas con alabarderos y desafío del reloj (ruedas encadenadas) | Definitivo | [Alabardero](evidencia/art-02/reparto.jpg) · en revisión |
+| 16 | Jerusalén | Torre del reloj | Relojero en tres actos (JF-04) | Definitivo | [Relojero](evidencia/art-02/practica-jerusalen.jpg) · en revisión |
+| 17 | Presente | Montevideo | 2 oleadas con inspectores | Definitivo | [Inspector](evidencia/art-02/presente.jpg) · en revisión |
+| 18 | Presente | La terminal | 2 oleadas con inspectores | Definitivo | [Inspector](evidencia/art-02/reparto.jpg) · en revisión |
+| 19 | Presente | Andén 04 | Inspectora en tres actos (JF-05) | Definitivo | [Inspectora](evidencia/art-02/practica-presente.jpg) · en revisión |
+| 20 | La Grieta | Los recuerdos | 2 oleadas con ecos | Definitivo | [Eco](evidencia/art-02/grieta.jpg) · en revisión |
+| 21 | La Grieta | La vitrina | 2 oleadas con rivales de varias épocas | Definitivo | [Tropas mixtas](evidencia/art-02/reparto.jpg) · en revisión |
+| 22 | La Grieta | El lado B | Coleccionista en tres actos, remate de dos golpes (JF-06) y epílogo | Definitivo | [Coleccionista](evidencia/art-02/practica-grieta.jpg) · en revisión |
 
 - [x] Las 22 zonas se encadenan sin cortes: el recorrido automático (`node prueba-egipto.cjs`) llega al final con Bórem, Shlomi y en cooperativo, sin derrotas.
-- [x] Aviso de enemigos provisorios en las zonas 05 a 22.
+- [x] Aviso de enemigos provisorios en las zonas 05 a 07.
 - [x] **ART-01** · Fondos ilustrados para Shushán, Judea, Roma, Jerusalén, el presente y La Grieta (18 zonas), en el estilo de Egipto v0.6.2.
-- [ ] **Falta · arte** · Enemigos propios por época: guardias de Hamán, soldados seléucidas, legionarios, guardias medievales, inspectores y escolta del Coleccionista, y los cinco jefes.
+- [ ] **Falta · arte** · Enemigos propios por época: guardias de Hamán, soldados seléucidas, legionarios, guardias medievales, inspectores y escolta del Coleccionista, y los seis jefes.
+
+- [ ] **ART-02 en revisión · 27/12/2026** · [Diez diseños](evidencia/art-02/reparto.jpg) y [muestra de poses](evidencia/art-02/acciones.webp) en la revisión b0e50a5. La muestra sincroniza los estados para comparar dibujos. Las capturas de cada época corresponden al juego. Faltan las hojas ilustradas definitivas.
 
 <a id="pruebas"></a>
 ## Pruebas de toda la demo
