@@ -22,7 +22,7 @@ export function mandos(ui,input,held,keys,getMode,hasGrip){
  const pad=document.createElement('div');pad.id='pad'
  document.body.append(pad)
  const [l,r,u,d,z,x,g,v]=keys
- for(const group of [[['▲',u],['◀',l],['▼',d],['▶',r]],[['Saltar',x],['Agarrar',g],['Pausa','Escape'],['Golpe',z],['Poder',v],['Reiniciar','KeyR']]]){
+ for(const group of [[['▲',u],['◀',l],['▼',d],['▶',r]],[['Saltar',x],['Agarrar',g],['Pausa','Escape'],['Golpe',z],['Poder',v],['Reiniciar','KeyR'],['Objeto','KeyB']]]){
   const section=document.createElement('section');pad.append(section)
   for(const [label,key] of group){
    const btn=document.createElement('button')
