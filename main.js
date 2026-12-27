@@ -2485,6 +2485,11 @@ function persianGroup(){
 }
 const starts=[0,plazaIndex,oliveIndex,...erasFinales.map((_,i)=>first+i*3)]
 const startNames=['EGIPTO','SHUSHÁN','JUDEA',...erasFinales.map(e=>e.name)]
+// Modo «Solo jefes» (tecla 6 en el selector): encadena las siete peleas de jefe, del
+// faraón al Coleccionista, salteando las zonas de paso y la primera oleada.
+let bossRun=false
+const bossZones=()=>[2,courtIndex,templeIndex,first+2,first+5,first+8,finalZone]
+const nextZone=i=>bossRun?(bossZones().find(z=>z>i)??finalZone):i+1
 const hashes=['egipto','shushan','judea',...erasFinales.map(e=>e.id)]
 let startAt=Math.max(0,hashes.indexOf(location.hash.slice(1)))
 const places=['MUELLE DEL NILO','EL MERCADO','EL FARAÓN','MAR ROJO',...districts,'LOS OLIVOS','LA VENTANA','ATRIO DE JUDEA',...erasFinales.flatMap(e=>e.areas)]
@@ -2526,6 +2531,8 @@ function enterEgypt(index){
  }
  if(index===1)jars=[{x:-6,z:2},{x:5,z:-2.8,power:true}]
  enlistTroops()
+ // Solo jefes: la primera oleada no cuenta, el jefe llega enseguida.
+ if(bossRun&&index!==courtIndex&&index!==2&&wavesHere()>1)for(const e of foes){e.hp=0;e.dead=.001}
 }
 function reinforce(){
  horde++
@@ -2571,7 +2578,7 @@ function advanceEgypt(d){
  }
  if(chapter===2){
   recoil-=d
-  if(!crown){if(recoil<=0)enterEgypt(3);return}
+  if(!crown){if(recoil<=0)enterEgypt(nextZone(2));return}
   if(foes.length<n+2){spawn(0);const a=foes.at(-1);a.x=alive[0].x>0?-7:7;a.z=alive[0].z}
   curse-=d
   if(curse<=0&&!hazard){
@@ -2624,7 +2631,7 @@ function advanceEgypt(d){
  if(!travel&&!alive.some(a=>a.x>1&&held.has(controls[a.id][1])))return
  travel+=d*695
  for(const a of alive){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
- if(travel>=1280)enterEgypt(chapter+1)
+ if(travel>=1280)enterEgypt(nextZone(chapter))
 }
 function leonInput(k){
  if([...document.images].some(img=>!img.complete))return
@@ -2637,9 +2644,10 @@ function leonInput(k){
  if(leonMode==='ready'){
   if(k==='ArrowLeft'||k==='ArrowRight'){pick=1-pick;return}
   if(k==='Digit5'){startAt=(startAt+1)%starts.length;return}
+  if(k==='Digit6'){bossRun=!bossRun;return}
   if(k==='Digit2')n=2
   else if(!['Enter','Digit1','KeyZ'].includes(k))return
-  clear();choices=[pick,1-pick];start();enterEgypt(starts[startAt]);leonMode='live';return
+  clear();choices=[pick,1-pick];start();enterEgypt(bossRun?bossZones().find(z=>z>=starts[startAt]):starts[startAt]);leonMode='live';return
  }
  if(k==='Escape'){leonMode=leonMode==='pause'?'live':'pause';held.clear();press.clear();return}
  if(leonMode==='pause'&&k!=='Enter')return
@@ -3071,8 +3079,8 @@ function selection(){
  menuButton(449,'COOPERATIVO','2',false)
  bar(0,542,W,178,night)
  bar(0,542,W,3,gold)
- txt('ÉPOCA INICIAL',29,570,22,gold,'left')
- txt('5   /   CAMBIAR ÉPOCA      ·      COOPERATIVO LOCAL CON TECLADO      ·      V0.12',1250,570,19,white,'right','B')
+ txt(bossRun?'ÉPOCA INICIAL   ·   SOLO JEFES':'ÉPOCA INICIAL',29,570,22,gold,'left')
+ txt('5   /   CAMBIAR ÉPOCA      ·      6   /   SOLO JEFES      ·      V0.12',1250,570,19,white,'right','B')
  startNames.forEach((name,i)=>{
   const x=tileX(i),img=scene(i),active=startAt===i
   if(img?.naturalWidth)c.drawImage(img,x,596,165,94)
@@ -3106,6 +3114,8 @@ if(pilot){
    // Solo cuentan los límites visibles que dibuja selection(): tarjetas y botones
    const hit=(cx,cy,w,h)=>x>=cx&&x<=cx+w&&y>=cy&&y<=cy+h
    for(let i=0;i<starts.length;i++)if(hit(tileX(i),596,165,94)){startAt=i;return}
+   // Tocar «ÉPOCA INICIAL» o «6 / SOLO JEFES» prende y apaga el modo.
+   if(hit(20,550,400,40)||hit(1020,550,170,40)){bossRun=!bossRun;return}
    for(let i=0;i<2;i++){
     if(hit(cardX(i),47,320,443)){pick=i;return}
     if(hit(441,366+i*83,398,60)){input(i?'Digit2':'Enter');return}
