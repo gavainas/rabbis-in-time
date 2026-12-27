@@ -90,3 +90,5 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 - Para probar después de compilar, ejecutar `python3 preparar-web.py /tmp/ui-site`, `node prueba-interfaz.cjs /tmp/ui-site` y `node prueba-eg02.cjs`. Para las tropas y la campaña desde el mar, usar `node prueba-tropas.cjs` y `node prueba-shushan.cjs`.
 
 - [x] **FX-01 · Ondas de poder.** Rayos dorados para Bórem y olas turquesas para Shlomi, sin cambiar daño ni alcance. [Captura cooperativa](evidencia/fx/poderes.jpg). Verificar con `node prueba-poderes.cjs RUTA_DIST`.
+
+- [ ] [en curso: Codex] **FX-02 · Impactos de puños y patadas.**
