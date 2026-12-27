@@ -36,20 +36,9 @@ const patrol=[
  [0,525,510,483,262,977],[512,525,512,483,778,977],
  [0,1024,510,512,253,1510],[512,1024,512,512,758,1515]
 ]
-const uniforms=new Map()
-function uniform(img,actor){
- const hue=actor.uniform|| (actor.antiochus?320:actor.judea?115:220)
- if(!uniforms.has(hue)){
-  const sheet=document.createElement('canvas')
-  sheet.width=img.naturalWidth;sheet.height=img.naturalHeight
-  const ctx=sheet.getContext('2d')
-  ctx.filter='hue-rotate('+hue+'deg)'
-  ctx.drawImage(img,0,0)
-  uniforms.set(hue,sheet)
- }
- return uniforms.get(hue)
-}
+import {rival} from "./rivales.js"
 export function drawGuard(c,a,t){
+ if(rival(c,a,t))return true
  const img=document.getElementById('guardia')
  if(!img?.naturalWidth)return false
  if(drawReaction(c,a,t))return true
@@ -59,7 +48,7 @@ export function drawGuard(c,a,t){
  c.scale(-a.dir*.44,.44)
  mantle(c,a,'guardia',frame,cx,cy,t)
 
- c.drawImage(a.judea||a.uniform?uniform(img,a):img,x,y,w,h,x-cx,y-cy,w,h)
+ c.drawImage(img,x,y,w,h,x-cx,y-cy,w,h)
  drawMask(c,a,'guardia',frame,cx,cy)
  c.restore()
  return true
@@ -81,6 +70,7 @@ export function drawFlight(c,b,view){
  c.translate(cx,cy)
  c.scale(-b.dir*scale,scale)
  c.rotate(-.15*Math.sin(p*Math.PI*2))
+ if(rival(c,b,p,p)){c.restore();return}
  c.drawImage(img,x,y,w,h,-w/2,-h/2,w,h)
  drawMask(c,b,'vuelo',frame,x+w/2,y+h/2)
  c.restore()

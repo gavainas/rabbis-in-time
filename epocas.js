@@ -1,9 +1,9 @@
 // Cada época tiene dos encuentros de aproximación y una zona de jefe.
 export const erasFinales=[
- {id:'roma',name:'ROMA',boss:'PREFECTO',areas:['VÍA APIA','LOS ARCOS','LA ARENA'],hue:320},
- {id:'jerusalen',name:'JERUSALÉN',boss:'RELOJERO',areas:['LA MURALLA','EL TALLER','TORRE DEL RELOJ'],hue:165},
- {id:'presente',name:'PRESENTE',boss:'INSPECTORA',areas:['MONTEVIDEO','LA TERMINAL','ANDÉN 04'],hue:220},
- {id:'grieta',name:'LA GRIETA',boss:'COLECCIONISTA',areas:['LOS RECUERDOS','LA VITRINA','EL LADO B'],hue:265}
+ {id:'roma',name:'ROMA',boss:'PREFECTO',areas:['VÍA APIA','LOS ARCOS','LA ARENA']},
+ {id:'jerusalen',name:'JERUSALÉN',boss:'RELOJERO',areas:['LA MURALLA','EL TALLER','TORRE DEL RELOJ']},
+ {id:'presente',name:'PRESENTE',boss:'INSPECTORA',areas:['MONTEVIDEO','LA TERMINAL','ANDÉN 04']},
+ {id:'grieta',name:'LA GRIETA',boss:'COLECCIONISTA',areas:['LOS RECUERDOS','LA VITRINA','EL LADO B']}
 ]
 export const first=10,last=first+erasFinales.length*3-1
 export const eraAt=i=>erasFinales[Math.floor((i-first)/3)]
@@ -11,12 +11,11 @@ const sceneAt=i=>(i-first)%3
 export function group(i,foes,players,wave){
  const era=eraAt(i),scene=sceneAt(i)
  for(const [j,e] of foes.entries()){
-  e.uniform=era.hue
+  e.era=era.id
   e.evade=scene===1&&j%2===1
   if(scene===2&&wave===2&&j===0){
    e.leader=era.boss
    e.captain=true
-   e.uniform=era.hue===320?220:320
    e.total=e.hp=(i===last?330:190)+60*(players-1)
    e.rest=.4
    e.memory=''

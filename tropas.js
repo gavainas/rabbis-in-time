@@ -106,7 +106,7 @@ export function moveShots(shots,d,heroes,hit){
 // El escudo cubre de frente y baja mientras el legionario pega.
 export function blocks(b,from){return b.troop==='legionario'&&b.shielded&&!(b.wind>0)&&!(b.stun>0)&&b.dir*(from.x-b.x)>0}
 
-// Dibujos provisorios por código hasta que lleguen las hojas de ART-02.
+// Equipo independiente de la pose para conservar los avisos de alcance.
 const ink='#201633',steel='#dfe6ee',wood='#8d5630',brass='#f3b84c'
 function shape(c,points,fill,line=3){
  c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()
@@ -116,6 +116,11 @@ function pole(c,x1,x2){
  c.lineCap='round'
  c.lineWidth=11;c.strokeStyle=ink;c.beginPath();c.moveTo(x1,0);c.lineTo(x2,0);c.stroke()
  c.lineWidth=6;c.strokeStyle=wood;c.beginPath();c.moveTo(x1,0);c.lineTo(x2,0);c.stroke()
+ c.fillStyle='#eead62';c.fillRect(x1,-3,x2-x1,1.6)
+ for(const off of [x1+5,x2-17,x2-10]){
+  c.fillStyle=ink;c.fillRect(off-1,-6,7,12)
+  c.fillStyle=brass;c.fillRect(off,-5,5,10)
+ }
 }
 export function drawThreat(c,b,x,y){
  if(!(b.wind>0)||b.stun>0||!['lancero','alabardero'].includes(b.troop))return
@@ -135,16 +140,26 @@ export function drawGear(c,b,t){
  c.save();c.scale(b.dir,1)
  if(b.troop==='lancero'){
   c.translate(18+(strike?70:-34*ready),-112);c.rotate(strike||b.wind>0?0:-.5)
-  pole(c,-92,150);shape(c,[[146,-12],[192,0],[146,12]],steel)
+  pole(c,-92,150);shape(c,[[145,-11],[158,-14],[192,0],[158,14],[145,11],[151,0]],steel)
+  shape(c,[[151,0],[186,0],[158,12],[148,10]],'#68728e',0)
+  shape(c,[[145,-6],[158,0],[145,6]],brass,2)
  }else if(b.troop==='alabardero'){
   c.translate(24,-112);c.rotate(strike?.25+3*sin(t*30):b.wind>0?-1.5-.7*ready:-1.25)
   pole(c,-80,122);shape(c,[[78,-4],[88,-42],[126,-38],[118,-4]],steel);shape(c,[[118,-7],[158,0],[118,7]],steel)
+  shape(c,[[84,-18],[90,-40],[124,-36],[122,-28],[99,-32]],'#fffdf4',0)
+  shape(c,[[83,-7],[101,-26],[119,-24],[116,-6]],'#74809c',0)
   shape(c,[[90,5],[84,25],[104,6]],steel)
  }else if(b.troop==='legionario'&&b.shielded){
   c.translate(b.wind>0?6:46,b.wind>0?-70:-96);if(b.wind>0)c.rotate(-.35)
   shape(c,[[-25,-60],[25,-60],[31,0],[25,60],[-25,60],[-31,0]],'#b3243f',5)
   shape(c,[[-17,-50],[17,-50],[22,0],[17,50],[-17,50],[-22,0]],'#d8394f',3)
-  c.fillStyle=brass;c.fillRect(-3,-49,6,98);c.fillRect(-20,-3,40,6)
+  for(const dir of [-1,1]){
+   c.save();c.scale(dir,dir)
+   shape(c,[[0,-8],[-11,-32],[-3,-29],[3,-48],[11,-21],[3,-24]],brass,2)
+   shape(c,[[10,-6],[25,-18],[23,-6],[18,-2],[23,1],[16,6],[10,5]],'#ffe290',2)
+   c.restore()
+  }
+  c.fillStyle=brass
   c.beginPath();c.arc(0,0,11,0,7);c.fill();c.lineWidth=3;c.stroke()
  }else if(b.troop==='inspector'){
   c.translate(strike?72:38,-128-26*ready);c.rotate(-.12-.5*ready);ticket(c)
