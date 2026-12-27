@@ -1701,13 +1701,14 @@ let a=actor((j+step+wave)%4?4:6,j%2?7.18:4.38+(j%3)*.36,-2.7+(j>>1)*1.77)
 dress(a,step-4,false);outfit(a,j);a.cd=1+j*.12;foes.push(a);return}
 let a=actor((step===2&&j%2===0)||(step===1&&wave&&j%3===0)?6:4,step===3?(r()<.5?-7.2:7.2):step>=1&&j%3===1?7.15:3+j%4*1.23,-2+j%5);outfit(a,j);a.cd=.75+r();foes.push(a)}
 function say(s,d=1.6){msg=s;ttl=d}
-function pop(a,s,f=gold){
+import {impacto} from './impactos.js'
+function pop(a,s,f=gold,dir=1,kind,actor){
 let x=a.x*80+640,y=328+a.z*24-a.y*75,impact=['¡OY!','¡PÁF!','¡TAC!','¡PUM!'].includes(s)
 for(let o of fx)if(abs(o.x-x)<153&&o.t>.09){
 if(impact&&o.impact&&o.t>.555)return
 if(impact&&!o.impact)s=''
 else o.hide=true}
-fx.push({x,y,s,f,t:.6,impact})
+fx.push({x,y,s,f,t:.6,impact,dir,kind,actor})
 }
 const heavyKeys=['ShiftLeft','KeyQ','KeyU','NumpadEnter']
 let lens=1,pan=0,tilt=0,kickTime=-1,shock=0,sideHit=1,dust=[],lastThud=-1
@@ -1755,7 +1756,7 @@ let x=sin(j*7)*t*(120+j*4),y=cos(j*3)*t*28-4*t*(1-t)*(j%6)*14
 glow(x,y*.23,15+t*27,'#ffc27d54',c)
 rect(x,y,3+j%6,2+j%4,j%3?'#663423':'#ffe496')}
 c.restore()}}
-function hit(a,d,dir,force=.33){
+function hit(a,d,dir,force=.33,kind,actor){
 if(a.inv>0||a.hp<=0||a.fly||a===boss||a.caught)return
 if(a.leader&&a.mark&&(a.mark.shadow||a.mark.leap))return
 // JF-01: each act has a damage cap and the pause between acts does not hurt.
@@ -1791,7 +1792,7 @@ if(a.i<4){
 else {
 if(pilot){a.bodyBlow=force<1&&!a.bodyBlow;a.hitDuration=a.stun;a.dir=-dir}
 score+=d*5;if(a.hp<=0){a.dead=pilot?.76:.48;a.vy=5;a.vx=dir*6}}
-pop(a,a.i<4?'¡OY!':['¡PÁF!','¡TAC!','¡PUM!'][~~(r()*3)],a.i<4?red:gold)
+pop(a,a.i<4?'¡OY!':['¡PÁF!','¡TAC!','¡PUM!'][~~(r()*3)],a.i<4?red:gold,dir,kind,actor)
 shake=.095;thud(a,dir,force>=1||a.hp<=0);sound(147,.105,.105,'triangle',33)}
 function drop(a){if(a.grip){a.grip.caught=false;a.grip.stun=.6;a.grip=null}}
 function near(a,b,x,z){return abs(a.x-b.x)<x&&abs(a.z-b.z)<z}
@@ -1864,11 +1865,11 @@ if(k===5){b.vy=8.1;b.vx=a.dir*2;b.stun=.82;a.follow=.64}
 else{b.vy=-13;b.stun=.53}}
 continue}
 if(pilot&&b.partner!==undefined&&b.partner!==a.id&&time-b.contact<.85){
- hit(b,24,a.dir,.38);score+=300;duo=time+1
+ hit(b,24,a.dir,.38,k,a.i);score+=300;duo=time+1
 }
 if(pilot){b.partner=a.id;b.contact=time}
 const kit=pilot&&kits[a.i]
-if(kit)hit(b,special?kit.power:k===2?kit.kick:kit.jab,b.x>a.x?1:-1,special?1.55:k===2?kit.shove:kit.push)
+if(kit)hit(b,special?kit.power:k===2?kit.kick:kit.jab,b.x>a.x?1:-1,special?1.55:k===2?kit.shove:kit.push,k,a.i)
 else hit(b,special?[60,72,49,42][a.i]:[18,15,13,16][a.i]+(k===2?14:0),b.x>a.x?1:-1,k>=2?1.55:.25)
 if(special&&b!==chief&&!b.dead){
 if(a.i===0)b.vy=7
@@ -2912,12 +2913,9 @@ function leonFrame(d){
  }
  for(let b of fx)if(b.impact&&!b.hide)local(640+(b.x-640)*74/80,b.y+57,0,()=>{
   c.globalAlpha=min(1,b.t*4)
-  if(b.t>.49){
-   c.translate(heroes[0].dir*10,6);c.scale(b.t*.62,b.t*.62)
-   path('M0 -57L8 -15 33 -39 16 -6 58 -2 16 6 30 31 3 15 -20 44 -13 10 -55 20 -18 -4 -40 -32 -6 -17Z',gold,3,'#dc4512')
-   oval(0,0,12,12,white)
-  }
-  txt(b.s,0,-107+95*b.t,30,white,'center','A',5)
+  impacto(c,b)
+  const label=['¡PÁF!','¡TAC!','¡PUM!'][b.kind]
+  if(b.s)txt(label||b.s,0,-67-84*(.6-b.t),b.kind===2?36:28,b.kind===2?gold:white,'center','A',5)
  })
  c.restore()
  if(chapter===2&&hazard)plagueOver()
