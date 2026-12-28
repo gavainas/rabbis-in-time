@@ -1,3 +1,4 @@
+import {sequence,memory as readTrack,drawMemory,duration as memoryDuration} from './viajes.js'
 import {mandos} from './mandos.js'
 const cover = new Image()
 if(!document.body.hasAttribute('data-leon'))cover.src = 'https://media.app.layer.ai/workspaces/2a6cfe75-4044-47e3-9b36-de1476f3216d/files/d584a3c6-e818-4a08-a8a1-d0ee5c4ca226/square_full_bleed_premium_hand_inked_arcade_game_cover_illustration-2026-12-14-185706.png'
@@ -2568,7 +2569,9 @@ function readStart(){
 }
 readStart()
 const places=['MUELLE DEL NILO','EL MERCADO','EL FARAÓN','MAR ROJO',...districts,'LOS OLIVOS','LA VENTANA','ATRIO DE JUDEA',...erasFinales.flatMap(e=>e.areas)]
+let journey=null
 function resetLeon(){
+ journey=null
  clear();n=1;choices=[0,1];duel=false;score=step=wave=scroll=0
  burst=[];chief=null;leonMode='ready';start()
  art2=illustrate(c);drawBorem=createBorem(c);gl.domElement.hidden=true
@@ -2579,6 +2582,7 @@ function breathe(){
  for(const a of heroes)if(a.hp>0&&a.hp<120){a.hp=120;pop(a,'¡RESPIRO!',aqua)}
 }
 function enterEgypt(index){
+ journey=null
  corte=null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  if(index>0&&!practice){saveGame();saved=loadGame()}
@@ -2700,7 +2704,7 @@ function advanceEgypt(d){
  if(horde<wavesHere()){reinforce();return}
  if(practice){practiceWin();return}
  if(chapter===finalZone){
-  cue=0;score+=1500;leonMode='finished';forgetGame();saved=null;sound(392,.8,.19,'triangle',784)
+  cue=0;score+=1500;leonMode='finished';journey=readTrack(7);forgetGame();saved=null;sound(392,.8,.19,'triangle',784)
   return
  }
  if(chapter===plazaIndex&&!travel){
@@ -2738,15 +2742,38 @@ function advanceEgypt(d){
  for(const a of alive){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
  if(travel>=1280)enterEgypt(nextZone(chapter))
 }
+function gallery(index){
+ journey=readTrack(sequence[index])
+ if(journey)journey.gallery=true
+}
+function finishJourney(){
+ if(journey.gallery){gallery(sequence.indexOf(journey.track)+1);return}
+ if(leonMode==='finished'){journey=null;return}
+ const destination=chapter+1
+ held.clear();press.clear()
+ enterEgypt(destination)
+}
 function leonInput(k){
  if([...document.images].some(img=>!img.complete))return
  if(k==='KeyR'){resetLeon();return}
+ if(journey&&journey.gallery){
+  if(k==='Escape')journey=null
+  else if(k==='ArrowLeft')gallery(Math.max(0,sequence.indexOf(journey.track)-1))
+  else if(['Enter','ArrowRight','Space','KeyZ'].includes(k))finishJourney()
+  return
+ }
+ if(journey&&leonMode==='finished'){if(k==='Enter')finishJourney();return}
+ if(journey&&leonMode==='live'&&k!=='Escape'){
+  if(k==='Enter'||k==='KeyZ'||k==='KeyF')finishJourney()
+  return
+ }
  if(leonMode==='finished'){if(k==='Enter')resetLeon();return}
  if(leonMode==='lost'){
   if(k==='Enter'){score=checkpoint;clear();start();enterEgypt(chapter);leonMode='live'}
   return
  }
  if(leonMode==='ready'){
+  if(k==='Digit8'){gallery(0);return}
   if(k==='ArrowLeft'||k==='ArrowRight'){pick=1-pick;return}
   if(k==='Digit5'){startAt=(startAt+1)%starts.length;return}
   if(k==='Digit6'||k==='Digit7'){toggleMode(k==='Digit7');return}
@@ -2863,6 +2890,14 @@ function plagueOver(){
  c.restore()
 }
 function leonFrame(d){
+ if(journey){
+  if(leonMode!=='pause')journey.elapsed+=d
+  if(!journey.gallery&&journey.elapsed>=memoryDuration){
+   finishJourney()
+   if(journey){drawMemory(c,journey,false);return}
+  }
+  else{drawMemory(c,journey,leonMode==='pause');return}
+ }
  if(leonMode==='live'){
   time+=d;age+=d;music()
   // JF-06: cámara lenta en el remate del Coleccionista.
@@ -2879,6 +2914,10 @@ function leonFrame(d){
   }
   press.clear()
   if(state==='lost')leonMode='lost'
+  if(travel>0&&!bossRun&&leonMode==='live'&&starts.includes(chapter+1)){
+   journey=readTrack(starts.indexOf(chapter+1)-1)
+   if(journey){held.clear();press.clear();drawMemory(c,journey,false);return}
+  }
  }
  const {nile,foreground,fighter,face,bar,oval,local,path}=art2
  const a=heroes[0],X=b=>640+74*b.x,Y=b=>539+b.z*31
@@ -3202,6 +3241,8 @@ function selection(){
  bar(0,542,W,178,night)
  bar(0,542,W,3,gold)
  txt(practice?'PRÁCTICA   ·   SIN GUARDAR':bossRun?'ÉPOCA INICIAL   ·   SOLO JEFES':'ÉPOCA INICIAL',29,570,22,gold,'left')
+ panel(436,551,185,37,'#47223c')
+ txt('8   /   HISTORIA',526,570,21,gold,'center','B')
  txt('5   /   ÉPOCA',730,570,20,white,'center','B')
  txt('6   /   SOLO JEFES',924,570,20,bossRun&&!practice?gold:white,'center','B')
  txt('7   /   PRÁCTICA',1145,570,20,practice?gold:white,'center','B')
@@ -3231,6 +3272,15 @@ if(pilot){
  resetLeon()
  mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip)
  ui.onclick=e=>{
+  if(journey?.gallery){
+   const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
+   if(y>601&&x>1080)journey=null
+   else if(x<280||y>601&&x>=850&&x<945)leonInput('ArrowLeft')
+   else finishJourney()
+   return
+  }
+  if(journey&&leonMode!=='pause'){finishJourney();return}
+  if(journey&&leonMode==='pause'){leonInput('Escape');return}
   if(leonMode==='live')return
   if(leonMode==='ready'){
    const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
@@ -3238,6 +3288,7 @@ if(pilot){
    const hit=(cx,cy,w,h)=>x>=cx&&x<=cx+w&&y>=cy&&y<=cy+h
    for(let i=0;i<starts.length;i++)if(hit(tileX(i),596,165,94)){startAt=i;return}
    if(hit(20,550,400,40)){toggleMode(practice);return}
+   if(hit(432,550,190,40)){input('Digit8');return}
    if(hit(650,550,160,40)){input('Digit5');return}
    if(hit(820,550,200,40)){input('Digit6');return}
    if(hit(1030,550,220,40)){input('Digit7');return}

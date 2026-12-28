@@ -10,6 +10,7 @@ const read=file=>fs.readFileSync(file,'utf8')
  // Instrument only the test bundle to skip Egypt and accelerate combat without rendering.
  const code=read('main.js').replace('function leonFrame(d){','function leonFrame(d,sim=false){').replace(' const {nile,foreground,fighter',' if(sim)return; const {nile,foreground,fighter')+`
  window.testPlaza={
+  track:()=>journey?.track,
   info:()=>[chapter,n,horde,foes.length,leonMode,foes.some(a=>a.captain)],
   sea:()=>{enterEgypt(3);opening=2;heroes[0].x=5.1},
   fight:()=>{
@@ -94,7 +95,12 @@ const read=file=>fs.readFileSync(file,'utf8')
    heroes[0].x=5.1
    held.add('ArrowRight')
    const prev=chapter
-   for(let j=0;j<140&&chapter===prev;j++)leonFrame(1/60,true)
+   let track
+   for(let j=0;j<520&&chapter===prev;j++){
+    leonFrame(1/60,true)
+    if(journey)track=journey.track
+   }
+   return track
    held.clear()
   }
  }`
@@ -121,6 +127,11 @@ const read=file=>fs.readFileSync(file,'utf8')
    assert.equal((await info())[0],0)
    await page.evaluate(()=>testPlaza.sea())
    await page.keyboard.down('ArrowRight')
+   await step(12)
+   assert.equal(await page.evaluate(()=>testPlaza.track()),0)
+   await press('Escape');await step(10)
+   assert.equal((await info())[4],'pause')
+   await press('Escape');await press('Enter')
    await until(0,4)
    await page.keyboard.up('ArrowRight')
   }
@@ -147,10 +158,14 @@ const read=file=>fs.readFileSync(file,'utf8')
     else assert.equal(result[1],0)
    }
    if(zone<21){
-    await page.evaluate(()=>testPlaza.exit())
+    const track=await page.evaluate(()=>testPlaza.exit())
+    assert.equal(track,[6,9,12,15,18].includes(zone)?zone/3-1:undefined)
     assert.equal((await info())[0],zone+1)
    }
   }
+  assert.equal(await page.evaluate(()=>testPlaza.track()),7)
+  await press('Enter')
+  assert.equal((await info())[4],'finished')
   await press('Enter')
   assert.equal((await info())[4],'ready')
   console.log('OK',n)
