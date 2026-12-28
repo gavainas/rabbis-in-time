@@ -8,7 +8,7 @@ La [versión de main](https://github.com/gavainas/rabbis-in-time/blob/main/PRESU
 
 | Proveedor | Unidad | Autorizado | Consumido | Reservado | Disponible | Máximo por generación |
 |---|---|---:|---:|---:|---:|---:|
-| Layer AI | CU | 130 | 116 | 2 | 12 | 8 |
+| Layer AI | CU | 130 | 118 | 0 | 12 | 8 |
 | Higgsfield | créditos | 160 | 0 | 0 | 160 | 35 |
 
 Disponible = autorizado − consumido − reservado. El registro empieza en cero al otorgarse esta autorización. Las cantidades son del proyecto. Mantené privados los saldos de cuenta, datos de facturación, credenciales y enlaces firmados.
@@ -73,4 +73,4 @@ Usá fecha UTC, identificador de tarea y pieza, intento, agente y referencia int
 | RIT28-29 | 2026-12-28 | BOSS-ART-1 rotura | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
 | RIT28-30 | 2026-12-28 | BOSS-ART-1 agotado | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
 | RIT28-31 | 2026-12-28 | BOSS-ART-1 derrota | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
-| RIT28-33 | 2026-12-28 | PJ-01 Shlomi reposo | 3 | Codex | Layer AI | gemini-3.1-flash-image | 2 | — | RESERVADO | Arte final |
+| RIT28-33 | 2026-12-28 | PJ-01 Shlomi reposo | 3 | Codex | Layer AI | gemini-3.1-flash-image | 2 | 2 | CERRADO | Generada, en revisión |
