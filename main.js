@@ -3270,7 +3270,7 @@ if(pilot){
   if(readStart())resetLeon()
  })
  resetLeon()
- mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip)
+ mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip,()=>tools.have.length>0)
  ui.onclick=e=>{
   if(journey?.gallery){
    const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
