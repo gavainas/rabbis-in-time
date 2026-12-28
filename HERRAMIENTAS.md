@@ -70,6 +70,28 @@ El visor de ChatGPT (rama `gameplay/visor-nilo`) quedó unificado con los **lent
 
 Una herramienta que ya tenés no vuelve a aparecer.
 
+## De Judea a La Grieta (PROG-06, 28/12)
+
+Gabriel aprobó HERR-04 («Cargar Judea en adelante»). Las zonas de jefe (Atrio, La Arena, Torre del Reloj, Andén 04 y El Lado B) no tienen puntos, para no tocar las peleas. Nada bloquea la salida.
+
+| Zona | Qué hay | Premio |
+|---|---|---|
+| Los Olivos | La soga sacude una rama alta | Comida (aceitunas) |
+| La Ventana | Con los lentes aparece una lámpara guardada, adelante (las vasijas del desafío quedan al fondo) | Poder |
+| Vía Apia | Polvo del camino al fondo; el pañuelo deja cruzarlo | — |
+| Los Arcos | La soga baja un estandarte | Comida |
+| La Muralla | Una piedra suelta esconde un casete | Casete |
+| El Taller | La soga destraba una cadena alta (las ruedas quedan a la izquierda) | Poder |
+| Montevideo | Un casete detrás de una pared pintada | Casete |
+| La Terminal | Vapor de un tren al fondo | — |
+| Los Recuerdos | Una sala con las tres: gancho, humo y casete | Comida y casete |
+| La Vitrina | Un casete detrás del vidrio | Casete |
+
+- **Empezar una época desde el selector:** la primera zona de cada época ofrece las herramientas que esa época usa, si no las tenés. En la campaña normal ya las tenés y no aparecen.
+- **Premio único:** lo que juntás cuenta al pasar a la zona siguiente y se guarda con «Continuar» (`toolsGot`). Si perdés y reintentás la misma zona, el premio vuelve, igual que el puntaje.
+
+![Montevideo](evidencia/2026-12-28/PROG-06/montevideo.jpg)
+
 ![Contenido](evidencia/2026-12-28/HERR-02-contenido.jpg)
 
 ## Más ideas de contenido por época (para elegir)
@@ -107,4 +129,4 @@ El sistema no cambia a ningún jefe. Quedan como ideas:
 
 - [`herramientas.js`](herramientas.js): herramientas, puntos, `LAYOUT`, sala de prueba (`DEMO`) y dibujo.
 - `main.js`: teclas (`toolKeys`), salida bloqueada, guardado y barra de ayuda. `mandos.js`: botón táctil.
-- Pruebas: [`evidencia/2026-12-27/herramientas.cjs`](evidencia/2026-12-27/herramientas.cjs) (sistema y sala de prueba), [`evidencia/2026-12-28/contenido-herramientas.cjs`](evidencia/2026-12-28/contenido-herramientas.cjs) (contenido de Egipto y Shushán, 21 comprobaciones) y [`evidencia/2026-12-28/objeto-tactil.cjs`](evidencia/2026-12-28/objeto-tactil.cjs) (botón táctil).
+- Pruebas: [`evidencia/2026-12-27/herramientas.cjs`](evidencia/2026-12-27/herramientas.cjs) (sistema y sala de prueba), [`evidencia/2026-12-28/contenido-herramientas.cjs`](evidencia/2026-12-28/contenido-herramientas.cjs) (contenido de Egipto y Shushán, 21 comprobaciones), [`evidencia/2026-12-28/herramientas-epocas.cjs`](evidencia/2026-12-28/herramientas-epocas.cjs) (de Judea a La Grieta, premio único y «Continuar», 29 comprobaciones) y [`evidencia/2026-12-28/objeto-tactil.cjs`](evidencia/2026-12-28/objeto-tactil.cjs) (botón táctil).
