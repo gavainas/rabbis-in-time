@@ -53,6 +53,17 @@ Diseño en [JEFES.md](JEFES.md). Van después de ENE-01 (tropa por época, otra 
 - [x] **JF-07 · Dificultad de los jefes y prueba repetible.** Hecho (27/12): desde Antíoco, la vida se llena cuando aparece el jefe («¡RESPIRO!»), porque antes se podía llegar con menos de la mitad y perder sin chance. El golpe común de la Inspectora baja de 14 a 10. `prueba-shushan.cjs` usa reloj y azar controlados: con 12 semillas pasó de 6 derrotas a ninguna. `node medir-jefes.cjs` compara los seis jefes (victorias, segundos y vida restante). Hamán es el más flojo, cae en unos 6 s: lo cubre JF-03.
 - [x] **JF-08 · Solo jefes.** Hecho (27/12): en el selector, la tecla 6 (o tocar «Solo jefes») encadena las siete peleas de jefe desde la época elegida y saltea las zonas de paso y la primera oleada. Sirve para probar y ajustar la dificultad de los jefes. [Prueba](evidencia/2026-12-27/solo-jefes.cjs) · [captura](evidencia/2026-12-27/solo-jefes.jpg).
 
+### Una fiesta por nivel
+
+Lista e historia de Egipto aprobadas por Gabriel el 28/12. Detalle en [JEFES.md](JEFES.md#una-fiesta-por-nivel). Se suma a los jefes ya hechos, sin rehacerlos. La tarea nocturna no las toma hasta que Gabriel dé el visto bueno para programar.
+
+- [ ] [en curso: espera visto bueno de Gabriel] **FI-01 · Faraón y afikomán.** Al tercer impacto baja del trono y pelea mano a mano. Escenas cortas de mesa, muelle, palacio y mar. Falta el dibujo del faraón peleando (ChatGPT con Layer).
+- [ ] [en curso: espera visto bueno de Gabriel] **FI-02 · Luces de Antíoco.** Ocho luces de fondo que se prenden con sus caídas.
+- [ ] [en curso: espera visto bueno de Gabriel] **FI-03 · Turno Rufo.** Nombre en pantalla en lugar de Prefecto, fogata y flechas de los alumnos de Rabí Akiva.
+- [ ] [en curso: espera visto bueno de Gabriel] **FI-04 · Atardecer del Relojero.** El sol avanza al rebobinar. Sin derrota por tiempo.
+- [ ] [en curso: espera visto bueno de Gabriel] **FI-05 · Lulav e Inspectora.** Sello «NO SUBE» al empezar y «PASE» al ganar.
+- [ ] [en curso: espera visto bueno de Gabriel] **FI-06 · Ronda del Coleccionista.** La ronda lo devuelve mareado en el acto 3.
+
 ## Rabbis in Time · Egipto
 
 Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se genera como `Leon.html` y tiene dos protagonistas, Bórem y Shlomi. La campaña de cuatro jugadores de `Rabbis.html` se conserva aparte. Respetá el dibujo, las proporciones y la paleta aprobados. Cada identificador corresponde a un cambio comprobable.

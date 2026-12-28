@@ -6,6 +6,45 @@
 
 Las figuras son bocetos de silueta, no arte final. El faraón ya tiene su dibujo definitivo.
 
+## Una fiesta por nivel
+
+**Lista e historia aprobadas por Gabriel el 28/12. Todavía sin programar, salvo la matraca de Hamán.** Se suma a las peleas que ya están en `jefes.js` y `palacio.js`: no reemplaza sus actos, ventanas ni vida.
+
+| Nivel | Fiesta | Jefe | Su momento en la pelea | Qué falta sobre lo que ya está |
+|---|---|---|---|---|
+| Egipto | Pésaj | Faraón | Se robó el afikomán. Tras las plagas, baja del trono y pelea mano a mano | FI-01 |
+| Shushán | Purim | Hamán | Lo nombran, se hace ruido y queda mareado | Nada, ya está |
+| Judea | Janucá | Antíoco | Apaga las luces del patio. Cada caída suya prende una, hasta ocho | FI-02 |
+| Roma | Lag BaOmer | Turno Rufo | Se prende una fogata y los alumnos de Rabí Akiva le tiran flechas desde el monte | FI-03 |
+| Jerusalén | Shabat | Relojero | Adelanta el sol para que no se llegue a las velas | FI-04 |
+| Montevideo | Sucot | Inspectora | No deja subir con el lulav y el etrog. Sellazos y valijas | FI-05 |
+| La Grieta | Simjat Torá | Coleccionista | Los que recibieron ayuda hacen una ronda y se lo devuelven al jugador | FI-06 |
+
+Los detalles que siguen son propuesta de diseño, a ajustar jugando.
+
+- **FI-01 · Faraón.** Los tres impactos con guardias siguen igual. Al tercero no cae: baja con el afikomán en la mano y pelea como los demás jefes, un solo acto de 220 de vida (300 de a dos). Pega de cerca con el cetro. Su ataque especial es una carga por una fila marcada, y al fallarla queda mareado 2,4 s. Ya no caen plagas en esta parte. Al vencerlo suelta el afikomán. Arte: paso, golpe y mareado; hoy solo tiene poses de pie junto al trono.
+- **FI-02 · Antíoco.** Ocho luces apagadas en el fondo. Se prende una cada vez que queda sin escudo y recibe el combo entero. Si cae antes de las ocho, las que faltan se prenden solas, una por una, al ganar. No son condición para vencerlo. Las luces no reciben golpes ni sirven de arma.
+- **FI-03 · Turno Rufo.** Es el Prefecto con nombre propio: el gobernador romano que la tradición recuerda como perseguidor de Rabí Akiva. Cambian los textos en pantalla; la clave `PREFECTO` del código puede quedar. En los actos 2 y 3 hay una fogata sin encender. Con C se prende y cae una lluvia de flechas en una zona marcada: si está ahí, queda mareado 2,4 s. Una vez por acto. No lastima a los jugadores. Es ayuda opcional.
+- **FI-04 · Relojero.** El cielo del fondo baja del día al atardecer. Cada vez que rebobina, el sol salta un poco hacia la noche. Cada acto ganado lo hace retroceder. Se gana con el sol todavía visible y se cierra con las velas en una ventana, antes de que empiece Shabat. **No hay derrota por tiempo:** el sol marca tensión, no un límite.
+- **FI-05 · Inspectora.** Al empezar sella «NO SUBE» sobre el lulav y el etrog. La pelea no cambia. Al vencerla, el sello cae sobre «PASE» y suben al ómnibus. El lulav y el etrog quedan guardados en su estuche: no se golpean ni se usan para golpear.
+- **FI-06 · Coleccionista.** En el acto 3, los personajes de las épocas anteriores rodean la arena bailando. Si el último golpe del combo lo empuja hasta el borde, la ronda lo devuelve mareado y se puede seguir el combo, una vez por ventana. La ronda no recibe daño. Los rollos de la Torá no aparecen dentro del combate.
+
+**A cuidar.** Menorá, velas, lulav, etrog y Torá nunca son armas ni blancos. La persecución romana se cuenta con respeto, sin escenas de castigo.
+
+### La historia de Egipto
+
+Usa las cuatro zonas que ya existen, sin agregar ninguna.
+
+1. **La mesa.** Séder en lo de la bobe Raquel. Llega el momento del afikomán y no está. Desde el casete se oye una risa: se lo llevaron a Egipto.
+2. **El muelle.** Bórem y Shlomi caen junto al Nilo y ven a los guardias llevándoselo.
+3. **El mercado.** Ayudan a una familia que sale apurada, con la masa sin leudar (PE-01, ya está). Ahí se ve de dónde viene la matzá.
+4. **El palacio.** El faraón tiene el afikomán en la mano: «De acá no sale nadie, y esto tampoco». Lo vencen y lo recuperan.
+5. **El mar.** Cruzan con la familia. El Coleccionista se queda con la cinta y hay que seguirlo a Shushán.
+
+El afikomán es una costumbre del Séder, no parte del relato de la salida de Egipto. Por eso sale de la mesa de hoy y viaja en el tiempo, como pide [DESAFIOS-TEMATICOS.md](DESAFIOS-TEMATICOS.md).
+
+**Sin resolver:** en el capítulo 1 del [guion](Guion.md) la mesa es una noche de lluvia cualquiera y lo robado es la cinta. Habría que hacer que esa noche sea el Séder y que falten las dos cosas. El guion no se cambió.
+
 ## Qué hay que resolver
 
 Hoy se les gana sin entenderlos. Un jugador automático que solo se acerca y mantiene golpe, sin esquivar, tarda esto en vaciar cada barra:
