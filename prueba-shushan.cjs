@@ -145,10 +145,12 @@ const read=file=>fs.readFileSync(file,'utf8')
     assert.equal(result[0],zone===21&&wave===total?'finished':'live')
     if(wave<total)assert.equal(result[2],wave+1)
     else assert.equal(result[1],0)
-    // FI-02: en el atrio de Judea se espera a que prenda la octava luz.
-    if(zone===9&&wave===total)await step(150)
+    // Una fiesta por nivel: se espera el final de cada jefe (la octava luz, la fogata,
+    // las velas). En Montevideo suben solos al ómnibus, sin pulsar nada.
+    if([9,12,15].includes(zone)&&wave===total)await step(240)
+    if(zone===18&&wave===total){await step(360);assert.equal((await info())[0],19);continue}
    }
-   if(zone<21){
+   if(zone<21&&zone!==18){
     await page.evaluate(()=>testPlaza.exit())
     assert.equal((await info())[0],zone+1)
    }

@@ -6,7 +6,7 @@ Cada enlace abre el selector en la época indicada. Usá las flechas para elegir
 
 ## [Roma](https://rabbis-nilo-leon.batistutu.chatgpt.site/#roma)
 
-Después de Antíoco, atravesá la Vía Apia y los arcos hasta llegar a la arena. El Prefecto señala tres columnas sucesivas y cae en la posición que marcó. Salí por los costados y aprovechá la pausa tras la tercera marca.
+Después de Antíoco, atravesá la Vía Apia y los arcos hasta llegar a la arena. Turno Rufo, el Prefecto, señala tres columnas sucesivas y cae en la posición que marcó. Salí por los costados y aprovechá la pausa tras la tercera marca.
 
 ## [Jerusalén medieval](https://rabbis-nilo-leon.batistutu.chatgpt.site/#jerusalen)
 

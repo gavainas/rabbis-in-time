@@ -1,3 +1,4 @@
+import {nombre} from './fiestas.js'
 // Cada época tiene dos encuentros de aproximación y una zona de jefe.
 export const erasFinales=[
  {id:'roma',name:'ROMA',boss:'PREFECTO',areas:['VÍA APIA','LOS ARCOS','LA ARENA']},
@@ -22,7 +23,7 @@ export function group(i,foes,players,wave){
    e.phase=0
   }
  }
- return wave===1?era.name+'  ·  '+(scene+1)+' / 3':scene===2?'¡'+era.boss+'!':'¡LLEGA EL CAPITÁN!'
+ return wave===1?era.name+'  ·  '+(scene+1)+' / 3':scene===2?'¡'+nombre(era.boss)+'!':'¡LLEGA EL CAPITÁN!'
 }
 export function style(k,special){return special?'PODER':k===2?'PATADA':'PUÑO'}
 export function moveBoss(a,target,dt,heroes,hit){

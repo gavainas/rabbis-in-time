@@ -8,17 +8,17 @@ Las figuras son bocetos de silueta, no arte final. El faraón ya tiene su dibujo
 
 ## Una fiesta por nivel
 
-**Lista e historia aprobadas por Gabriel el 28/12. Programadas la matraca de Hamán, las dos peleas del faraón y las luces de Antíoco.** Se suma a las peleas que ya están en `jefes.js` y `palacio.js`: no reemplaza sus actos, ventanas ni vida.
+**Lista e historia aprobadas por Gabriel el 28/12. Programadas todas (28/12).** Se suma a las peleas que ya están en `jefes.js` y `palacio.js`: no reemplaza sus actos, ventanas ni vida.
 
 | Nivel | Fiesta | Jefe | Su momento en la pelea | Qué falta sobre lo que ya está |
 |---|---|---|---|---|
 | Egipto | Pésaj | Faraón | Se robó el afikomán. Mano a mano en el palacio y batalla final en el Mar Rojo | FI-01 y FI-07, ya programadas |
 | Shushán | Purim | Hamán | Lo nombran, se hace ruido y queda mareado | Nada, ya está |
 | Judea | Janucá | Antíoco | Apaga las luces del patio. Cada caída suya prende una, hasta ocho | FI-02, ya programada |
-| Roma | Lag BaOmer | Turno Rufo | Se prende una fogata y los alumnos de Rabí Akiva le tiran flechas desde el monte | FI-03 |
-| Jerusalén | Shabat | Relojero | Adelanta el sol para que no se llegue a las velas | FI-04 |
-| Montevideo | Sucot | Inspectora | No deja subir con el lulav y el etrog. Sellazos y valijas | FI-05 |
-| La Grieta | Simjat Torá | Coleccionista | Los que recibieron ayuda hacen una ronda y se lo devuelven al jugador | FI-06 |
+| Roma | Lag BaOmer | Turno Rufo | Se prende una fogata y los alumnos de Rabí Akiva le tiran flechas desde el monte | FI-03, ya programada |
+| Jerusalén | Shabat | Relojero | Adelanta el sol para que no se llegue a las velas | FI-04, ya programada |
+| Montevideo | Sucot | Inspectora | No deja subir con el lulav y el etrog. Sellazos y valijas | FI-05, ya programada |
+| La Grieta | Simjat Torá | Coleccionista | Los que recibieron ayuda hacen una ronda y se lo devuelven al jugador | FI-06, ya programada |
 
 Los detalles que siguen son propuesta de diseño, a ajustar jugando.
 
@@ -29,10 +29,10 @@ Los detalles que siguen son propuesta de diseño, a ajustar jugando.
   - **Ataques:** látigo por una fila y lanzas donde está el jugador. Con más daño encadena dos o tres. También voltean a los guardias.
   - **Final:** el carro queda clavado, el afikomán vuelve y se corre a la orilla. El mar se cierra al cambiar de zona, sin mostrar a nadie en el agua.
 - **FI-02 · Antíoco.** Programado (28/12) en `luces.js`. Ocho lámparas de aceite en el atrio. Al llegar las apaga y el patio oscurece; los personajes siguen a pleno color. Por cada octavo de vida que pierde, cerca de un combo entero, cae y se prende una, de derecha a izquierda y cada una con una nota más aguda. La octava se prende al vencerlo y recién ahí se puede avanzar. Las luces no dan ventaja, no reciben golpes ni sirven de arma: solo se miran. [Capturas](evidencia/2026-12-28/FI-02-luces.jpg).
-- **FI-03 · Turno Rufo.** Es el Prefecto con nombre propio: el gobernador romano que la tradición recuerda como perseguidor de Rabí Akiva. Cambian los textos en pantalla; la clave `PREFECTO` del código puede quedar. En los actos 2 y 3 hay una fogata sin encender. Con C se prende y cae una lluvia de flechas en una zona marcada: si está ahí, queda mareado 2,4 s. Una vez por acto. No lastima a los jugadores. Es ayuda opcional.
-- **FI-04 · Relojero.** El cielo del fondo baja del día al atardecer. Cada vez que rebobina, el sol salta un poco hacia la noche. Cada acto ganado lo hace retroceder. Se gana con el sol todavía visible y se cierra con las velas en una ventana, antes de que empiece Shabat. **No hay derrota por tiempo:** el sol marca tensión, no un límite.
-- **FI-05 · Inspectora.** Al empezar sella «NO SUBE» sobre el lulav y el etrog. La pelea no cambia. Al vencerla, el sello cae sobre «PASE» y suben al ómnibus. El lulav y el etrog quedan guardados en su estuche: no se golpean ni se usan para golpear.
-- **FI-06 · Coleccionista.** En el acto 3, los personajes de las épocas anteriores rodean la arena bailando. Si el último golpe del combo lo empuja hasta el borde, la ronda lo devuelve mareado y se puede seguir el combo, una vez por ventana. La ronda no recibe daño. Los rollos de la Torá no aparecen dentro del combate.
+- **FI-03 · Turno Rufo.** Programado (28/12) en `fiestas.js`. Es el Prefecto con nombre propio: el gobernador romano que la tradición recuerda como perseguidor de Rabí Akiva. En el código sigue la clave `PREFECTO`. En los actos 2 y 3 hay una fogata sin encender al fondo. Con C se prende, los alumnos de Rabí Akiva aparecen sobre el muro y a los 0,8 s llueven flechas en la zona celeste. Si él está ahí, queda mareado 2,4 s; la escolta también las recibe. Una vez por acto. No lastima a los jugadores. Es ayuda opcional. [Capturas](evidencia/2026-12-28/FI-03-a-06.jpg).
+- **FI-04 · Relojero.** Programado (28/12) en `fiestas.js`. El fondo va de la tarde al anochecer. Cada vez que rebobina adelanta el sol; cada acto ganado se lo hace retroceder. Al vencerlo se prenden las dos velas en la ventana, con el sol todavía visible, y recién después anochece: «¡SHABAT SHALOM!». **No hay derrota por tiempo:** el sol nunca termina de bajar durante la pelea.
+- **FI-05 · Inspectora.** Programado (28/12) en `fiestas.js`. Al empezar sella «NO SUBE» en el cartel del lulav y el etrog. La pelea no cambia. Al vencerla el sello cambia a «¡PASE!» y los personajes suben solos al ómnibus. El lulav y el etrog no se golpean ni se usan para golpear.
+- **FI-06 · Coleccionista.** Programado (28/12) en `fiestas.js`. En el acto 3, un personaje de cada época baila en ronda alrededor de la arena. Si un golpe lo empuja hacia el borde, la ronda lo devuelve mareado 2,4 s para seguir el combo. Descansa 5 s entre vez y vez. La ronda no recibe daño. Los rollos de la Torá no aparecen dentro del combate.
 
 **A cuidar.** Menorá, velas, lulav, etrog y Torá nunca son armas ni blancos. La persecución romana se cuenta con respeto, sin escenas de castigo.
 
