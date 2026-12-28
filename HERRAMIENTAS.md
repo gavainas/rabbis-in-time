@@ -1,6 +1,6 @@
 # Herramientas
 
-Idea de Gabriel (27/12): objetos que resuelven partes de la pantalla, como en los beat 'em up con dispositivos (una cuerda, un visor que muestra paredes ocultas, una máscara contra el gas). El **sistema ya está en el juego** (`herramientas.js`, HERR-01). Falta cargar el **contenido**: dónde aparece cada herramienta y qué se resuelve con ella en cada zona.
+Idea de Gabriel (27/12): objetos que resuelven partes de la pantalla, como en los beat 'em up con dispositivos (una cuerda, un visor que muestra paredes ocultas, una máscara contra el gas). El **sistema ya está en el juego** (`herramientas.js`, HERR-01) y desde el 28/12 tiene **contenido en Egipto y Shushán** (HERR-02, ver abajo). Todo es opcional: nada bloquea la salida de una zona.
 
 **Probarlo:** abrí `Leon.html#herramientas` (o la web con `#herramientas` al final) y apretá Enter. Es una sala de prueba en el muelle, sin guardias, con un punto de cada tipo.
 
@@ -56,7 +56,23 @@ LAYOUT[1]=[
 - `bloquea: true`: no se puede salir de la zona hasta resolverlo. Si el jugador intenta irse, un cartel le dice qué falta.
 - Coordenadas: `x` de −7 a 7 (izquierda a derecha), `z` de −2,5 a 2,5 (fondo a frente).
 
-## Ideas de contenido por época (para elegir)
+## Contenido cargado (HERR-02, 28/12)
+
+El visor de ChatGPT (rama `gameplay/visor-nilo`) quedó unificado con los **lentes**: su muro rajado con el casete es el punto oculto del mercado, su marca sobre el verdadero Hamán aparece con los lentes prendidos y su filtro rojo es el de los lentes. Esa rama no hace falta mergearla: todo lo suyo ya está acá.
+
+| Zona | Qué hay | Premio |
+|---|---|---|
+| Muelle del Nilo | Se consigue la **soga**. Un gancho baja el toldo de un puesto | Poder |
+| El mercado | Se consiguen los **lentes**. Con ellos aparece la grieta del muro; B la abre | Casete: 1000 puntos y poder lleno para los que están en pie |
+| Calles de Shushán | Se consigue el **pañuelo**. El humo de los faroles, al fondo, resta vida sin él | — |
+| Puerta del rey | La soga baja un estandarte | Comida |
+| Patio de Hamán | Con los lentes prendidos, un óvalo y una flecha marcan al verdadero Hamán. Si llegás sin lentes («Solo jefes», «Práctica»), se consiguen ahí | — |
+
+Una herramienta que ya tenés no vuelve a aparecer.
+
+![Contenido](evidencia/2026-12-28/HERR-02-contenido.jpg)
+
+## Más ideas de contenido por época (para elegir)
 
 Respetan el relato y el trato de la historia judía: las herramientas ayudan a encontrar y a cruzar, no a lastimar.
 
@@ -91,4 +107,4 @@ El sistema no cambia a ningún jefe. Quedan como ideas:
 
 - [`herramientas.js`](herramientas.js): herramientas, puntos, `LAYOUT`, sala de prueba (`DEMO`) y dibujo.
 - `main.js`: teclas (`toolKeys`), salida bloqueada, guardado y barra de ayuda. `mandos.js`: botón táctil.
-- Prueba: [`evidencia/2026-12-27/herramientas.cjs`](evidencia/2026-12-27/herramientas.cjs), con 19 comprobaciones.
+- Pruebas: [`evidencia/2026-12-27/herramientas.cjs`](evidencia/2026-12-27/herramientas.cjs) (sistema y sala de prueba), [`evidencia/2026-12-28/contenido-herramientas.cjs`](evidencia/2026-12-28/contenido-herramientas.cjs) (contenido de Egipto y Shushán, 21 comprobaciones) y [`evidencia/2026-12-28/objeto-tactil.cjs`](evidencia/2026-12-28/objeto-tactil.cjs) (botón táctil).
