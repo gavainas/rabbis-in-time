@@ -7,3 +7,10 @@
 - Para la demo ilustrada de Egipto, leé PLAN-DIARIO.md y PENDIENTES.md. Mantené el estilo artístico de la v0.6.2 y solo a Bórem y Shlomi como personajes jugables en Leon.html.
 - En la campaña original de Rabbis.html, los cuatro protagonistas son rabinos de Jabad con ropa negra, camisa blanca, kipá, peies y tzitzit. Diferencialos por silueta, barba y movimiento. Usá recursos originales o con derechos documentados.
 - Para Egipto, evaluá primero apoyo de pies, impacto y recuperación del combo, agarre contra el faraón y legibilidad de las plagas y el cruce del mar.
+
+## Dirección de producción permanente
+
+- Al entrar, leé [PRODUCCION.md](PRODUCCION.md) y [PENDIENTES.md](PENDIENTES.md). Aplicá estas reglas a Codex, Claude, agentes Cloud y tareas programadas. Una instrucción específica del usuario tiene prioridad.
+- Si piden avanzar, elegí el primer TODO disponible de tu especialidad, reservalo y ejecutalo en la campaña existente. Seguí con el siguiente si el pedido es amplio. Respetá reservas, decisiones y trabajo posterior. Mantené actualizado el tablero compartido.
+- Para arte final y sprites usá **Layer AI** por defecto. Para cinemáticas y transiciones usá **Higgsfield**. No esperes que Gabriel vuelva a nombrarlos. Reutilizá las referencias del proyecto, cotizá antes de gastar y respetá el presupuesto autorizado. Integrá y probá cada lote en Leon.html.
+- Dejá evidencia y una próxima acción concreta. Nunca confundas código experimental local con lo integrado en main. No crees otro juego ni otra demo para implementar una idea.
