@@ -15,7 +15,7 @@ const clock=()=>{let now=0,cbs=[];performance.now=()=>now;window.requestAnimatio
  // Partida normal: sin herramientas.
  await p.goto('file://'+file);await p.waitForTimeout(1200);await p.evaluate(()=>__step(5))
  await p.keyboard.press('Enter');await p.evaluate(()=>__step(10))
- check(await p.evaluate(()=>__G.tools.have.length===0&&__G.tools.points.length===0),'en la partida normal no hay herramientas ni puntos')
+ check(await p.evaluate(()=>__G.tools.have.length===0&&__G.tools.points.some(q=>q.kind==='regalo'&&q.tool==='soga')),'la partida normal arranca sin herramientas y con la soga en el muelle (HERR-02)')
 
  // Sala de prueba.
  await p.goto('file://'+file+'#herramientas');await p.waitForTimeout(1200);await p.evaluate(()=>__step(5))

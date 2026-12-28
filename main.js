@@ -2304,7 +2304,7 @@ import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,s
 import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker,moveInspector,inspectorMarker,moveCollector,glassMarker,prefectTag,tagMarker} from './jefes.js'
 import {panorama} from './panorama.js'
 import {judea} from './judea.js'
-import {createTools,enterZone as toolsZone,useTool,cycle as cycleTool,updateTools,blocking as toolLock,drawToolsWorld,drawToolsOverlay} from './herramientas.js'
+import {createTools,enterZone as toolsZone,useTool,cycle as cycleTool,updateTools,blocking as toolLock,drawToolsWorld,drawToolsOverlay,markReal} from './herramientas.js'
 import {enlist,forgetTroops,moveTroop,moveShots,blocks,drawThreat,drawGear,drawShot,drawEcho,echoAlpha} from './tropas.js'
 // ENE-01: one rival per era, see tropas.js.
 let shots=[]
@@ -2315,7 +2315,11 @@ const toolEnv={
  get heroes(){return heroes},get foes(){return foes},hit:(a,d,dir,f)=>hit(a,d,dir,f),
  pop:(a,t)=>pop(a,t,gold),sound:(...a)=>sound(...a),say:(t,d)=>say(t,d),
  notice(t){notice=t;cue=time+1.6},
- reward(k,x,z){if(k==='puntos')score+=500;else loot.push({x,z,power:k==='poder'})}
+ reward(k,x,z){
+  if(k==='puntos')score+=500
+  else if(k==='casete'){score+=1000;shake=.21;for(const h of heroes)if(h.hp>0)h.mp=100;sound(180,.34,.22,'sawtooth',38)}
+  else loot.push({x,z,power:k==='poder'})
+ }
 }
 const troopEnv={
  get time(){return time},get heroes(){return heroes},get foes(){return foes},get shots(){return shots},hit,
@@ -3036,6 +3040,7 @@ function leonFrame(d){
  c.restore()
  if(chapter===2&&hazard)plagueOver()
  drawToolsOverlay(c,tools,heroes,X,Y,time,1280,720)
+ if(corte)markReal(c,tools,corte.real,X,Y)
  for(const h of heroes)if(h.glass&&h.hp>0)glassMarker(c,h,X,Y)
  for(const e of foes)if(e.leader==='PREFECTO'&&e.act===2&&e.tag!=null&&e.hp>0&&heroes[e.tag]&&heroes[e.tag].hp>0)tagMarker(c,heroes[e.tag],X,Y,time)
  if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt,true)
