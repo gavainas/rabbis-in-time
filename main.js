@@ -1978,7 +1978,7 @@ if(pilot&&chapter===2&&crown>0){
  // reels (two players throwing together) keeps that message instead of the shield's.
  if(ward){if(recoil<=0)notice='¡EL ESCUDO LO PROTEGE!',cue=time+1.3}
  else{crown--;ward=4-crown;recoil=.77;hazard=null;curse=.85;score+=1000
-  notice=crown?'¡LE DISTE AL FARAÓN!  ·  '+crown+' / 3':'¡EL FARAÓN CAE!';cue=time+1.5}
+  notice=crown?'¡LE DISTE AL FARAÓN!  ·  '+crown+' / 3':'¡EL FARAÓN SE ENFURECE!';cue=time+1.5}
 }
 if(boss&&boss.shield>0){pop(boss,'¡BLOQUEO!')}
 else if(boss){boss.hp--;boss.stun=.52;boss.wind=0;boss.cd=0;boss.shield=5.8;boss.round=0;say(['¡Shalom, Faraón!','¡Uno más!','¡Dos más!'][boss.hp],1.5)}
@@ -1989,7 +1989,14 @@ if(a.stun>0&&!a.leader)return
 let target=heroes.filter(b=>b.hp>0).sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z))[0]
 if(!target)return
 if(a.antiochus&&a.actHp){if(bossTimers(a,d))return;const run=moveAntiochus(a,target,d,heroes,hit);if(run==='crash'){shake=.3;sound(140,.5,.2,'sawtooth',60);pop(a,'¡CHOCÓ CONTRA LA COLUMNA!',gold)}if(run)return}
-if(a.leader==='COLECCIONISTA'&&a.actHp){if(a.finale!=null){a.walk=.4*sin(time*9);a.vx=a.wind=a.atk=0;return}if(bossTimers(a,d))return;if(moveCollector(a,target,d,heroes,hit,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.8,1.6,0][j%3];e.era='grieta';e.masked=true}pop(a,'¡LOS DOBLES!',gold)})||a.stun>0)return}
+if(a.leader==='FARAÓN'){
+ if(bossTimers(a,d))return
+ const run=moverFaraon(a,target,d,heroes,hit)
+ if(run==='corre')sound(150,.4,.15,'sawtooth',300)
+ if(run==='choca'){shake=.25;sound(140,.5,.2,'sawtooth',60);pop(a,'¡PASÓ DE LARGO!',gold)}
+ if(run||a.stun>0)return
+}
+else if(a.leader==='COLECCIONISTA'&&a.actHp){if(a.finale!=null){a.walk=.4*sin(time*9);a.vx=a.wind=a.atk=0;return}if(bossTimers(a,d))return;if(moveCollector(a,target,d,heroes,hit,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.8,1.6,0][j%3];e.era='grieta';e.masked=true}pop(a,'¡LOS DOBLES!',gold)})||a.stun>0)return}
 else if(a.leader==='INSPECTORA'&&a.actHp){if(bossTimers(a,d))return;if(moveInspector(a,target,d,heroes,hit,foes,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.6,1.4][j%2];e.era='presente'}pop(a,'¡INSPECTORES!',gold)})||a.stun>0)return}
 else if(a.leader==='RELOJERO'&&a.actHp){if(bossTimers(a,d))return;const run=moveClock(a,target,d,heroes,hit);if(run==='unwound'){pop(a,'¡SIN CUERDA!',gold);sound(180,.5,.16,'square',90)}if(run||a.stun>0)return}
 else if(a.leader&&((()=>{const o=prefectTag(a,heroes,d);if(o){pop(o,'«YO ME QUEDO EN SU LUGAR»',aqua);sound(660,.3,.12,'triangle',880)}})(),bossTimers(a,d)||(a.act?movePrefect(a,target,d,heroes,hit):moveBoss(a,target,d,heroes,hit))||a.stun>0))return
@@ -2302,7 +2309,10 @@ import {drawClock} from './reloj.js'
 import {drawCarts,cell as cartCell} from './carros.js'
 import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
 import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker,moveInspector,inspectorMarker,moveCollector,glassMarker,prefectTag,tagMarker} from './jefes.js'
+import {coronar,moverFaraon,faraon,bajada,rendido,BAJADA,RENDIDO} from './faraon.js'
 import {panorama} from './panorama.js'
+// FI-01: pelea final del faraón. fase: baja, pelea o rendido.
+let trono=null
 import {judea} from './judea.js'
 import {createTools,enterZone as toolsZone,useTool,cycle as cycleTool,updateTools,blocking as toolLock,drawToolsWorld,drawToolsOverlay,markReal} from './herramientas.js'
 import {enlist,forgetTroops,moveTroop,moveShots,blocks,drawThreat,drawGear,drawShot,drawEcho,echoAlpha} from './tropas.js'
@@ -2583,7 +2593,7 @@ function breathe(){
  for(const a of heroes)if(a.hp>0&&a.hp<120){a.hp=120;pop(a,'¡RESPIRO!',aqua)}
 }
 function enterEgypt(index){
- corte=null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
+ corte=trono=null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  if(index>0&&!practice){saveGame();saved=loadGame()}
  for(const a of foes)scene.remove(a.root)
@@ -2646,6 +2656,37 @@ function reinforce(){
  enlistTroops()
  sound(last?131:196,.6,.16,'sawtooth',last?98:262)
 }
+// FI-01: tras el tercer impacto el faraón baja con el afikomán y pelea mano a mano.
+function duelo(d){
+ if(!trono){
+  trono={fase:'baja',t:0}
+  // La guardia se retira: es mano a mano.
+  for(const h of heroes)drop(h)
+  for(const e of foes)if(!e.fly&&e.hp>0){e.hp=0;e.dead=.76;e.vy=5}
+  notice='«DE ACÁ NO SALE NADIE, Y ESTO TAMPOCO»';cue=time+2.6
+  say(n>1?'¡Tiene el afikomán del Séder! Recupérenlo.':'¡Tiene el afikomán del Séder! Recuperalo.',4.5)
+  sound(131,.8,.18,'sawtooth',98)
+ }
+ trono.t+=d
+ if(trono.fase==='baja'){
+  if(trono.t<BAJADA)return
+  spawn(0);coronar(foes.at(-1),n)
+  trono.fase='pelea';shake=.3;dust.push({x:0,z:0,t:time});sound(90,.5,.24,'sine',32)
+  // Nadie empieza la pelea final golpeado (como en JF-07).
+  for(const a of heroes)if(a.hp>0&&a.hp<120){a.hp=120;pop(a,'¡RESPIRO!',aqua)}
+  return
+ }
+ if(trono.fase==='pelea'){
+  const e=foes.find(e=>e.leader==='FARAÓN')
+  if(e&&e.hp>0)return
+  trono={fase:'rendido',t:0,x:e?e.x:0,z:e?e.z:0,dir:e?e.dir:-1}
+  if(e){scene.remove(e.root);foes.splice(foes.indexOf(e),1)}
+  notice=n>1?'¡RECUPERARON EL AFIKOMÁN!':'¡RECUPERASTE EL AFIKOMÁN!';cue=time+RENDIDO
+  score+=2000;ttl=0;slowmo=.5;sound(392,.8,.19,'triangle',784)
+  return
+ }
+ if(trono.t>=RENDIDO){if(practice)practiceWin();else enterEgypt(nextZone(2))}
+}
 function advanceEgypt(d){
  if(shots.length)shots=moveShots(shots,d,heroes,hit)
  updateTools(tools,d,toolEnv)
@@ -2669,7 +2710,7 @@ function advanceEgypt(d){
  if(chapter===2){
   if(!alive.length)return
   recoil-=d
-  if(!crown){if(recoil<=0){if(practice)practiceWin();else enterEgypt(nextZone(2))}return}
+  if(!crown){if(recoil<=0)duelo(d);return}
   if(foes.length<n+2){spawn(0);const a=foes.at(-1);a.x=alive[0].x>0?-7:7;a.z=alive[0].z}
   curse-=d
   if(curse<=0&&!hazard){
@@ -2894,7 +2935,7 @@ function leonFrame(d){
  const view=backdrop(d)
  if(chapter===2){
   const negativa=crown&&curse<.8&&!hazard&&recoil<=0
-  royal(c,recoil>0||hazard?2:negativa?1:0,640,385+sin(time*4)*3,250)
+  if(!trono)royal(c,recoil>0||hazard?2:negativa?1:0,640,385+sin(time*4)*3,250)
 
   if(ward&&crown){
    c.save();c.globalAlpha=.2+.05*sin(time*5);oval(640,262,142,140,aqua)
@@ -2925,7 +2966,7 @@ function leonFrame(d){
   })
  }
  for(const e of foes)if(e.mark&&e.hp>0)(e.mark.plan?prefectMarker:marker)(c,e.mark)
- for(const e of foes)if(e.antiochus&&e.charge&&e.hp>0)antiochusMarker(c,e,X,Y)
+ for(const e of foes)if((e.antiochus||e.leader==='FARAÓN')&&e.charge&&e.hp>0)antiochusMarker(c,e,X,Y)
  for(const e of foes)if(e.leader==='RELOJERO'&&e.actHp&&e.hp>0)clockMarker(c,e,X,Y)
  for(const e of foes)if(e.leader==='INSPECTORA'&&e.actHp&&e.hp>0)inspectorMarker(c,e,X,Y)
  for(const e of foes)if(e.leader==='COLECCIONISTA'&&e.act===2&&e.hp>0&&e.finale==null)clockMarker(c,e,X,Y)
@@ -2942,6 +2983,8 @@ function leonFrame(d){
   oval(X(b)-10,Y(b),width,11,ground?'#39163269':'#4a204441')
   if(ground)oval(X(b),Y(b),width*.86,6,'#2c102b94')
  }
+ if(trono?.fase==='baja')bajada(c,trono.t,(x,y,w)=>oval(x,y,w,11,'#39163288'))
+ if(trono?.fase==='rendido'){oval(X(trono),Y(trono),95,11,'#39163288');rendido(c,trono,X(trono),Y(trono),time)}
  for(const b of cast)drawThreat(c,b,X(b),Y(b))
  for(let b of cast){
   let x=X(b),y=Y(b)-b.y*75
@@ -2956,7 +2999,8 @@ function leonFrame(d){
    if(b.captain&&!(b.haman&&!b.revelado))c.scale(1.18,1.18)
    if(b.size)c.scale(b.size,b.size)
    if(b.troop==='eco'&&!b.dead){drawEcho(c,b,time);c.globalAlpha=echoAlpha(b)}
-   if(!(b.i===1?shlomi(c,b,time):b.i?drawGuard(c,b,time):drawBorem(b,time)))fighter(b,time)
+   if(b.leader==='FARAÓN')faraon(c,b,time)
+   else if(!(b.i===1?shlomi(c,b,time):b.i?drawGuard(c,b,time):drawBorem(b,time)))fighter(b,time)
    drawGear(c,b,time)
    if(b.unmaskedAt!=null)drawShards(c,b.dir,time-b.unmaskedAt,b.courtMask)
    c.restore()
@@ -3056,7 +3100,7 @@ function leonFrame(d){
   edge.addColorStop(.8,'#ff193600');edge.addColorStop(1,'#ff19369c')
   bar(0,0,W,H,edge)
  }
- const label=chapter===2?['¡LIBRES!','OSCURIDAD','LANGOSTAS','GRANIZO'][crown]:places[chapter]
+ const label=chapter===2?trono&&trono.fase!=='rendido'?'EL FARAÓN':['¡LIBRES!','OSCURIDAD','LANGOSTAS','GRANIZO'][crown]:places[chapter]
  plaque(421,10,438,76,night,gold)
  txt(label,640,33,28,gold)
  // Shushan still uses the original Egyptian guard poses.
@@ -3066,7 +3110,7 @@ function leonFrame(d){
   txt('ENEMIGOS PROVISORIOS',W-108,H-71,14,'#ffdb69','center','B')
   c.restore()
  }
- txt(chapter===2?'FARAÓN    '+crown+' / 3':String(score).padStart(6,'0'),640,67,23,white,'center','B')
+ txt(chapter===2&&!trono?'FARAÓN    '+crown+' / 3':String(score).padStart(6,'0'),640,67,23,white,'center','B')
  for(const a of heroes)local(a.id?872:8,0,0,()=>{
   path('M18 15H394L372 96H18Z',ink,3,gold)
   const portrait=document.getElementById(a.i?'shlomi':'golpe')
@@ -3086,11 +3130,11 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?!crown?'':hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
  const leader=foes.find(e=>e.leader&&e.hp>0)
  if(leader){
   const action=leader.pause>0?'ACTO '+(leader.act+1)+' / 3':leader.finale!=null?'¡DOS GOLPES!':leader.tired>0?(leader.leader==='RELOJERO'?'¡SIN CUERDA! PEGALE EN LA LLAVE':leader.leader==='INSPECTORA'?'¡SELLO PEGADO! ¡AHORA!':'¡AHORA, EL COMBO!'):leader.stamp?(leader.bag&&leader.bag.t<1?'¡SALÍ DE LA FILA DE LAS VALIJAS!':'¡SALÍ DEL SELLO!'):leader.clk?(leader.clk.kind==='needle'?'¡SALTÁ LA AGUJA!':leader.clk.kind==='rewind'?'¡SALÍ DEL CAMINO!':'¡SALÍ DEL RECUADRO!'):leader.wave?'¡SALTÁ LA ONDA!':leader.mark?(leader.mark.leap?'¡SALÍ DEL RECUADRO!':leader.mark.shadow?'¡SALÍ DE LA SOMBRA!':'¡MOVETE DE COSTADO!'):
-   leader.memory?'BLOQUEA '+leader.memory:leader.phase?'FASE '+leader.phase+' / 3':leader.actHp?'ACTO '+(leader.act+1)+' / 3':''
+   leader.leader==='FARAÓN'?(leader.charge?'¡CAMBIÁ DE FILA!':'MANO A MANO'):leader.memory?'BLOQUEA '+leader.memory:leader.phase?'FASE '+leader.phase+' / 3':leader.actHp?'ACTO '+(leader.act+1)+' / 3':''
   hint=leader.leader+(action?'   ·   '+action:'')
   bar(468,136,344,11,ink);bar(471,139,338*leader.hp/leader.total,5,red)
  }
