@@ -8,7 +8,7 @@ La [versión de main](https://github.com/gavainas/rabbis-in-time/blob/main/PRESU
 
 | Proveedor | Unidad | Autorizado | Consumido | Reservado | Disponible | Máximo por generación |
 |---|---|---:|---:|---:|---:|---:|
-| Layer AI | CU | 130 | 24 | 92 | 14 | 8 |
+| Layer AI | CU | 130 | 116 | 0 | 14 | 8 |
 | Higgsfield | créditos | 160 | 0 | 0 | 160 | 35 |
 
 Disponible = autorizado − consumido − reservado. El registro empieza en cero al otorgarse esta autorización. Las cantidades son del proyecto. Mantené privados los saldos de cuenta, datos de facturación, credenciales y enlaces firmados.
@@ -50,26 +50,26 @@ Usá fecha UTC, identificador de tarea y pieza, intento, agente y referencia int
 | RIT28-17 | 2026-12-28 | PJ-01 Shlomi guardia | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
 | RIT28-21 | 2026-12-28 | ART-03 carros | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
 | RIT28-26 | 2026-12-28 | BOSS-ART-1 Antíoco | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
-| RIT28-18 | 2026-12-28 | PJ-01 Bórem guardia corregida | 2 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-19 | 2026-12-28 | PJ-01 Shlomi guardia corregida | 2 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-02 | 2026-12-28 | ART-04 Grandote ataque | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-03 | 2026-12-28 | ART-04 Ligero ataque | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-04 | 2026-12-28 | ART-04 Escudero ataque | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-05 | 2026-12-28 | ART-04 Hondero ataque | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-12 | 2026-12-28 | ART-09 carro corrección | 2 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-13 | 2026-12-28 | ART-09 caballos y ruedas | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-14 | 2026-12-28 | ART-09 Moshé y afikomán | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-15 | 2026-12-28 | ART-09 palacio | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-20 | 2026-12-28 | PJ-01 victorias | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-06 | 2026-12-28 | ART-04 Grandote marcha | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-07 | 2026-12-28 | ART-04 Ligero marcha | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-08 | 2026-12-28 | ART-04 Escudero marcha | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-09 | 2026-12-28 | ART-04 Hondero marcha | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-10 | 2026-12-28 | ART-04 reacciones | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-22 | 2026-12-28 | ART-03 objetos | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-23 | 2026-12-28 | ART-06 herramientas | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-27 | 2026-12-28 | BOSS-ART-1 marcha | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-28 | 2026-12-28 | BOSS-ART-1 embestida | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-29 | 2026-12-28 | BOSS-ART-1 rotura | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-30 | 2026-12-28 | BOSS-ART-1 agotado | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-31 | 2026-12-28 | BOSS-ART-1 derrota | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-18 | 2026-12-28 | PJ-01 Bórem guardia corregida | 2 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-19 | 2026-12-28 | PJ-01 Shlomi guardia corregida | 2 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-02 | 2026-12-28 | ART-04 Grandote ataque | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-03 | 2026-12-28 | ART-04 Ligero ataque | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-04 | 2026-12-28 | ART-04 Escudero ataque | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-05 | 2026-12-28 | ART-04 Hondero ataque | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-12 | 2026-12-28 | ART-09 carro corrección | 2 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-13 | 2026-12-28 | ART-09 caballos y ruedas | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-14 | 2026-12-28 | ART-09 Moshé y afikomán | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-15 | 2026-12-28 | ART-09 palacio | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-20 | 2026-12-28 | PJ-01 victorias | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-06 | 2026-12-28 | ART-04 Grandote marcha | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-07 | 2026-12-28 | ART-04 Ligero marcha | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-08 | 2026-12-28 | ART-04 Escudero marcha | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-09 | 2026-12-28 | ART-04 Hondero marcha | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-10 | 2026-12-28 | ART-04 reacciones | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-22 | 2026-12-28 | ART-03 objetos | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-23 | 2026-12-28 | ART-06 herramientas | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-27 | 2026-12-28 | BOSS-ART-1 marcha | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-28 | 2026-12-28 | BOSS-ART-1 embestida | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-29 | 2026-12-28 | BOSS-ART-1 rotura | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-30 | 2026-12-28 | BOSS-ART-1 agotado | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-31 | 2026-12-28 | BOSS-ART-1 derrota | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
