@@ -3229,7 +3229,7 @@ if(pilot){
   if(readStart())resetLeon()
  })
  resetLeon()
- mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip)
+ mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip,()=>tools.have.length>0)
  ui.onclick=e=>{
   if(leonMode==='live')return
   if(leonMode==='ready'){

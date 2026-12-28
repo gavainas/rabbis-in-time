@@ -22,10 +22,11 @@ const ROPE={reach:6,pull:5.5}
 export const LAYOUT={}
 
 // Sala de prueba (Leon.html#herramientas): las tres herramientas y un punto de cada tipo.
+// Las herramientas quedan lejos de donde arrancan los jugadores, para juntarlas a propósito.
 export const DEMO=[
- {kind:'regalo',x:-4.5,z:1.6,tool:'soga'},
- {kind:'regalo',x:-3,z:-1.8,tool:'lentes'},
- {kind:'regalo',x:-1.5,z:1.6,tool:'panuelo'},
+ {kind:'regalo',x:-1.6,z:1.8,tool:'soga'},
+ {kind:'regalo',x:-.4,z:-1.8,tool:'lentes'},
+ {kind:'regalo',x:.8,z:1.8,tool:'panuelo'},
  {kind:'gancho',x:2,z:-2.2,premio:'poder',texto:'¡CAYÓ EL TOLDO!'},
  {kind:'oculto',x:5.4,z:1.2,premio:'comida',bloquea:true,texto:'¡UNA PUERTA ESCONDIDA!'},
  {kind:'humo',x:3.6,z:0,w:2.2,d:5,dano:4}
