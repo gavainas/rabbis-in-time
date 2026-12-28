@@ -1,0 +1,1 @@
+En Rabbis in Time, leé y aplicá AGENTS.md, PRODUCCION.md y PENDIENTES.md desde la raíz. Hay una única cola de trabajo con reservas. Usá Layer AI para arte y animación jugable, Higgsfield para cinemáticas y el motor existente para integrar y verificar. Registrá la evidencia y el próximo paso.

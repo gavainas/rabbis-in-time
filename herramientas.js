@@ -18,14 +18,34 @@ const ROPE={reach:6,pull:5.5}
 //  {kind:'gancho',x,z,premio?,bloquea?,texto?}  la soga tira de él (palanca, toldo, puerta alta)
 //  {kind:'oculto',x,z,premio?,bloquea?,texto?}  solo se ve con los lentes; B lo abre
 //  {kind:'humo',x,z,w,d,dano?}               resta vida si no tenés el pañuelo puesto
-// premio: 'comida' | 'poder' | 'puntos'. bloquea: true impide salir de la zona hasta resolverlo.
-export const LAYOUT={}
+// premio: 'comida' | 'poder' | 'puntos' | 'casete' (1000 puntos y poder lleno para los que están en pie).
+// bloquea: true impide salir de la zona hasta resolverlo. look:'grieta' dibuja el muro rajado del mercado.
+// HERR-02 (28/12): contenido de Egipto y Shushán. Nada bloquea la salida: todo es opcional.
+// Números de zona: 0 muelle, 1 mercado, 4 calles de Shushán, 5 puerta del rey, 6 patio de Hamán.
+export const LAYOUT={
+ // Muelle: se consigue la soga y se baja el toldo de un puesto.
+ 0:[{kind:'regalo',x:-2.4,z:1.5,tool:'soga'},
+    {kind:'gancho',x:4.2,z:-2.2,premio:'poder',texto:'¡CAYÓ EL TOLDO!'}],
+ // Mercado: los lentes muestran la grieta del muro y, detrás, el casete del lado B
+ // (idea del visor de ChatGPT, rama gameplay/visor-nilo).
+ 1:[{kind:'regalo',x:-2.6,z:1.4,tool:'lentes'},
+    {kind:'oculto',x:-4.2,z:-2.2,look:'grieta',premio:'casete',texto:'¡CASETE! +1000 · PODER LLENO'}],
+ // Calles de Shushán: el humo de los faroles; el pañuelo deja cruzarlo.
+ 4:[{kind:'regalo',x:-3.6,z:1.5,tool:'panuelo'},
+    {kind:'humo',x:1.4,z:-1.3,w:2.4,d:2.6,dano:4}],
+ // Puerta del rey: la soga baja un estandarte con comida.
+ 5:[{kind:'gancho',x:3.8,z:-2.2,premio:'comida',texto:'¡BAJÓ EL ESTANDARTE!'}],
+ // Patio de Hamán: con los lentes se ve cuál es el verdadero (lo dibuja main.js).
+ // Los lentes también se consiguen acá, para «Solo jefes» y «Práctica».
+ 6:[{kind:'regalo',x:-4.6,z:1.6,tool:'lentes'}]
+}
 
 // Sala de prueba (Leon.html#herramientas): las tres herramientas y un punto de cada tipo.
+// Las herramientas quedan lejos de donde arrancan los jugadores, para juntarlas a propósito.
 export const DEMO=[
- {kind:'regalo',x:-4.5,z:1.6,tool:'soga'},
- {kind:'regalo',x:-3,z:-1.8,tool:'lentes'},
- {kind:'regalo',x:-1.5,z:1.6,tool:'panuelo'},
+ {kind:'regalo',x:-1.6,z:1.8,tool:'soga'},
+ {kind:'regalo',x:-.4,z:-1.8,tool:'lentes'},
+ {kind:'regalo',x:.8,z:1.8,tool:'panuelo'},
  {kind:'gancho',x:2,z:-2.2,premio:'poder',texto:'¡CAYÓ EL TOLDO!'},
  {kind:'oculto',x:5.4,z:1.2,premio:'comida',bloquea:true,texto:'¡UNA PUERTA ESCONDIDA!'},
  {kind:'humo',x:3.6,z:0,w:2.2,d:5,dano:4}
@@ -33,7 +53,8 @@ export const DEMO=[
 
 export function createTools(){return {have:[],sel:[0,0],lens:[0,0],rest:[0,0],scarf:[false,false],points:[],rope:[],tick:[0,0]}}
 export function enterZone(T,zone,demo){
- T.points=(demo?DEMO:LAYOUT[zone]||[]).map(p=>({...p,done:false,show:0}))
+ // Una herramienta que ya tenés no vuelve a aparecer.
+ T.points=(demo?DEMO:LAYOUT[zone]||[]).filter(p=>p.kind!=='regalo'||!T.have.includes(p.tool)).map(p=>({...p,done:false,show:0}))
  T.rope=[];T.lens=[0,0];T.rest=[0,0];T.scarf=[false,false]
 }
 export function give(T,id){if(TOOLS[id]&&!T.have.includes(id))T.have.push(id)}
@@ -143,6 +164,8 @@ export function drawToolsWorld(c,T,X,Y,time){
    c.strokeStyle='#d9a25a';c.lineWidth=5;c.beginPath();c.arc(0,0,18,PI*.1,PI*1.9);c.stroke()
    c.fillStyle='#ffc547';c.globalAlpha=.6+.4*sin(time*5);c.beginPath();c.arc(0,0,5,0,7);c.fill()
    c.restore()
+  }else if(p.kind==='oculto'&&p.look==='grieta'){
+   if(p.done||p.show>0)grieta(c,p,x,y,time)
   }else if(p.kind==='oculto'&&!p.done&&p.show>0){
    c.save();c.globalAlpha=p.show
    // Una puerta en arco, marcada en rojo como la ven los lentes.
@@ -155,19 +178,56 @@ export function drawToolsWorld(c,T,X,Y,time){
   }
  }
 }
+// Muro rajado del mercado, adaptado del visor de ChatGPT: con los lentes se ven las grietas;
+// abierto, queda el hueco con el casete y una lluvia de cascotes.
+function grieta(c,p,x,y,time){
+ if(p.done&&p.open==null)p.open=time
+ c.save();c.globalAlpha=1;c.translate(x,y-150);c.lineJoin='round';c.lineWidth=4;c.strokeStyle='#fff6aa';c.shadowColor='#ff3400';c.shadowBlur=10
+ if(p.done){
+  const hueco=new Path2D('M-56 -22L-22 -30L-9 -24L38 -29L57 -10L49 11L56 22L17 27L-43 25L-59 8Z')
+  c.fillStyle='#24152e';c.fill(hueco);c.stroke(hueco)
+  // Casete del lado B, dentro del hueco.
+  c.shadowBlur=0;c.fillStyle='#ffbe52';c.fillRect(-25,-16,50,32)
+  c.fillStyle='#341638';c.fillRect(-20,-9,40,13)
+  c.fillStyle='#fffada';for(const i of [-12,12]){c.beginPath();c.arc(i,-3,4,0,7);c.fill()}
+  const t=min(1,(time-p.open)/.65)
+  if(t<1){
+   c.fillStyle='#d9b27a';c.globalAlpha=1-t
+   for(let j=0;j<15;j++){const a=j*2.4;c.fillRect(cos(a)*120*t,sin(a)*90*t+100*t*t,10,8)}
+  }
+ }else{
+  c.globalAlpha=p.show
+  c.stroke(new Path2D('M-76 -20L-55 0L-44 -9L-18 4M-55 0L-62 21M17 0L40 15L56 -6L74 0M40 15L42 25'))
+  c.beginPath();c.arc(0,0,23+3*sin(time*7),0,7);c.stroke()
+  c.shadowBlur=0;c.fillStyle='#ffd0d6';c.font='bold 22px sans-serif';c.textAlign='center';c.fillText('B',0,-40)
+ }
+ c.restore()
+}
+// Marca sobre el verdadero Hamán cuando alguien tiene los lentes prendidos (idea del visor de ChatGPT).
+export function markReal(c,T,real,X,Y){
+ if(!lensOn(T)||!real||real.hp<=0||real.fly||real.caught)return
+ c.save();c.globalAlpha=1;c.translate(X(real),Y(real))
+ c.strokeStyle='#fff8a8';c.lineWidth=5;c.shadowColor='#380d18';c.shadowBlur=6
+ c.beginPath();c.ellipse(0,0,74,17,0,0,7);c.stroke()
+ c.stroke(new Path2D('M-24 -12L0 9L24 -12'))
+ c.restore()
+}
 // Encima de todo: la soga, el tinte de los lentes y los íconos de cada jugador.
 export function drawToolsOverlay(c,T,heroes,X,Y,time,W,H){
+ c.save();c.globalAlpha=1
  for(const r of T.rope){
   const u=min(1,r.t/(r.len*.5)),hx=X(r.from),hy=Y(r.from)-120,tx=X(r),ty=Y(r)-(r.foe?110:190)
   c.save();c.strokeStyle='#1c1126';c.lineWidth=7;c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo((hx+tx)/2,(hy+ty)/2+30*(1-u),hx+(tx-hx)*u,hy+(ty-hy)*u);c.stroke()
   c.strokeStyle='#d9a25a';c.lineWidth=4;c.stroke();c.restore()
  }
  if(lensOn(T)){
-  const g=c.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.85)
-  g.addColorStop(0,'#ff203400');g.addColorStop(1,'#ff203480')
-  c.save();c.fillStyle=g;c.fillRect(0,0,W,H);c.restore()
+  // Filtro del visor de ChatGPT: un velo rojo en toda la pantalla y bordes más oscuros.
+  c.save();c.fillStyle='#c300163d';c.fillRect(0,0,W,H-50)
+  const g=c.createRadialGradient(W/2,340,212,W/2,340,730)
+  g.addColorStop(0,'#89001800');g.addColorStop(1,'#610016c9')
+  c.fillStyle=g;c.fillRect(0,0,W,H-50);c.restore()
  }
- if(!T.have.length)return
+ if(!T.have.length){c.restore();return}
  for(const h of heroes){
   const x0=h.id?W-400:120,y0=104
   T.have.forEach((id,i)=>{
@@ -180,6 +240,7 @@ export function drawToolsOverlay(c,T,heroes,X,Y,time,W,H){
    c.restore()
   })
  }
+ c.restore()
 }
 export function icon(c,id,x,y,s){
  c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';c.lineJoin='round'
