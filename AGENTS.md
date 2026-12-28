@@ -14,3 +14,7 @@
 - Si piden avanzar, elegí el primer TODO disponible de tu especialidad, reservalo y ejecutalo en la campaña existente. Seguí con el siguiente si el pedido es amplio. Respetá reservas, decisiones y trabajo posterior. Mantené actualizado el tablero compartido.
 - Para arte final y sprites usá **Layer AI** por defecto. Para cinemáticas y transiciones usá **Higgsfield**. No esperes que Gabriel vuelva a nombrarlos. Reutilizá las referencias del proyecto, cotizá antes de gastar y respetá el presupuesto autorizado. Integrá y probá cada lote en Leon.html.
 - Dejá evidencia y una próxima acción concreta. Nunca confundas código experimental local con lo integrado en main. No crees otro juego ni otra demo para implementar una idea.
+
+## Presupuesto compartido
+
+Al comenzar consultá [PRESUPUESTO.md en main](https://github.com/gavainas/rabbis-in-time/blob/main/PRESUPUESTO.md). El permiso de producción es global y acumulativo. No vuelvas a pedir aprobación por pieza dentro de los límites vigentes. Antes de gastar cotizá y confirmá tu reserva en main. Después conciliá el cargo. Sin reserva confirmada avanzá solo en trabajo sin gasto.
