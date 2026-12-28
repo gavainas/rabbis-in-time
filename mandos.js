@@ -1,4 +1,4 @@
-export function mandos(ui,input,held,keys,getMode,hasGrip){
+export function mandos(ui,input,held,keys,getMode,hasGrip,hasTool=()=>true){
  const css=document.createElement('style')
  css.textContent=`
  body{touch-action:none;user-select:none;-webkit-user-select:none;margin:0}
@@ -27,6 +27,11 @@ export function mandos(ui,input,held,keys,getMode,hasGrip){
   for(const [label,key] of group){
    const btn=document.createElement('button')
    btn.textContent=label;section.append(btn)
+   // HERR-01: «Objeto» aparece recién cuando el jugador tiene una herramienta.
+   if(key==='KeyB'){
+    const refresh=()=>{const show=hasTool();if(btn.hidden===show)btn.hidden=!show;requestAnimationFrame(refresh)}
+    refresh()
+   }
    if(key===g){
     const refresh=()=>{
      const text=hasGrip()?'Lanzar':'Agarrar'

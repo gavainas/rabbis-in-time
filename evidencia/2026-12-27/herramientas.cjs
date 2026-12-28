@@ -22,6 +22,7 @@ const clock=()=>{let now=0,cbs=[];performance.now=()=>now;window.requestAnimatio
  await p.keyboard.press('Enter');await p.evaluate(()=>__step(20))
  const room=await p.evaluate(()=>({ch:__G.chapter,foes:__G.foes.filter(e=>e.hp>0).length,pts:__G.tools.points.map(q=>q.kind).join(',')}))
  check(room.ch===0&&room.foes===0,'la sala de prueba arranca en el muelle sin guardias')
+ check(await p.evaluate(()=>__G.tools.have.length===0),'al arrancar todavía no tiene ninguna herramienta')
  check(room.pts==='regalo,regalo,regalo,gancho,oculto,humo','tiene un punto de cada tipo')
 
  // Humo sin herramientas: resta vida.
@@ -31,7 +32,7 @@ const clock=()=>{let now=0,cbs=[];performance.now=()=>now;window.requestAnimatio
  check(smoked>=6,`el humo resta vida sin pañuelo (${smoked})`)
 
  // Juntar las tres herramientas.
- for(const [x,z] of [[-4.5,1.6],[-3,-1.8],[-1.5,1.6]]){await put(x,z);await p.evaluate(()=>__step(6))}
+ for(const [x,z] of [[-1.6,1.8],[-.4,-1.8],[.8,1.8]]){await put(x,z);await p.evaluate(()=>__step(6))}
  check(await p.evaluate(()=>__G.tools.have.join(','))==='soga,lentes,panuelo','al pasar por encima se juntan la soga, los lentes y el pañuelo')
 
  // Pañuelo (es la última elegida): con él puesto el humo no lastima.
