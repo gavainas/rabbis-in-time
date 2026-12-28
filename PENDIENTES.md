@@ -1,5 +1,7 @@
 # Pendientes
 
+> **28/12 · La historia está en proceso de diseño.** El guion actual puede cambiar. No hagas escenas, voces ni cinemáticas basadas en él. Leé [HISTORIA.md](HISTORIA.md). Lo demás sigue normalmente.
+
 Lista compartida entre la tarea nocturna de Claude y el trabajo diurno (a mano o con otros asistentes).
 
 ## Cómo se usa
@@ -21,7 +23,7 @@ Tomá la primera tarea libre y compatible con tu especialidad. Las líneas con *
 - [ ] **ART-05 · Contrato de animación.** Medí arte/guardia.png, borem2d.js, tropas.js y el dibujo de main.js. Dejá en arte/guia-poses.md dimensiones, pivotes, orientación y cuadros por acción con una superposición a escala del muelle. Coordiná con ART-04 sin volver a pedir el diseño.
 - [ ] **PROG-02 · Control de hojas.** Agregá una prueba de celdas vacías, recortes de armas, transparencia y deriva de pies en el pipeline de build.py. Documentá tolerancias y comando. Probá una hoja válida y una muestra defectuosa que falle.
 - [ ] **QA-01 · Base reproducible.** Ejecutá las tres pruebas listadas en HERRAMIENTAS.md, prueba-egipto.cjs y prueba-shushan.cjs. Dejá en equipo/qa/QA-01.md rama, semilla, modo, resultados por zona, fallos reproducibles y controles no cubiertos.
-- [ ] **CIN-00 · Guion gráfico.** En equipo/cine/plan.md listá apertura, seis viajes, siete entradas y derrotas, final y tráiler. Usá Guion.md y arte/fondos. Indicá planos, duración, primer y último cuadro y coste estimado por toma. Sin generar todavía.
+- [ ] [en curso: espera la nueva historia de Gabriel, ver HISTORIA.md] **CIN-00 · Guion gráfico.** En equipo/cine/plan.md listá apertura, seis viajes, siete entradas y derrotas, final y tráiler. Usá Guion.md y arte/fondos. Indicá planos, duración, primer y último cuadro y coste estimado por toma. Sin generar todavía.
 - [ ] **PROG-03 · Transiciones.** Implementá en transiciones.js y main.js un reproductor con omisión, imagen fija local y retorno seguro. Usá imágenes existentes entre Mar Rojo y Shushán. Probá Enter, táctil, pérdida de foco, pausa y recurso ausente. Cada ruta debe avanzar exactamente una zona sin daño ni duplicar guardado.
 
 ### P1 · Arte final, animación e integración
@@ -137,7 +139,7 @@ Lista e historia de Egipto aprobadas por Gabriel el 28/12. Detalle en [JEFES.md]
 - [x] **FI-07 · Batalla final en el Mar Rojo.** Hecho (28/12) en `mar.js` e integrado en main. Falta probar la dificultad con personas y el arte definitivo (ART-09). Faraón de espaldas en su carro y escena de entrada. Acceso directo con `Leon.html#practica-mar`. [Prueba](prueba-mar.cjs) · [Capturas](evidencia/2026-12-28/FI-07-mar.jpg).
 - [ ] **ART-10 · Arte de las fiestas.** Hoy está dibujado por código en `luces.js` y `fiestas.js`. En el estilo v0.6.2: lámpara de aceite (apagada y prendida), fogata, alumnos de Rabí Akiva con arco, dos velas de Shabat, cartel con lulav y etrog, y nueve personajes para la ronda, uno por época. Coordinar con BOSS-ART.
 - [ ] [en curso: reservada para ChatGPT con Layer] **ART-09 · Faraón en el mar.** Hoy está dibujado por código en `mar.js`. Hacen falta, en el estilo v0.6.2: faraón de espaldas en su carro, cortado por abajo (espera, látigo, lanza, golpeado, clavado), dos ruedas sueltas (sana y rota), dos caballos de atrás, Moshé de espaldas con la vara (baja y en alto) y el afikomán. Para el palacio: faraón caminando, pegando, mareado y escapando. Coordinar con BOSS-ART-2.
-- [ ] [en curso: espera visto bueno de Gabriel] **FI-08 · Comienzo en el Séder.** Falta la mesa de la bobe Raquel y el robo del afikomán. Coordinar con el prólogo del PR #38.
+- [ ] [en curso: espera la nueva historia de Gabriel, ver HISTORIA.md] **FI-08 · Comienzo en el Séder.** Falta la mesa de la bobe Raquel y el robo del afikomán. Coordinar con el prólogo del PR #38.
 - [x] **FI-02 · Luces de Antíoco.** Hecho (28/12) en `luces.js` e integrado en main con el visto bueno de Gabriel. [Reglas](JEFES.md#una-fiesta-por-nivel) · [Prueba](prueba-luces.cjs) · [Capturas](evidencia/2026-12-28/FI-02-luces.jpg).
 - [x] **FI-03 · Turno Rufo.** Hecho (28/12) en `fiestas.js` e integrado en main con el visto bueno de Gabriel. Falta probar la dificultad con personas. [Reglas](JEFES.md#una-fiesta-por-nivel) · [Prueba](prueba-fiestas.cjs) · [Capturas](evidencia/2026-12-28/FI-03-a-06.jpg).
 - [x] **FI-04 · Atardecer del Relojero.** Hecho (28/12) en `fiestas.js` e integrado en main con el visto bueno de Gabriel. Falta probar la dificultad con personas. [Reglas](JEFES.md#una-fiesta-por-nivel) · [Prueba](prueba-fiestas.cjs) · [Capturas](evidencia/2026-12-28/FI-03-a-06.jpg).

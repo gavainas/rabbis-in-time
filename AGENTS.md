@@ -1,5 +1,7 @@
 # Guía de colaboración
 
+**La historia está en proceso de diseño (28/12).** Antes de hacer escenas, diálogos o cinemáticas leé [HISTORIA.md](HISTORIA.md): Guion.md puede cambiar.
+
 - Leé README.md, Manual.md y Guion.md. Trabajá en una rama por tarea y coordiná los cambios que coincidan en main.js.
 - Editá main.js y regenerá Rabbis.html con python3 build.py tras npm ci. Conservá Rabbis-Jabad.html como referencia inicial.
 - Probá con python3 check.py, node sweep.cjs y node verify.cjs según LEEME.txt. Revisá las ocho victorias y los resultados booleanos. Incluí evidencia visual para cambios de animación.
