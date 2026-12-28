@@ -1,6 +1,8 @@
 # Presupuesto de producción artística · Rabbis in Time
 
-**Autorización vigente de Gabriel.** Para las tareas del juego podés elegir modelo y generar arte o video dentro de estos límites sin volver a pedir permiso por cada pieza. Se comparte un único presupuesto entre personas, agentes, conversaciones, tareas programadas y ramas. Rige hasta que Gabriel lo modifique o revoque. No se reinicia por sesión, mes, renovación del proveedor ni cambio de modelo.
+**Pausa de gasto solicitada por Gabriel.** No iniciar nuevas generaciones ni reintentos hasta que Gabriel reanude el gasto. El disponible indica presupuesto sin consumir. Se puede revisar el material existente sin costo.
+
+**Condiciones para cuando se reanude.** Para las tareas del juego podés elegir modelo y generar arte o video dentro de estos límites sin volver a pedir permiso por cada pieza. Se comparte un único presupuesto entre personas, agentes, conversaciones, tareas programadas y ramas. Rige hasta que Gabriel lo modifique o revoque. No se reinicia por sesión, mes, renovación del proveedor ni cambio de modelo.
 
 La [versión de main](https://github.com/gavainas/rabbis-in-time/blob/main/PRESUPUESTO.md) es el registro que manda. Consultala antes de cada gasto. No fusiones una copia vieja del registro desde otra rama.
 
@@ -8,7 +10,7 @@ La [versión de main](https://github.com/gavainas/rabbis-in-time/blob/main/PRESU
 
 | Proveedor | Unidad | Autorizado | Consumido | Reservado | Disponible | Máximo por generación |
 |---|---|---:|---:|---:|---:|---:|
-| Layer AI | CU | 130 | 0 | 24 | 106 | 8 |
+| Layer AI | CU | 130 | 24 | 0 | 106 | 8 |
 | Higgsfield | créditos | 160 | 0 | 0 | 160 | 35 |
 
 Disponible = autorizado − consumido − reservado. El registro empieza en cero al otorgarse esta autorización. Las cantidades son del proyecto. Mantené privados los saldos de cuenta, datos de facturación, credenciales y enlaces firmados.
@@ -44,9 +46,9 @@ Usá fecha UTC, identificador de tarea y pieza, intento, agente y referencia int
 
 | ID | Fecha UTC | Tarea y pieza | Intento | Agente | Proveedor | Modelo | Cotizado | Cobrado | Estado | Referencia o motivo |
 |---|---|---|---:|---|---|---|---:|---:|---|---|
-| RIT28-01 | 2026-12-28 | ART-04 modelos | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-11 | 2026-12-28 | ART-09 faraón carro | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-16 | 2026-12-28 | PJ-01 Bórem guardia | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-17 | 2026-12-28 | PJ-01 Shlomi guardia | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-21 | 2026-12-28 | ART-03 carros | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
-| RIT28-26 | 2026-12-28 | BOSS-ART-1 Antíoco | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-01 | 2026-12-28 | ART-04 modelos | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-11 | 2026-12-28 | ART-09 faraón carro | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-16 | 2026-12-28 | PJ-01 Bórem guardia | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-17 | 2026-12-28 | PJ-01 Shlomi guardia | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-21 | 2026-12-28 | ART-03 carros | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
+| RIT28-26 | 2026-12-28 | BOSS-ART-1 Antíoco | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | 4 | CERRADO | Generada, en revisión |
