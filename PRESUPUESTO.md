@@ -8,7 +8,7 @@ La [versión de main](https://github.com/gavainas/rabbis-in-time/blob/main/PRESU
 
 | Proveedor | Unidad | Autorizado | Consumido | Reservado | Disponible | Máximo por generación |
 |---|---|---:|---:|---:|---:|---:|
-| Layer AI | CU | 130 | 0 | 0 | 130 | 8 |
+| Layer AI | CU | 130 | 0 | 24 | 106 | 8 |
 | Higgsfield | créditos | 160 | 0 | 0 | 160 | 35 |
 
 Disponible = autorizado − consumido − reservado. El registro empieza en cero al otorgarse esta autorización. Las cantidades son del proyecto. Mantené privados los saldos de cuenta, datos de facturación, credenciales y enlaces firmados.
@@ -44,3 +44,9 @@ Usá fecha UTC, identificador de tarea y pieza, intento, agente y referencia int
 
 | ID | Fecha UTC | Tarea y pieza | Intento | Agente | Proveedor | Modelo | Cotizado | Cobrado | Estado | Referencia o motivo |
 |---|---|---|---:|---|---|---|---:|---:|---|---|
+| RIT28-01 | 2026-12-28 | ART-04 modelos | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-11 | 2026-12-28 | ART-09 faraón carro | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-16 | 2026-12-28 | PJ-01 Bórem guardia | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-17 | 2026-12-28 | PJ-01 Shlomi guardia | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-21 | 2026-12-28 | ART-03 carros | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-26 | 2026-12-28 | BOSS-ART-1 Antíoco | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
