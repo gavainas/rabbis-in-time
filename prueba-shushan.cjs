@@ -11,7 +11,7 @@ const read=file=>fs.readFileSync(file,'utf8')
  const code=read('main.js').replace('function leonFrame(d){','function leonFrame(d,sim=false){').replace(' const {nile,foreground,fighter',' if(sim)return; const {nile,foreground,fighter')+`
  window.testPlaza={
   info:()=>[chapter,n,horde,foes.length,leonMode,foes.some(a=>a.captain)],
-  sea:()=>{enterEgypt(3);opening=2;heroes[0].x=5.1},
+  sea:()=>{enterEgypt(3);mar.fase='orilla';mar.apertura=1;heroes[0].x=5.1},
   fight:()=>{
    const wave=horde
    // JF-01/02: los jefes en tres actos duran 45 a 75 s; margen de 150 s.

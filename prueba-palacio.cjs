@@ -11,7 +11,8 @@ const read=f=>fs.readFileSync(f,'utf8')
  window.palacio=(accion)=>{
   switch(accion){
    case 'cerrar':
-    if(chapter===2){crown=0;recoil=0}
+    // Práctica del faraón: palacio, huida y mar. Acá se salta al final de cada pelea.
+    if(chapter===2){enterEgypt(3);mar.fase='orilla';mar.apertura=1;heroes[0].x=5.3}
     else{foes=[];horde=wavesHere()}
     break
    case 'noche':enterEgypt(6);corte.edad=2.31;cue=0;break

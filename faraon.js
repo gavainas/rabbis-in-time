@@ -1,14 +1,15 @@
 // FI-01 · El faraón baja del trono y pelea mano a mano, con el afikomán en la mano.
+// Es la pelea corta del palacio; la batalla final es en el mar (mar.js).
 // Empieza después del tercer guardia lanzado. Un solo acto: camina, pega de cerca y,
 // cada tanto, embiste por una fila marcada. Si se lo esquiva, queda mareado.
 import {royal} from './egipto.js'
 import {EDGE,WINDOW} from './jefes.js'
-export const BAJADA=1.25,RENDIDO=2.6
-export const VIDA=[340,460]
+export const BAJADA=1.25,HUIDA=1.9
+export const VIDA=[340,560]
 const aviso=a=>a.hp<a.total/2?.8:1
 export function coronar(a,players){
  // act=2: un solo acto, sin pausas (ver capDamage y afterDamage en jefes.js).
- Object.assign(a,{leader:'FARAÓN',captain:true,act:2,pause:0,tired:0,rest:2.2,cd:.8,x:0,z:0,y:0,dir:-1,flank:false,evade:false,size:0})
+ Object.assign(a,{leader:'FARAÓN',captain:true,act:2,pause:0,tired:0,rest:1,cd:.6,x:0,z:0,y:0,dir:-1,flank:false,evade:false,size:0})
  a.actHp=a.total=a.hp=VIDA[players-1]
 }
 export function moverFaraon(a,target,dt,heroes,hit){
@@ -34,7 +35,7 @@ export function moverFaraon(a,target,dt,heroes,hit){
  a.x=k.dir*EDGE;a.charge=null;a.tired=WINDOW;a.rest=descanso(a);a.cd=.8
  return 'choca'
 }
-const descanso=a=>a.hp<a.total/2?1.6:2.6
+const descanso=a=>a.hp<a.total/2?1.1:1.9
 // El afikomán: media matzá envuelta en una servilleta.
 export function afikoman(c,x,y,s=1,brillo=0){
  c.save();c.translate(x,y);c.scale(s,s);c.lineJoin='round'
@@ -50,7 +51,7 @@ export function afikoman(c,x,y,s=1,brillo=0){
  c.restore()
 }
 // Usa las tres poses de arte/rey.png, que miran a la izquierda. Provisorio hasta tener
-// las hojas de caminar, pegar y rendirse.
+// las hojas de caminar, pegar y escapar.
 export function faraon(c,a,t,h=225){
  const mareado=a.tired>0,corre=a.charge?.phase==='run',avisa=a.charge?.phase==='warn'||a.wind>0
  const golpea=a.atk>0,dolor=a.stun>0
@@ -64,7 +65,7 @@ export function faraon(c,a,t,h=225){
  c.rotate(!pose?.035*(a.walk||0):0)
  royal(c,pose,0,-paso,h+(pose?0:2*Math.sin(t*4)))
  // Lo lleva en el puño de atrás; mareado, colgando.
- const [x,y]=pose===2?[84,-108]:pose===1?[88,-112]:[-4,-150]
+ const [x,y]=pose===2?[84,-108]:pose===1?[88,-112]:[-2,-112]
  afikoman(c,x,y-paso,.72)
  c.restore()
  if(mareado){
@@ -77,13 +78,12 @@ export function bajada(c,t,sombra){
  const u=Math.min(1,Math.max(0,(t-.45)/(BAJADA-.45))),y=385+(539-385)*u-150*Math.sin(Math.PI*u)
  if(u)sombra(640,539,70*u)
  royal(c,u&&u<1?1:0,640,y,250+15*u)
- if(!u)afikoman(c,640,232,1.05,.8)
+ if(!u)afikoman(c,640,262,.95,.8)
  else afikoman(c,734,y-128,.85)
 }
-// Rendido: agachado, y el afikomán vuelve a las manos de los jugadores.
-export function rendido(c,d,x,y,t){
- const u=Math.min(1,d.t/.5)
- c.save();c.translate(x,y);c.scale(-d.dir,1);c.rotate(.12*u);c.scale(1,1-.2*u);royal(c,2,0,0,265);c.restore()
- const v=Math.min(1,Math.max(0,(d.t-.3)/.8)),e=v*v*(3-2*v)
- afikoman(c,x+(640-x)*e,y-130+(330-y+130)*e-60*Math.sin(Math.PI*e),.85+1.15*e,e)
+// Vencido en el palacio: se agacha, salta y se escapa con el afikomán hacia el mar.
+export function huida(c,d,x,y){
+ const u=Math.min(1,Math.max(0,(d.t-.7)/.9)),k=Math.min(1,d.t/.3)*(1-Math.min(1,u*6))
+ c.save();c.translate(x+(1480-x)*u*u,y-190*Math.sin(Math.PI*Math.min(1,u*1.1)));c.scale(u?-1:-d.dir,1)
+ c.rotate(u?-.16:.1*k);c.scale(1,1-.18*k);royal(c,u?1:2,0,0,265);afikoman(c,u?100:96,-126,.8);c.restore()
 }

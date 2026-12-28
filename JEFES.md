@@ -8,11 +8,11 @@ Las figuras son bocetos de silueta, no arte final. El faraón ya tiene su dibujo
 
 ## Una fiesta por nivel
 
-**Lista e historia aprobadas por Gabriel el 28/12. Todavía sin programar, salvo la matraca de Hamán.** Se suma a las peleas que ya están en `jefes.js` y `palacio.js`: no reemplaza sus actos, ventanas ni vida.
+**Lista e historia aprobadas por Gabriel el 28/12. Programadas la matraca de Hamán y las dos peleas del faraón.** Se suma a las peleas que ya están en `jefes.js` y `palacio.js`: no reemplaza sus actos, ventanas ni vida.
 
 | Nivel | Fiesta | Jefe | Su momento en la pelea | Qué falta sobre lo que ya está |
 |---|---|---|---|---|
-| Egipto | Pésaj | Faraón | Se robó el afikomán. Tras las plagas, baja del trono y pelea mano a mano | FI-01 |
+| Egipto | Pésaj | Faraón | Se robó el afikomán. Mano a mano en el palacio y batalla final en el Mar Rojo | FI-01 y FI-07, ya programadas |
 | Shushán | Purim | Hamán | Lo nombran, se hace ruido y queda mareado | Nada, ya está |
 | Judea | Janucá | Antíoco | Apaga las luces del patio. Cada caída suya prende una, hasta ocho | FI-02 |
 | Roma | Lag BaOmer | Turno Rufo | Se prende una fogata y los alumnos de Rabí Akiva le tiran flechas desde el monte | FI-03 |
@@ -22,7 +22,12 @@ Las figuras son bocetos de silueta, no arte final. El faraón ya tiene su dibujo
 
 Los detalles que siguen son propuesta de diseño, a ajustar jugando.
 
-- **FI-01 · Faraón.** Los tres impactos con guardias siguen igual. Al tercero no cae: baja con el afikomán en la mano y pelea como los demás jefes, un solo acto de 220 de vida (300 de a dos). Pega de cerca con el cetro. Su ataque especial es una carga por una fila marcada, y al fallarla queda mareado 2,4 s. Ya no caen plagas en esta parte. Al vencerlo suelta el afikomán. Arte: paso, golpe y mareado; hoy solo tiene poses de pie junto al trono.
+- **FI-01 · Faraón en el palacio.** Programado (28/12) en `faraon.js`. Los tres impactos con guardias siguen igual. Al tercero baja del trono con el afikomán y pelea mano a mano, sin escolta: 340 de vida (560 de a dos), golpe de cerca y embestida por una fila marcada. Si se lo esquiva, queda mareado 2,4 s. Con media vida avisa menos y descansa menos. Vencido, se escapa con el afikomán hacia el mar. [Capturas](evidencia/2026-12-28/FI-01-palacio.jpg).
+- **FI-07 · Batalla final en el Mar Rojo.** Idea de Gabriel (28/12), con el faraón adelante y de espaldas, como Shredder en Tortugas Ninja 4. Programado en `mar.js`. [Capturas](evidencia/2026-12-28/FI-07-mar.jpg).
+  - **Escena de entrada**, sin control y salteable con Enter o un toque: llegan caminando, la cámara se acerca, Moshé extiende la mano, el mar se abre, las familias cruzan. La cámara retrocede y aparece el carro. Dura unos 7 s.
+  - **Pelea:** hay que agarrar guardias y lanzarlos a cámara contra el carro, estando enfrente. Son 9 golpes (12 de a dos). Cada tercio rompe algo: una rueda, la otra y las riendas. Acá se puede caminar con el guardia agarrado.
+  - **Ataques:** látigo por una fila y lanzas donde está el jugador. Con más daño encadena dos o tres. También voltean a los guardias.
+  - **Final:** el carro queda clavado, el afikomán vuelve y se corre a la orilla. El mar se cierra al cambiar de zona, sin mostrar a nadie en el agua.
 - **FI-02 · Antíoco.** Ocho luces apagadas en el fondo. Se prende una cada vez que queda sin escudo y recibe el combo entero. Si cae antes de las ocho, las que faltan se prenden solas, una por una, al ganar. No son condición para vencerlo. Las luces no reciben golpes ni sirven de arma.
 - **FI-03 · Turno Rufo.** Es el Prefecto con nombre propio: el gobernador romano que la tradición recuerda como perseguidor de Rabí Akiva. Cambian los textos en pantalla; la clave `PREFECTO` del código puede quedar. En los actos 2 y 3 hay una fogata sin encender. Con C se prende y cae una lluvia de flechas en una zona marcada: si está ahí, queda mareado 2,4 s. Una vez por acto. No lastima a los jugadores. Es ayuda opcional.
 - **FI-04 · Relojero.** El cielo del fondo baja del día al atardecer. Cada vez que rebobina, el sol salta un poco hacia la noche. Cada acto ganado lo hace retroceder. Se gana con el sol todavía visible y se cierra con las velas en una ventana, antes de que empiece Shabat. **No hay derrota por tiempo:** el sol marca tensión, no un límite.
@@ -38,8 +43,8 @@ Usa las cuatro zonas que ya existen, sin agregar ninguna.
 1. **La mesa.** Séder en lo de la bobe Raquel. Llega el momento del afikomán y no está. Desde el casete se oye una risa: se lo llevaron a Egipto.
 2. **El muelle.** Bórem y Shlomi caen junto al Nilo y ven a los guardias llevándoselo.
 3. **El mercado.** Ayudan a una familia que sale apurada, con la masa sin leudar (PE-01, ya está). Ahí se ve de dónde viene la matzá.
-4. **El palacio.** El faraón tiene el afikomán en la mano: «De acá no sale nadie, y esto tampoco». Lo vencen y lo recuperan.
-5. **El mar.** Cruzan con la familia. El Coleccionista se queda con la cinta y hay que seguirlo a Shushán.
+4. **El palacio.** El faraón tiene el afikomán en la mano: «De acá no sale nadie, y esto tampoco». Lo vencen, pero se escapa.
+5. **El mar.** El mar se abre, el faraón los persigue en su carro y ahí recuperan el afikomán. Cruzan con la familia. El Coleccionista se queda con la cinta y hay que seguirlo a Shushán.
 
 El afikomán es una costumbre del Séder, no parte del relato de la salida de Egipto. Por eso sale de la mesa de hoy y viaja en el tiempo, como pide [DESAFIOS-TEMATICOS.md](DESAFIOS-TEMATICOS.md).
 
