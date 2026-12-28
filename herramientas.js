@@ -37,7 +37,37 @@ export const LAYOUT={
  5:[{kind:'gancho',x:3.8,z:-2.2,premio:'comida',texto:'¡BAJÓ EL ESTANDARTE!'}],
  // Patio de Hamán: con los lentes se ve cuál es el verdadero (lo dibuja main.js).
  // Los lentes también se consiguen acá, para «Solo jefes» y «Práctica».
- 6:[{kind:'regalo',x:-4.6,z:1.6,tool:'lentes'}]
+ 6:[{kind:'regalo',x:-4.6,z:1.6,tool:'lentes'}],
+ // PROG-06 (28/12): de Judea a La Grieta. Las zonas de jefe no tienen puntos.
+ // Al empezar una época desde el selector, la primera zona ofrece las herramientas que esa época usa.
+ // Los Olivos: la soga sacude una rama alta y caen aceitunas.
+ 7:[{kind:'regalo',x:-4.4,z:1.6,tool:'soga'},
+    {kind:'gancho',x:3.6,z:-2.2,premio:'comida',texto:'¡CAYERON ACEITUNAS!'}],
+ // La Ventana: los lentes muestran una lámpara guardada detrás del muro (las vasijas quedan al fondo).
+ 8:[{kind:'regalo',x:-5,z:1.6,tool:'lentes'},
+    {kind:'oculto',x:4.6,z:1.6,premio:'poder',texto:'¡UNA LÁMPARA GUARDADA!'}],
+ // Vía Apia: el polvo del camino; con el pañuelo se cruza sin perder vida.
+ 10:[{kind:'regalo',x:-4.4,z:1.6,tool:'panuelo'},{kind:'regalo',x:-4.4,z:-1.6,tool:'soga'},
+     {kind:'humo',x:1.6,z:-1.2,w:2.6,d:2.8,dano:4}],
+ // Los Arcos: la soga baja un estandarte.
+ 11:[{kind:'gancho',x:4,z:-2.2,premio:'comida',texto:'¡BAJÓ EL ESTANDARTE!'}],
+ // La Muralla: una piedra suelta esconde un casete.
+ 13:[{kind:'regalo',x:-4.6,z:1.6,tool:'lentes'},{kind:'regalo',x:-4.6,z:-1.6,tool:'soga'},
+     {kind:'oculto',x:4.4,z:-2.2,look:'grieta',premio:'casete',texto:'¡CASETE! +1000 · PODER LLENO'}],
+ // El Taller: la soga tira de una cadena alta (las ruedas quedan a la izquierda).
+ 14:[{kind:'gancho',x:4.6,z:-2.2,premio:'poder',texto:'¡SE DESTRABÓ LA CADENA!'}],
+ // Montevideo: un casete escondido detrás de una pared pintada.
+ 16:[{kind:'regalo',x:-4.6,z:1.6,tool:'lentes'},{kind:'regalo',x:-4.6,z:-1.6,tool:'panuelo'},
+     {kind:'oculto',x:3.8,z:-2.2,look:'grieta',premio:'casete',texto:'¡CASETE! +1000 · PODER LLENO'}],
+ // La Terminal: el vapor de un tren; el pañuelo deja cruzarlo.
+ 17:[{kind:'humo',x:1.2,z:-1.1,w:2.4,d:3,dano:4}],
+ // Los Recuerdos: una sala que pide las tres herramientas.
+ 19:[{kind:'regalo',x:-5,z:1.8,tool:'soga'},{kind:'regalo',x:-5,z:0,tool:'lentes'},{kind:'regalo',x:-5,z:-1.8,tool:'panuelo'},
+     {kind:'gancho',x:-1,z:-2.2,premio:'comida',texto:'¡UN RECUERDO CAYÓ DEL TECHO!'},
+     {kind:'humo',x:2,z:-1.2,w:2.2,d:2.6,dano:4},
+     {kind:'oculto',x:4.8,z:1.4,look:'grieta',premio:'casete',texto:'¡CASETE! +1000 · PODER LLENO'}],
+ // La Vitrina: un casete detrás del vidrio.
+ 20:[{kind:'oculto',x:4.4,z:-2.2,look:'grieta',premio:'casete',texto:'¡CASETE! +1000 · PODER LLENO'}]
 }
 
 // Sala de prueba (Leon.html#herramientas): las tres herramientas y un punto de cada tipo.
@@ -51,10 +81,16 @@ export const DEMO=[
  {kind:'humo',x:3.6,z:0,w:2.2,d:5,dano:4}
 ]
 
-export function createTools(){return {have:[],sel:[0,0],lens:[0,0],rest:[0,0],scarf:[false,false],points:[],rope:[],tick:[0,0]}}
+export function createTools(){return {have:[],sel:[0,0],lens:[0,0],rest:[0,0],scarf:[false,false],points:[],rope:[],tick:[0,0],got:[],pending:[],zone:-1}}
 export function enterZone(T,zone,demo){
+ // Premio único: lo que se juntó en una zona cuenta recién al pasar a otra.
+ // Si reintentás la misma zona, el premio vuelve, igual que el puntaje.
+ if(zone!==T.zone){for(const k of T.pending)if(!T.got.includes(k))T.got.push(k);T.zone=zone}
+ T.pending=[]
  // Una herramienta que ya tenés no vuelve a aparecer.
- T.points=(demo?DEMO:LAYOUT[zone]||[]).filter(p=>p.kind!=='regalo'||!T.have.includes(p.tool)).map(p=>({...p,done:false,show:0}))
+ T.points=(demo?DEMO:LAYOUT[zone]||[]).map((p,i)=>({...p,key:demo?null:zone+':'+i,done:false,show:0}))
+  .filter(p=>p.kind!=='regalo'||!T.have.includes(p.tool))
+ for(const p of T.points)if(p.premio&&p.key&&T.got.includes(p.key))p.done=true
  T.rope=[];T.lens=[0,0];T.rest=[0,0];T.scarf=[false,false]
 }
 export function give(T,id){if(TOOLS[id]&&!T.have.includes(id))T.have.push(id)}
@@ -63,8 +99,9 @@ export function cycle(T,h){if(T.have.length)T.sel[h.id]=(T.sel[h.id]+1)%T.have.l
 export const lensOn=T=>T.lens.some(t=>t>0)
 export function blocking(T){return T.points.find(p=>p.bloquea&&!p.done)||null}
 
-function finish(p,env){
+function finish(T,p,env){
  p.done=true
+ if(p.key&&p.premio)T.pending.push(p.key)
  // El premio cae un poco hacia el centro, para que se vea antes de juntarlo.
  if(p.premio)env.reward(p.premio,p.x+(p.x>0?-1.8:1.8),p.z)
  env.notice(p.texto||'¡LISTO!')
@@ -82,10 +119,10 @@ export function useTool(T,h,env){
  const hook=T.have.includes('soga')&&hookInReach(T,h)
  if(hook){
   T.rope.push({from:h,x:hook.x,z:hook.z,t:0,len:.35});h.dir=hook.x>h.x?1:-1
-  finish(hook,env);return 'soga'
+  finish(T,hook,env);return 'soga'
  }
  const secret=T.have.includes('lentes')&&T.lens[h.id]>0&&hiddenNear(T,h)
- if(secret){finish(secret,env);return 'lentes'}
+ if(secret){finish(T,secret,env);return 'lentes'}
  const tool=current(T,h)
  if(tool==='soga'){
   const e=env.foes.filter(e=>e.hp>0&&!e.caught&&!e.fly&&!e.captain&&!e.leader&&!e.antiochus&&e.troop!=='grandote'&&h.dir*(e.x-h.x)>.4&&abs(e.x-h.x)<ROPE.pull&&abs(e.z-h.z)<.9)

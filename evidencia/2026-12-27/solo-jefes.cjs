@@ -17,10 +17,11 @@ const check=(ok,msg)=>{console.log((ok?'ok   ':'FALLA')+'\t'+msg);if(!ok)fails++
  await p.keyboard.press('Enter');await p.evaluate(()=>__step(20))
  const seen=[]
  let firstWaveSkipped=true
- for(let zone=0;zone<8;zone++){
+ for(let zone=0;zone<9;zone++){
   const ch=await p.evaluate(()=>__G.chapter);if(seen.at(-1)!==ch)seen.push(ch)
   // El jefe tiene que aparecer enseguida (sin la oleada de paso).
-  if(ch!==2){
+  // FI-07: el Mar Rojo es una pelea propia, sin oleadas.
+  if(ch!==2&&ch!==3){
    const ok=await p.evaluate(()=>{for(let i=0;i<240;i++){__G.heroes.forEach(h=>{h.hp=120;h.inv=99});if(__G.foes.some(e=>(e.leader||e.antiochus||e.haman)&&e.hp>0))return true;__step(1)}return false})
    if(!ok)firstWaveSkipped=false
   }
@@ -32,6 +33,7 @@ const check=(ok,msg)=>{console.log((ok?'ok   ':'FALLA')+'\t'+msg);if(!ok)fails++
     if(__G.mode==='finished'||__G.chapter!==start)return true
     __G.heroes.forEach(h=>{h.hp=120;h.inv=99})
     if(start===2)__G.crown=0
+    if(start===3&&__G.mar&&__G.mar.fase!=='orilla'){__G.mar.fase='orilla';__G.mar.apertura=1}
     for(const e of __G.foes){if(e.hp<=0)continue
      if(e.actHp||e.leader||e.antiochus){e.pause=0;e.tired=0;e.mark=null;e.clk=null;e.charge=null;e.stamp=null;e.inv=0;e.y=0;__G.hit(e,9999,e.dir)}
      else{e.hp=0;e.dead=.001}}
@@ -48,7 +50,7 @@ const check=(ok,msg)=>{console.log((ok?'ok   ':'FALLA')+'\t'+msg);if(!ok)fails++
   if(await p.evaluate(()=>__G.mode==='finished'))break
  }
  const ch=await p.evaluate(()=>__G.chapter);if(seen.at(-1)!==ch)seen.push(ch)
- check(JSON.stringify(seen)==='[2,6,9,12,15,18,21]',`recorre solo las zonas de jefe: ${seen.join(', ')}`)
+ check(JSON.stringify(seen)==='[2,3,6,9,12,15,18,21]',`recorre solo las zonas de jefe: ${seen.join(', ')}`)
  check(firstWaveSkipped,'en cada zona el jefe llega sin la oleada de paso')
  check(await p.evaluate(()=>__G.mode)==='finished','termina con el Coleccionista')
  check(!errs.length,'sin errores '+errs.join(' '))

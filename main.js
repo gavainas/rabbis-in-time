@@ -2564,13 +2564,13 @@ function practiceWin(){
 // Si el navegador no deja guardar, el juego sigue igual y no aparece el botón.
 const SAVE='rabbisLeonPartida'
 function loadGame(){try{const g=JSON.parse(localStorage.getItem(SAVE));return g&&g.chapter>0&&g.chapter<=finalZone?g:null}catch{return null}}
-function saveGame(){try{localStorage.setItem(SAVE,JSON.stringify({chapter,n,pick:choices[0],score:checkpoint,bossRun,tools:tools.have}))}catch{}}
+function saveGame(){try{localStorage.setItem(SAVE,JSON.stringify({chapter,n,pick:choices[0],score:checkpoint,bossRun,tools:tools.have,toolsGot:[...tools.got,...(chapter!==tools.zone?tools.pending:[])]}))}catch{}}
 function forgetGame(){try{localStorage.removeItem(SAVE)}catch{}}
 let saved=loadGame()
 function resume(){
  const g=saved;if(!g)return
  practice=false;n=g.n===2?2:1;pick=g.pick?1:0;bossRun=!!g.bossRun
- clear();choices=[pick,1-pick];start();score=g.score||0;tools.have=(g.tools||[]).filter(t=>typeof t==='string');enterEgypt(g.chapter);leonMode='live'
+ clear();choices=[pick,1-pick];start();score=g.score||0;tools.have=(g.tools||[]).filter(t=>typeof t==='string');tools.got=(g.toolsGot||[]).filter(t=>typeof t==='string');tools.zone=-1;enterEgypt(g.chapter);leonMode='live'
 }
 const bossZones=()=>[2,3,courtIndex,templeIndex,first+2,first+5,first+8,finalZone]
 const nextZone=i=>bossRun?(bossZones().find(z=>z>i)??finalZone):i+1
