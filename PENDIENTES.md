@@ -10,6 +10,7 @@ Lista compartida entre la tarea nocturna de Claude y el trabajo diurno (a mano o
 - Podés agregar, borrar o reescribir tareas cuando quieras. Cuanto más concreta sea la tarea, mejor sale.
 
 ## Prioridad actual · Contenido y personajes
+- [ ] [en curso: sprint de arte ChatGPT] **TR-01 · El lado B.** Ocho escenas en rama de trabajo. Ver [dirección, inventario y pruebas](DIRECCION-ARTE.md). Una aprobación para el conjunto. No duplicar las transiciones.
 
 Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas que se distingan. El arte lo hace ChatGPT con Layer; Claude hace gameplay y programación. Esta sección va antes que los retoques de Egipto.
 
