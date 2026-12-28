@@ -8,7 +8,7 @@ La [versión de main](https://github.com/gavainas/rabbis-in-time/blob/main/PRESU
 
 | Proveedor | Unidad | Autorizado | Consumido | Reservado | Disponible | Máximo por generación |
 |---|---|---:|---:|---:|---:|---:|
-| Layer AI | CU | 130 | 24 | 64 | 42 | 8 |
+| Layer AI | CU | 130 | 24 | 92 | 14 | 8 |
 | Higgsfield | créditos | 160 | 0 | 0 | 160 | 35 |
 
 Disponible = autorizado − consumido − reservado. El registro empieza en cero al otorgarse esta autorización. Las cantidades son del proyecto. Mantené privados los saldos de cuenta, datos de facturación, credenciales y enlaces firmados.
@@ -66,3 +66,10 @@ Usá fecha UTC, identificador de tarea y pieza, intento, agente y referencia int
 | RIT28-08 | 2026-12-28 | ART-04 Escudero marcha | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
 | RIT28-09 | 2026-12-28 | ART-04 Hondero marcha | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
 | RIT28-10 | 2026-12-28 | ART-04 reacciones | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-22 | 2026-12-28 | ART-03 objetos | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-23 | 2026-12-28 | ART-06 herramientas | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-27 | 2026-12-28 | BOSS-ART-1 marcha | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-28 | 2026-12-28 | BOSS-ART-1 embestida | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-29 | 2026-12-28 | BOSS-ART-1 rotura | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-30 | 2026-12-28 | BOSS-ART-1 agotado | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
+| RIT28-31 | 2026-12-28 | BOSS-ART-1 derrota | 1 | Codex | Layer AI | gemini-3-pro-image | 4 | — | RESERVADO | Arte final |
