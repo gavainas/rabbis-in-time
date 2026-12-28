@@ -36,6 +36,8 @@ Prepará guion gráfico con Guion.md, encuadre 16:9, referencias aprobadas, prim
 
 ### Presupuesto y trazabilidad
 
+Consultá [PRESUPUESTO.md en main](https://github.com/gavainas/rabbis-in-time/blob/main/PRESUPUESTO.md) al inicio. Gabriel autorizó la producción dentro de los límites allí registrados. No hace falta repetir la autorización para cada recurso. El procedimiento de reserva previa y conciliación es obligatorio para todos los agentes. Vinculá cada movimiento al ID del tablero. Los saldos y límites vigentes se mantienen exclusivamente en ese registro.
+
 Consultá saldo disponible y cotización de la configuración real antes de generar. Separá las CU de Layer y los créditos de Higgsfield. Contá variantes, reintentos, recorte y exportación cuando tengan costo. Respetá cualquier presupuesto vigente y contabilizá consumos simultáneos. La preferencia de proveedor no autoriza compras, recargas, entrenamiento pago, gasto ilimitado ni publicación. Si falta autorización de gasto, agrupá el costo por lote y avanzá mientras tanto con lo que no consume créditos. No publiques saldos personales, tokens ni enlaces firmados.
 
 ## Cierre verificable
