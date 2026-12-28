@@ -8,13 +8,13 @@ Las figuras son bocetos de silueta, no arte final. El faraón ya tiene su dibujo
 
 ## Una fiesta por nivel
 
-**Lista e historia aprobadas por Gabriel el 28/12. Programadas la matraca de Hamán y las dos peleas del faraón.** Se suma a las peleas que ya están en `jefes.js` y `palacio.js`: no reemplaza sus actos, ventanas ni vida.
+**Lista e historia aprobadas por Gabriel el 28/12. Programadas la matraca de Hamán, las dos peleas del faraón y las luces de Antíoco.** Se suma a las peleas que ya están en `jefes.js` y `palacio.js`: no reemplaza sus actos, ventanas ni vida.
 
 | Nivel | Fiesta | Jefe | Su momento en la pelea | Qué falta sobre lo que ya está |
 |---|---|---|---|---|
 | Egipto | Pésaj | Faraón | Se robó el afikomán. Mano a mano en el palacio y batalla final en el Mar Rojo | FI-01 y FI-07, ya programadas |
 | Shushán | Purim | Hamán | Lo nombran, se hace ruido y queda mareado | Nada, ya está |
-| Judea | Janucá | Antíoco | Apaga las luces del patio. Cada caída suya prende una, hasta ocho | FI-02 |
+| Judea | Janucá | Antíoco | Apaga las luces del patio. Cada caída suya prende una, hasta ocho | FI-02, ya programada |
 | Roma | Lag BaOmer | Turno Rufo | Se prende una fogata y los alumnos de Rabí Akiva le tiran flechas desde el monte | FI-03 |
 | Jerusalén | Shabat | Relojero | Adelanta el sol para que no se llegue a las velas | FI-04 |
 | Montevideo | Sucot | Inspectora | No deja subir con el lulav y el etrog. Sellazos y valijas | FI-05 |
@@ -28,7 +28,7 @@ Los detalles que siguen son propuesta de diseño, a ajustar jugando.
   - **Pelea:** hay que agarrar guardias y lanzarlos a cámara contra el carro, estando enfrente. Son 9 golpes (12 de a dos). Cada tercio rompe algo: una rueda, la otra y las riendas. Acá se puede caminar con el guardia agarrado.
   - **Ataques:** látigo por una fila y lanzas donde está el jugador. Con más daño encadena dos o tres. También voltean a los guardias.
   - **Final:** el carro queda clavado, el afikomán vuelve y se corre a la orilla. El mar se cierra al cambiar de zona, sin mostrar a nadie en el agua.
-- **FI-02 · Antíoco.** Ocho luces apagadas en el fondo. Se prende una cada vez que queda sin escudo y recibe el combo entero. Si cae antes de las ocho, las que faltan se prenden solas, una por una, al ganar. No son condición para vencerlo. Las luces no reciben golpes ni sirven de arma.
+- **FI-02 · Antíoco.** Programado (28/12) en `luces.js`. Ocho lámparas de aceite en el atrio. Al llegar las apaga y el patio oscurece; los personajes siguen a pleno color. Por cada octavo de vida que pierde, cerca de un combo entero, cae y se prende una, de derecha a izquierda y cada una con una nota más aguda. La octava se prende al vencerlo y recién ahí se puede avanzar. Las luces no dan ventaja, no reciben golpes ni sirven de arma: solo se miran. [Capturas](evidencia/2026-12-28/FI-02-luces.jpg).
 - **FI-03 · Turno Rufo.** Es el Prefecto con nombre propio: el gobernador romano que la tradición recuerda como perseguidor de Rabí Akiva. Cambian los textos en pantalla; la clave `PREFECTO` del código puede quedar. En los actos 2 y 3 hay una fogata sin encender. Con C se prende y cae una lluvia de flechas en una zona marcada: si está ahí, queda mareado 2,4 s. Una vez por acto. No lastima a los jugadores. Es ayuda opcional.
 - **FI-04 · Relojero.** El cielo del fondo baja del día al atardecer. Cada vez que rebobina, el sol salta un poco hacia la noche. Cada acto ganado lo hace retroceder. Se gana con el sol todavía visible y se cierra con las velas en una ventana, antes de que empiece Shabat. **No hay derrota por tiempo:** el sol marca tensión, no un límite.
 - **FI-05 · Inspectora.** Al empezar sella «NO SUBE» sobre el lulav y el etrog. La pelea no cambia. Al vencerla, el sello cae sobre «PASE» y suben al ómnibus. El lulav y el etrog quedan guardados en su estuche: no se golpean ni se usan para golpear.

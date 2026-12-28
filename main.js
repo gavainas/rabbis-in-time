@@ -2313,10 +2313,13 @@ import {drawCarts,cell as cartCell} from './carros.js'
 import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
 import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker,moveInspector,inspectorMarker,moveCollector,glassMarker,prefectTag,tagMarker} from './jefes.js'
 import {coronar,moverFaraon,faraon,bajada,huida,BAJADA,HUIDA} from './faraon.js'
+import {nuevasLuces,moverLuces,dibujarLuces} from './luces.js'
 import {nuevoMar,enEscena,saltarEscena,caminar,avanzarMar,golpeMar,actoMar,camaraMar,marcasMar,moshe,carro,regaloMar,tituloMar,FONDO,PUNTERIA} from './mar.js'
 import {panorama} from './panorama.js'
 // FI-01: el faraón mano a mano en el palacio (baja, pelea, huye). FI-07: batalla final en el mar.
 let trono=null,mar=null
+// FI-02: las ocho luces del atrio, en la pelea contra Antíoco.
+let luces=null
 const fondoZ=()=>mar&&!enEscena(mar)&&mar.fase!=='orilla'?FONDO:3.26
 import {judea} from './judea.js'
 import {createTools,enterZone as toolsZone,useTool,cycle as cycleTool,updateTools,blocking as toolLock,drawToolsWorld,drawToolsOverlay,markReal} from './herramientas.js'
@@ -2601,7 +2604,7 @@ function breathe(){
  for(const a of heroes)if(a.hp>0&&a.hp<120){a.hp=120;pop(a,'¡RESPIRO!',aqua)}
 }
 function enterEgypt(index){
- corte=trono=mar=null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
+ corte=trono=mar=null;luces=index===templeIndex?nuevasLuces():null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  if(index>0&&!practice){saveGame();saved=loadGame()}
  for(const a of foes)scene.remove(a.root)
@@ -2663,6 +2666,19 @@ function reinforce(){
  breathe()
  enlistTroops()
  sound(last?131:196,.6,.16,'sawtooth',last?98:262)
+}
+function encender(d){
+ const jefe=foes.find(e=>e.antiochus),que=moverLuces(luces,jefe,d)
+ if(que==='apaga')sound(330,1,.16,'triangle',82)
+ // Cada luz suena un poco más aguda que la anterior.
+ if(que==='prende')sound([262,294,330,349,392,440,494,523][luces.n-1],.6,.17,'triangle',[262,294,330,349,392,440,494,523][luces.n-1])
+ if(luces.volteo){
+  luces.volteo=false
+  pop(jefe,'¡LUZ '+luces.n+'!',gold)
+  // Cae, salvo que esté embistiendo o levantándose para el acto que sigue.
+  if(!jefe.charge&&!(jefe.pause>0)){jefe.down=time+.64;jefe.stun=max(jefe.stun,.64);jefe.wind=jefe.atk=0}
+ }
+ if(que==='ocho'){notice='¡OCHO LUCES!';cue=time+1.5;sound(523,1,.19,'triangle',1046)}
 }
 // FI-01: tras el tercer impacto el faraón baja con el afikomán y pelea mano a mano.
 function duelo(d){
@@ -2786,8 +2802,10 @@ function advanceEgypt(d){
   if(h.revelado>0)h.unmaskedAt??=time
   else h.unmaskedAt=null
  }
+ if(luces)encender(d)
  if(foes.length)return
  if(horde<wavesHere()){reinforce();return}
+ if(luces&&luces.fase!=='listo')return
  if(practice){practiceWin();return}
  if(chapter===finalZone){
   cue=0;score+=1500;leonMode='finished';forgetGame();saved=null;sound(392,.8,.19,'triangle',784)
@@ -2869,6 +2887,7 @@ function backdrop(d){
     for(const x of [521,701])c.drawImage(illustration,545,223,25,82,x,223,25,82)
    }
    c.restore()
+   if(i===templeIndex&&luces)dibujarLuces(c,luces,time,focus)
   }else if(i>=first)panorama(c,i-first,time)
   else if(i>=oliveIndex)judea(c,i-oliveIndex,time)
   else if(i>=plazaIndex)drawPlaza(c,i-plazaIndex)
@@ -3185,7 +3204,7 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':'AVANZÁ  →'):chapter===3?mar.fase==='orilla'?'CORRÉ A LA ORILLA  →':mar.fase!=='pelea'?'':mar.ataque?(mar.ataque.plan[mar.ataque.i].tipo==='latigo'?'¡SALTÁ O CAMBIÁ DE FILA!':'¡MOVETE DE COSTADO!'):'LANZÁ GUARDIAS CONTRA EL CARRO  •  C × 2':chapter===2?!crown?'':hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':luces&&luces.fase!=='listo'?'':'AVANZÁ  →'):chapter===3?mar.fase==='orilla'?'CORRÉ A LA ORILLA  →':mar.fase!=='pelea'?'':mar.ataque?(mar.ataque.plan[mar.ataque.i].tipo==='latigo'?'¡SALTÁ O CAMBIÁ DE FILA!':'¡MOVETE DE COSTADO!'):'LANZÁ GUARDIAS CONTRA EL CARRO  •  C × 2':chapter===2?!crown?'':hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
  if(mar&&(mar.fase==='pelea'||mar.fase==='clavado')&&!travel){
   bar(468,136,344,13,ink)
   const w=338/mar.max

@@ -145,6 +145,8 @@ const read=file=>fs.readFileSync(file,'utf8')
     assert.equal(result[0],zone===21&&wave===total?'finished':'live')
     if(wave<total)assert.equal(result[2],wave+1)
     else assert.equal(result[1],0)
+    // FI-02: en el atrio de Judea se espera a que prenda la octava luz.
+    if(zone===9&&wave===total)await step(150)
    }
    if(zone<21){
     await page.evaluate(()=>testPlaza.exit())
