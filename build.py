@@ -17,6 +17,9 @@ sprites=''.join(picture(name) for name in ('golpe','paso','guardia','nilo','rema
 for i in range(4):
     data=pathlib.Path('arte','viajes',f'viaje{i}.webp').read_bytes()
     sprites+=f'<img hidden id="viaje{i}" src="data:image/webp;base64,{base64.b64encode(data).decode()}">'
+for name in ("duelos","garra","objetos","umbral"):
+    data=pathlib.Path("arte","viajes",name+".webp").read_bytes()
+    sprites+=f'<img hidden id="{name}" src="data:image/webp;base64,{base64.b64encode(data).decode()}">'
 for zone in range(4,22):
     data=pathlib.Path('arte','fondos',f'fondo{zone}.webp').read_bytes()
     sprites+=f'<img hidden id="fondo{zone}" src="data:image/webp;base64,{base64.b64encode(data).decode()}">'

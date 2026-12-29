@@ -15,6 +15,20 @@ export function mandos(ui,input,held,keys,getMode,hasGrip,hasTool=()=>true){
  @media(max-aspect-ratio: 5/4){canvas{bottom:auto;top:8vh}#pad{bottom:4vh}}
  @media(min-aspect-ratio:5/4) and (max-height:600px){canvas{top:0;bottom:auto;width:min(100vw,151dvh)}}
  body:not(.playing) #pad{display:none} body:not(.playing) canvas{top:0;bottom:0;width:min(100vw,177.77dvh)}
+ @media(min-aspect-ratio:5/4) and (max-height:600px){
+  body.tactil{--key:clamp(40px,5.2vw,54px)}
+  body.playing.tactil canvas{bottom:0;width:min(177.77dvh,calc(100vw - 6 * var(--key) - 32px))}
+  body.tactil #pad{--size:var(--key);bottom:8dvh}
+  body.tactil #pad section{padding:4px;gap:3px}
+  body.tactil #pad button{font:clamp(13px,1.7vw,18px) B;background:linear-gradient(#352447,#160f2a);box-shadow:inset 0 -4px #0b071b;border-radius:11px;color:#fff2cc}
+  body.tactil #pad section:last-child button:nth-child(6){font-size:clamp(11px,1.35vw,15px)}
+  body.tactil #pad section:first-child button{font-size:0}
+  body.tactil #pad section:first-child button::after{content:'';display:block;margin:auto;width:12px;height:12px;border:solid #ffdc65;border-width:4px 4px 0 0;transform:rotate(-45deg)}
+  body.tactil #pad section:first-child button:nth-child(2)::after{transform:rotate(-135deg)}
+  body.tactil #pad section:first-child button:nth-child(3)::after{transform:rotate(135deg)}
+  body.tactil #pad section:first-child button:nth-child(4)::after{transform:rotate(45deg)}
+  body.tactil #pad button:active{background:#a22439;box-shadow:none}
+ }
  @media(any-pointer:fine) and (hover:hover){body.playing:not(.tactil) #pad{display:none} body.playing:not(.tactil) canvas{top:0;bottom:0;width:min(100vw,177.77dvh)}}
  `
  document.head.append(css)

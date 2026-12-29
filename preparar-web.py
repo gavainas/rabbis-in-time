@@ -17,7 +17,7 @@ def image(match):
     return f'<img hidden id="{match[1]}" src="{name}?v={sha256(data).hexdigest()[:10]}">'
 
 html, count = re.subn(r'<img hidden id="(\w+)" src="data:image/(png|webp);base64,([^"]+)">', image, Path('Leon.html').read_text())
-if count != 40 or 'data:image/webp;base64,' in html or 'data:image/png;base64,' in html:
+if count != 44 or 'data:image/webp;base64,' in html or 'data:image/png;base64,' in html:
     raise SystemExit('Revisar lista de imágenes en build.py')
 (dest / 'index.html').write_text(html.replace('<title>', f'<meta name="revision" content="{revision}"><title>', 1))
 (dest / 'version.txt').write_text(revision+'\n')

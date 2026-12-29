@@ -18,7 +18,7 @@ export function memory(track){
  if(!image?.naturalWidth)return null
  return {track,image,elapsed:0,still:matchMedia('(prefers-reduced-motion: reduce)').matches}
 }
-function cassette(c,x,y,t,color){
+export function cassette(c,x,y,t,color){
  c.save()
  c.translate(x,y)
  c.fillStyle=dark;c.strokeStyle=color;c.lineWidth=2
