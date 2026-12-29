@@ -130,3 +130,7 @@ El sistema no cambia a ningún jefe. Quedan como ideas:
 - [`herramientas.js`](herramientas.js): herramientas, puntos, `LAYOUT`, sala de prueba (`DEMO`) y dibujo.
 - `main.js`: teclas (`toolKeys`), salida bloqueada, guardado y barra de ayuda. `mandos.js`: botón táctil.
 - Pruebas: [`evidencia/2026-12-27/herramientas.cjs`](evidencia/2026-12-27/herramientas.cjs) (sistema y sala de prueba), [`evidencia/2026-12-28/contenido-herramientas.cjs`](evidencia/2026-12-28/contenido-herramientas.cjs) (contenido de Egipto y Shushán, 20 comprobaciones), [`evidencia/2026-12-28/herramientas-epocas.cjs`](evidencia/2026-12-28/herramientas-epocas.cjs) (de Judea a La Grieta, premio único y «Continuar», 29 comprobaciones) y [`evidencia/2026-12-28/objeto-tactil.cjs`](evidencia/2026-12-28/objeto-tactil.cjs) (botón táctil).
+
+## Pausa, reintento y J2 (HERR-05)
+
+En pausa los lentes no se gastan, el humo no lastima y las teclas de herramienta no hacen nada. Al perder y reintentar una zona se conservan las herramientas y los premios cobrados antes; los lentes y el pañuelo arrancan apagados y el premio de esa zona vuelve a estar. Prueba: `node evidencia/2026-12-29/HERR-05/pausa-j2.cjs <página de prueba>`.
