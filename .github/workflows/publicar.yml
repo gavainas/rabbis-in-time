@@ -21,6 +21,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # build.py corre el control de hojas (PROG-02), que usa Pillow.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install --quiet pillow
       - run: python3 build.py
       - run: python3 preparar-web.py dist
       - uses: actions/upload-artifact@v4

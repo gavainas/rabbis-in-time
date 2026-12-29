@@ -13,7 +13,8 @@ const read=f=>fs.readFileSync(f,'utf8')
    case 'cerrar':
     // Práctica del faraón: palacio, huida y mar. Acá se salta al final de cada pelea.
     if(chapter===2){enterEgypt(3);mar.fase='orilla';mar.apertura=1;heroes[0].x=5.3}
-    else{foes=[];horde=wavesHere()}
+    // FI-02 a FI-06: las luces de Janucá y la fiesta de cada época también se dan por terminadas.
+    else{foes=[];horde=wavesHere();if(luces)luces.fase='listo';if(fiesta){fiesta.fin=99;fiesta.listo=true}}
     break
    case 'noche':enterEgypt(6);corte.edad=2.31;cue=0;break
    case 'suertes':enterEgypt(6);foes=[];reinforce();corte.edad=2.12;cue=0;break
