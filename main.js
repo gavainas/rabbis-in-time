@@ -2872,7 +2872,8 @@ function leonInput(k){
  if(k==='KeyR'){resetLeon();return}
  if(leonMode==='finished'){if(k==='Enter')resetLeon();return}
  if(leonMode==='lost'){
-  if(k==='Enter'){score=checkpoint;clear();start();enterEgypt(chapter);leonMode='live'}
+  // HERR-05: al reintentar se conservan las herramientas y los premios cobrados antes de esta zona.
+  if(k==='Enter'){const have=[...tools.have],got=[...tools.got];score=checkpoint;clear();start();Object.assign(tools,{have,got,zone:-1});enterEgypt(chapter);leonMode='live'}
   return
  }
  if(leonMode==='ready'){
