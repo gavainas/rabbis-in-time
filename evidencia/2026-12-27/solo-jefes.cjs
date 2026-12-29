@@ -34,6 +34,8 @@ const check=(ok,msg)=>{console.log((ok?'ok   ':'FALLA')+'\t'+msg);if(!ok)fails++
     __G.heroes.forEach(h=>{h.hp=120;h.inv=99})
     if(start===2)__G.crown=0
     if(start===3&&__G.mar&&__G.mar.fase!=='orilla'){__G.mar.fase='orilla';__G.mar.apertura=1}
+    // FI-02 a FI-06: con el jefe vencido, las luces y la fiesta de la época se dan por terminadas.
+    if(!__G.foes.some(e=>e.hp>0)){if(__G.luces)__G.luces.fase='listo';if(__G.fiesta){__G.fiesta.fin=Math.max(__G.fiesta.fin||0,99);__G.fiesta.listo=true}}
     for(const e of __G.foes){if(e.hp<=0)continue
      if(e.actHp||e.leader||e.antiochus){e.pause=0;e.tired=0;e.mark=null;e.clk=null;e.charge=null;e.stamp=null;e.inv=0;e.y=0;__G.hit(e,9999,e.dir)}
      else{e.hp=0;e.dead=.001}}
