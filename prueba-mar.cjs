@@ -45,7 +45,7 @@ const read=f=>fs.readFileSync(f,'utf8'),semillas=+process.argv[2]||8
   heroes[0].x=5.4;paso(2);o.practica=leonMode==='finished'
   // En la campaña cruza a Shushán; en Solo jefes, directo al patio de Hamán.
   for(const solo of [false,true]){
-   arrancar('borem',1);practice=false;bossRun=solo;enterEgypt(3);mar.fase='orilla';mar.apertura=1;heroes[0].x=5.4;paso(130)
+   arrancar('borem',1);practice=false;bossRun=solo;enterEgypt(3);mar.fase='orilla';mar.apertura=1;heroes[0].x=5.4;paso(130+300)  // PROG-03: más la transición de imágenes (unos 4,6 s)
    o[solo?'soloJefes':'campania']=chapter===(solo?courtIndex:plazaIndex)&&mar===null
   }
   // Perder en el mar vuelve a empezar el mar.

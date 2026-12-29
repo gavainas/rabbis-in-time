@@ -121,7 +121,9 @@ const read=file=>fs.readFileSync(file,'utf8')
    assert.equal((await info())[0],0)
    await page.evaluate(()=>testPlaza.sea())
    await page.keyboard.down('ArrowRight')
-   await until(0,4)
+   // PROG-03: al llegar a la orilla empieza la transición de imágenes; se saltea con Enter.
+   for(let j=0;j<60&&(await info())[0]!==4;j++){await step(10);if((await info())[4]==='trans'){await page.keyboard.up('ArrowRight');await press('Enter');await step(1)}}
+   assert.equal((await info())[0],4)
    await page.keyboard.up('ArrowRight')
   }
   assert.deepEqual(await info(),[4,n,1,n+2,'live',false])
