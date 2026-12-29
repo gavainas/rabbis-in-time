@@ -2291,7 +2291,7 @@ else if(ok){if(state==='intro'){if(!duel&&step<3)passover(step*3);else start()}e
 }
 onkeydown=e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.code==='F11')return;e.preventDefault();if(!e.repeat)input(e.code)}
 onkeyup=e=>held.delete(e.code)
-onblur=()=>{if(pilot){if(leonMode==='live')leonInput('Escape');return}held.clear();press.clear();if(state==='play')show('pause')}
+onblur=()=>{if(pilot){if(leonMode==='live')leonInput('Escape');else if(leonMode==='trans')pausar(transicion,true);return}held.clear();press.clear();if(state==='play')show('pause')}
 ui.onclick=e=>{if(['menu','intro','lost','win','pesaj','sea'].includes(state))input('Enter')}
 import {updateMotion} from './movimiento.js'
 import {contactAt} from './combo.js'
@@ -2324,6 +2324,14 @@ let trono=null,mar=null
 let luces=null
 // FI-03 a FI-06: la fiesta de cada época en la zona de su jefe.
 let fiesta=null
+// PROG-03: transición con imágenes fijas entre zonas (por ahora, del Mar Rojo a la zona siguiente).
+import {nuevaTransicion,moverTransicion,dibujarTransicion,omitir,pausar} from './transiciones.js'
+let transicion=null
+function entrarConTransicion(dest){
+ const tr=nuevaTransicion([{img:'mar',texto:places[3],dur:2.2,paneo:1},{img:'fondo'+dest,texto:places[dest],dur:2.4,paneo:-1}],dest)
+ if(!tr.cuadros.length){enterEgypt(dest);return}
+ transicion=tr;leonMode='trans';held.clear();press.clear()
+}
 const fondoZ=()=>mar&&!enEscena(mar)&&mar.fase!=='orilla'?FONDO:3.26
 import {judea} from './judea.js'
 import {createTools,enterZone as toolsZone,useTool,cycle as cycleTool,updateTools,blocking as toolLock,drawToolsWorld,drawToolsOverlay,markReal} from './herramientas.js'
@@ -2608,7 +2616,7 @@ function breathe(){
  for(const a of heroes)if(a.hp>0&&a.hp<120){a.hp=120;pop(a,'¡RESPIRO!',aqua)}
 }
 function enterEgypt(index){
- corte=trono=mar=null;luces=index===templeIndex?nuevasLuces():null;fiesta=index>=first&&(index-first)%3===2?nuevaFiesta(eraAt(index).boss):null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
+ transicion=null;corte=trono=mar=null;luces=index===templeIndex?nuevasLuces():null;fiesta=index>=first&&(index-first)%3===2?nuevaFiesta(eraAt(index).boss):null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  if(index>0&&!practice){saveGame();saved=loadGame()}
  for(const a of foes)scene.remove(a.root)
@@ -2783,7 +2791,7 @@ function advanceEgypt(d){
    for(const a of alive){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
    // El mar vuelve a cerrarse detrás de ellos.
    opening=1.6*clamp(1-travel/760,0,1)
-   if(travel>=1280)enterEgypt(nextZone(3))
+   if(travel>=1280)entrarConTransicion(nextZone(3))
   }
   return
  }
@@ -2884,6 +2892,13 @@ function leonInput(k){
   if(k==='Digit2')n=2
   else if(!['Enter','Digit1','KeyZ'].includes(k))return
   clear();choices=[pick,1-pick];start();enterEgypt(directo||bossRun?directo||bossZones().find(z=>z>=starts[startAt]):starts[startAt]);directo=0;leonMode='live';return
+ }
+ // PROG-03: Esc pausa la transición; Enter, un toque o un golpe la saltean (o la reanudan si está en pausa).
+ if(leonMode==='trans'){
+  if(k==='Escape')pausar(transicion)
+  else if(transicion.pausa){if(k==='Enter')pausar(transicion,false)}
+  else if(['Enter','Space',controls[0][4],controls[1][4]].includes(k))omitir(transicion)
+  return
  }
  if(k==='Escape'){leonMode=leonMode==='pause'?'live':'pause';held.clear();press.clear();return}
  if(leonMode==='pause'&&k!=='Enter')return
@@ -2996,6 +3011,7 @@ function plagueOver(){
  c.restore()
 }
 function leonFrame(d){
+ if(leonMode==='trans'){const z=moverTransicion(transicion,d);if(z!=null){enterEgypt(z);leonMode='live'}}
  if(leonMode==='live'){
   time+=d;age+=d;music()
   // JF-06: cámara lenta en el remate del Coleccionista.
@@ -3020,6 +3036,7 @@ function leonFrame(d){
  }
  document.body.classList.toggle('playing',leonMode==='live')
  if(leonMode==='ready'){selection();return}
+ if(leonMode==='trans'){dibujarTransicion(c,transicion,W,H,txt,touchHints);return}
  c.save();if(mar&&!travel)camaraMar(c,mar)
  const view=backdrop(d)
  if(mar&&!travel){moshe(c,mar,time);marcasMar(c,mar,Y)}
