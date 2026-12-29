@@ -150,3 +150,7 @@ Estos diez tramos pertenecen a `Rabbis.html`. La columna de la derecha permite c
 | 10 · La grieta | Vencer las tres fases del Coleccionista | [Tres zonas y jefe](EPOCAS.md) |
 
 [Manual de la campaña](Manual.md) · [Guion](Guion.md) · [Volver al índice](#indice)
+
+## Sprint aislado del 28/12
+
+[Comparación por época y estado pendiente](DIRECCION-ARTE.md#relevo-del-2912--pr-38-en-borrador). El orden y el guion de esta rama son experimentales.
