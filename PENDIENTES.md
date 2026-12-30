@@ -202,3 +202,6 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 - [x] **FX-01 · Ondas de poder.** Rayos dorados para Bórem y olas turquesas para Shlomi, sin cambiar daño ni alcance. [Captura cooperativa](evidencia/fx/poderes.jpg). Verificar con `node prueba-poderes.cjs RUTA_DIST`.
 
 - [x] **FX-02 · Impactos de puños y patadas.** El destello sigue al golpe de cada jugador. Dorado para Bórem y turquesa para Shlomi. Se conservan daño, alcance y tiempos. Prueba cooperativa con J2 mediante `node prueba-impactos.cjs RUTA_DIST`. [Puño](evidencia/fx/jab.jpg) · [Cruzado](evidencia/fx/cruzado.jpg) · [Patada](evidencia/fx/patada.jpg).
+
+## Diálogos independientes del guion
+- [ ] [en curso: Codex, arte/DIA-01] **DIA-01 · Conversaciones con retratos.** Motor y prueba en León con caras existentes. Evitar duplicar en TR-01. Después, dos retratos neutros y expresiones. Integración de escenas en espera de historia.
