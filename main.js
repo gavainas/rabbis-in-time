@@ -2343,6 +2343,9 @@ import {enlist,forgetTroops,moveTroop,moveShots,blocks,drawThreat,drawGear,drawS
 let shots=[]
 // HERR-01: herramientas (soga, lentes, pañuelo). J1 B usa y N cambia; J2 K usa y L cambia.
 const tools=createTools(),toolKeys=[['KeyB','KeyN'],['KeyK','KeyL']]
+// JOY-01: joysticks (PS4, Xbox o genéricos). El primero es J1 y el segundo J2.
+import {crearJoysticks,leerJoysticks} from './joystick.js'
+const joy=crearJoysticks()
 let toolDemo=false
 const toolEnv={
  get heroes(){return heroes},get foes(){return foes},hit:(a,d,dir,f)=>hit(a,d,dir,f),
@@ -3016,6 +3019,7 @@ function plagueOver(){
  c.restore()
 }
 function leonFrame(d){
+ leerJoysticks(joy,input,held,j=>controls[j],j=>toolKeys[j],()=>leonMode)
  if(leonMode==='trans'){const z=moverTransicion(transicion,d);if(z!=null){enterEgypt(z);leonMode='live'}}
  if(leonMode==='live'){
   time+=d;age+=d;music()
@@ -3290,7 +3294,7 @@ function leonFrame(d){
  if(chapter===2&&crown&&curse<.8&&!hazard&&recoil<=0)txt('¡NO LOS DEJO IR!',640,180,28,gold,'center','A',6)
  if(corte)cartelCorte(c,corte,X,Y,txt,touchHints)
  bar(0,670,1280,50,'#130f25f5')
- txt(n===1?(tools.have.length?'Flechas   Mover     Z   Combo     X   Saltar     C × 2   Lanzar     A   Poder     S   Objeto     D   Cambiar     Enter   Pausa':'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       A   Poder       Enter   Pausa       R   Reiniciar'):'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Enter   Pausa',640,695,22,white,'center','B')
+ txt(joy.conectados?(n===1||joy.conectados>1?'':'J2   WASD   F G H J        ')+'Mover   Palanca     □   Golpe     ✕   Salto     ○ × 2   Lanzar     △   Poder'+(tools.have.length?'     R1   Objeto     L1   Cambiar':'')+'     OPTIONS   Pausa':n===1?(tools.have.length?'Flechas   Mover     Z   Combo     X   Saltar     C × 2   Lanzar     A   Poder     S   Objeto     D   Cambiar     Enter   Pausa':'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       A   Poder       Enter   Pausa       R   Reiniciar'):'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Enter   Pausa',640,695,22,white,'center','B')
  if(leonMode!=='live'){
   const end=leonMode==='finished',lost=leonMode==='lost'
   bar(0,0,W,H,'#09061cb8')
