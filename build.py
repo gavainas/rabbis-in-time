@@ -1,4 +1,6 @@
 import base64,glob,hashlib,json,subprocess,pathlib
+# PROG-02: las hojas de sprites declaradas en arte/hojas.json tienen que pasar el control antes de armar el juego.
+subprocess.run(['python3','control_hojas.py'],check=True)
 subprocess.run(['node_modules/.bin/esbuild','main.js','--bundle','--minify','--outfile=game.js'],check=True)
 html='<!doctype html><html lang="es"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Rabbis in Time — Siete épocas</title><style>body{background:#100c21;margin:0;overflow:hidden}canvas{position:absolute;inset:0;margin:auto;width:min(100vw,177.777vh);height:auto}'
 for name,f in zip('AB',['anton-latin-400','barlow-condensed-latin-700']):

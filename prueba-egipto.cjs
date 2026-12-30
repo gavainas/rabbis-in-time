@@ -7,9 +7,9 @@ const executablePath=require('./navegador.cjs')
 const KEYS=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','KeyC','KeyV'],['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH','KeyJ']]
 // DESDE=roma empieza en esa época y HASTA=13 termina al salir de la zona 13, para repartir la campaña en tandas paralelas.
 const from=process.env.DESDE||'',until=+(process.env.HASTA||99)
-const LIMIT=60*900 // quince minutos de juego: con los jefes en tres actos (JF-01 a JF-05) la campaña completa dura entre 6 y 10 minutos
+const LIMIT=60*(+process.env.LIMITE||900) // quince minutos de juego: con los jefes en tres actos (JF-01 a JF-05) la campaña completa dura entre 6 y 10 minutos
 function page(){
- const extra='\nwindow.__see=()=>({mode:leonMode,chapter,travel,crown,ward:typeof ward==="undefined"?0:ward,hazard:hazard&&{...hazard},heroes:heroes.map(a=>({i:a.i,x:a.x,z:a.z,y:a.y,hp:a.hp,mp:a.mp,cd:a.cd,dir:a.dir,grip:!!a.grip,glass:!!a.glass})),foes:foes.filter(e=>e.hp>0&&!e.fly&&!e.caught).map(e=>({x:e.x,z:e.z,wind:e.wind,tired:e.tired,captain:!!e.captain,troop:e.troop,charge:e.charge?{lanes:e.charge.lanes,gap:e.charge.gap}:null,clk:e.clk?{kind:e.clk.kind,t:e.clk.t,ghost:e.clk.ghost,from:e.clk.from}:null,mark:e.mark&&e.mark.leap?{x:e.mark.x,z:e.mark.z}:null,wave:e.wave?{x:e.wave.x,z:e.wave.z,r:e.wave.r}:null,stamp:e.stamp?{dir:e.dir}:null,bag:e.bag?{z:e.bag.z,t:e.bag.t}:null})),courier:typeof courier==="undefined"||!courier?null:{done:courier.done,lit:courier.lit,lamp:courier.lamp,real:courier.figures.find(f=>f.real)},carts:typeof carts==="undefined"||!carts?null:{done:carts.done,pos:Object.fromEntries(carts.carts.map(c=>[c.id,c.pos]))},gears:typeof gears==="undefined"||!gears?null:{done:gears.done,list:gears.gears.map(g=>({x:g.x,z:g.z,pos:g.steps%4}))},seal:typeof seal==="undefined"||!seal?null:{done:seal.done,dest:seal.dest,jars:seal.jars.map(j=>({x:j.x,z:j.z,kind:j.kind,held:j.held,look:j.look,lookBy:j.lookBy}))}})\n'
+ const extra='\nwindow.__see=()=>({mode:leonMode,chapter,travel,crown,mar:mar&&{fase:mar.fase,x:mar.x,libre:mar.libre,g:mar.ataque&&{...mar.ataque.plan[mar.ataque.i],t:mar.ataque.t}},ward:typeof ward==="undefined"?0:ward,hazard:hazard&&{...hazard},heroes:heroes.map(a=>({i:a.i,x:a.x,z:a.z,y:a.y,hp:a.hp,mp:a.mp,cd:a.cd,dir:a.dir,grip:!!a.grip,glass:!!a.glass})),foes:foes.filter(e=>e.hp>0&&!e.fly&&!e.caught).map(e=>({x:e.x,z:e.z,wind:e.wind,tired:e.tired,captain:!!e.captain,troop:e.troop,charge:e.charge?{lanes:e.charge.lanes,gap:e.charge.gap}:null,clk:e.clk?{kind:e.clk.kind,t:e.clk.t,ghost:e.clk.ghost,from:e.clk.from}:null,mark:e.mark&&e.mark.leap?{x:e.mark.x,z:e.mark.z}:null,wave:e.wave?{x:e.wave.x,z:e.wave.z,r:e.wave.r}:null,stamp:e.stamp?{dir:e.dir}:null,bag:e.bag?{z:e.bag.z,t:e.bag.t}:null})),courier:typeof courier==="undefined"||!courier?null:{done:courier.done,lit:courier.lit,lamp:courier.lamp,real:courier.figures.find(f=>f.real)},carts:typeof carts==="undefined"||!carts?null:{done:carts.done,pos:Object.fromEntries(carts.carts.map(c=>[c.id,c.pos]))},gears:typeof gears==="undefined"||!gears?null:{done:gears.done,list:gears.gears.map(g=>({x:g.x,z:g.z,pos:g.steps%4}))},seal:typeof seal==="undefined"||!seal?null:{done:seal.done,dest:seal.dest,jars:seal.jars.map(j=>({x:j.x,z:j.z,kind:j.kind,held:j.held,look:j.look,lookBy:j.lookBy}))}})\n'
  const out=require(path.resolve('node_modules/esbuild')).buildSync({stdin:{contents:fs.readFileSync(source,'utf8')+extra,resolveDir:process.cwd(),sourcefile:'juego.js'},bundle:true,minify:true,write:false}).outputFiles[0].text
  const html=fs.readFileSync('Leon.html','utf8'),game=fs.readFileSync('game.js','utf8').replace(/<\/script/g,'<\\/script'),at=html.indexOf(game)
  if(at<0)throw Error('Leon.html no corresponde a game.js: corré python3 build.py')
@@ -23,7 +23,15 @@ function decide(s,j){
  if(!a||a.hp<=0)return {hold,tap}
  const h=s.hazard
  if(h&&h.t<.36&&a.y===0&&(h.vertical?Math.abs(a.x-h.x)<2:Math.abs(a.z-h.z)<1.6))tap.push(x)
+ if(a.grip&&s.mar&&Math.abs(a.x-s.mar.x)>1.3){hold.push(a.x<s.mar.x?r:l);return {hold,tap}}
  if(a.grip){if(a.cd<=0)tap.push(c);return {hold,tap}}
+ // Mar Rojo: esquivar el látigo y las lanzas, ponerse enfrente del carro y lanzarle guardias.
+ const mar=s.mar
+ if(mar&&mar.fase==='pelea'&&mar.g){
+  const g=mar.g
+  if(g.tipo==='latigo'&&Math.abs(a.z-g.z)<1.1){if(g.at-g.t<.3&&a.y===0)tap.push(x);else hold.push(g.z<-1.4?d:u);return {hold,tap}}
+  if(g.tipo==='lanza'&&Math.abs(a.x-g.x)<1.6){hold.push(a.x<g.x?l:r);return {hold,tap}}
+ }
  // Coleccionista: encerrado en la vitrina, golpear hasta salir.
  if(a.glass){tap.push(z);return {hold,tap}}
  // Inspectora: no quedarse delante del sello ni en la fila de las valijas.
@@ -97,19 +105,20 @@ function decide(s,j){
   else if(Math.abs(dz)<.9&&a.cd<=0)tap.push(c)
   return {hold,tap}
  }
- if(s.chapter===3||!s.foes.length){if(!s.travel)hold.push(r);return {hold,tap}}
+ if(s.mar&&s.mar.fase!=='pelea'&&s.mar.fase!=='orilla')return {hold,tap}
+ if(s.chapter===3&&s.mar?.fase==='orilla'||!s.foes.length){if(!s.travel)hold.push(r);return {hold,tap}}
  const dist=e=>Math.hypot(e.x-a.x,e.z-a.z),e=[...s.foes].sort((p,q)=>dist(p)-dist(q))[0]
  // ENE-02: salir del mazo del grandote y de la línea del ligero.
  const big=s.foes.find(b=>b.troop==='grandote'&&b.wind>0&&Math.abs(b.x-a.x)<3&&Math.abs(b.z-a.z)<1.5)
  if(big){hold.push(a.z>big.z?d:u,a.x>big.x?r:l);return {hold,tap}}
  const dart=s.foes.find(b=>b.troop==='ligero'&&b.wind>0&&Math.abs(b.z-a.z)<.8)
  if(dart){hold.push(a.z>dart.z?d:u);return {hold,tap}}
- const dx=e.x-a.x,dz=e.z-a.z,boss=s.chapter===2
+ const dx=e.x-a.x,dz=e.z-a.z,boss=s.chapter===2&&s.crown>0||s.chapter===3
  // Escudero: de frente no le entra nada; se lo agarra (C) y se lo lanza.
  if(e.troop==='escudero'&&!(e.tired>0)&&Math.abs(dx)<1.9&&Math.abs(dz)<1){if(a.dir*dx<0)hold.push(dx>0?r:l);else if(a.cd<=0)tap.push(c);return {hold,tap}}
  if(Math.abs(dz)>.45)hold.push(dz>0?d:u)
  if(Math.abs(dx)>1.8||a.dir*dx<0)hold.push(dx>0?r:l)
- if(boss&&!s.ward){if(Math.abs(dx)<1.95&&Math.abs(dz)<1.2&&a.cd<=0)tap.push(c)}
+ if(boss&&(s.chapter===3||!s.ward)){if(Math.abs(dx)<1.95&&Math.abs(dz)<1.2&&a.cd<=0)tap.push(c)}
  else if(a.mp>=100&&s.foes.filter(e=>Math.abs(e.x-a.x)<2.8&&Math.abs(e.z-a.z)<2.8).length>1)tap.push(v)
  else if(Math.abs(dx)<1.9&&Math.abs(dz)<1)hold.push(z)
  return {hold,tap}

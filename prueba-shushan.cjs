@@ -12,7 +12,7 @@ const read=file=>fs.readFileSync(file,'utf8')
  window.testPlaza={
   track:()=>journey?.track,
   info:()=>[chapter,n,horde,foes.length,leonMode,foes.some(a=>a.captain)],
-  sea:()=>{enterEgypt(3);opening=2;heroes[0].x=5.1},
+  sea:()=>{enterEgypt(3);mar.fase='orilla';mar.apertura=1;heroes[0].x=5.1},
   fight:()=>{
    const wave=horde
    // JF-01/02: los jefes en tres actos duran 45 a 75 s; margen de 150 s.
@@ -127,12 +127,9 @@ const read=file=>fs.readFileSync(file,'utf8')
    assert.equal((await info())[0],0)
    await page.evaluate(()=>testPlaza.sea())
    await page.keyboard.down('ArrowRight')
-   await step(12)
-   assert.equal(await page.evaluate(()=>testPlaza.track()),0)
-   await press('Escape');await step(10)
-   assert.equal((await info())[4],'pause')
-   await press('Escape');await press('Enter')
-   await until(0,4)
+   // PROG-03: al llegar a la orilla empieza la transición de imágenes; se saltea con Enter.
+   for(let j=0;j<60&&(await info())[0]!==4;j++){await step(10);if((await info())[4]==='trans'){await page.keyboard.up('ArrowRight');await press('Enter');await step(1)}}
+   assert.equal((await info())[0],4)
    await page.keyboard.up('ArrowRight')
   }
   assert.deepEqual(await info(),[4,n,1,n+2,'live',false])
@@ -156,8 +153,12 @@ const read=file=>fs.readFileSync(file,'utf8')
     assert.equal(result[0],zone===21&&wave===total?'finished':'live')
     if(wave<total)assert.equal(result[2],wave+1)
     else assert.equal(result[1],0)
+    // Una fiesta por nivel: se espera el final de cada jefe (la octava luz, la fogata,
+    // las velas). En Montevideo suben solos al ómnibus, sin pulsar nada.
+    if([9,12,15].includes(zone)&&wave===total)await step(240)
+    if(zone===18&&wave===total){await step(360);if(await page.evaluate(()=>testPlaza.track())===5)await press("Enter");assert.equal((await info())[0],19);continue}
    }
-   if(zone<21){
+   if(zone<21&&zone!==18){
     const track=await page.evaluate(()=>testPlaza.exit())
     assert.equal(track,[6,9,12,15,18].includes(zone)?zone/3-1:undefined)
     assert.equal((await info())[0],zone+1)

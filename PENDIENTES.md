@@ -1,5 +1,7 @@
 # Pendientes
 
+> **28/12 · La historia está en proceso de diseño.** El guion actual puede cambiar. No hagas escenas, voces ni cinemáticas basadas en él. Leé [HISTORIA.md](HISTORIA.md). Lo demás sigue normalmente.
+
 Lista compartida entre la tarea nocturna de Claude y el trabajo diurno (a mano o con otros asistentes).
 
 ## Cómo se usa
@@ -11,6 +13,83 @@ Lista compartida entre la tarea nocturna de Claude y el trabajo diurno (a mano o
 
 ## Prioridad actual · Contenido y personajes
 - [ ] [en curso: sprint de arte ChatGPT] **TR-01 · El lado B.** Ocho escenas en rama de trabajo. Ver [dirección, inventario y pruebas](DIRECCION-ARTE.md). Una aprobación para el conjunto. No duplicar las transiciones.
+
+## Cola de producción por orden de ejecución
+
+[Dirección, proveedores y criterios de cierre](PRODUCCION.md) · [Enemigos](ENEMIGOS.md) · [Jefes](JEFES.md) · [Niveles](NIVELES.md)
+
+Tomá la primera tarea libre y compatible con tu especialidad. Las líneas con **Espera** son tareas dependientes. Cuando se cumpla su condición, convertí la línea en una casilla abierta conservando el ID y el texto y quitá la condición. Las reservas anteriores al tablero se mantienen debajo. PJ-01 y ART-02 a ART-04 siguen asignadas a ChatGPT con Layer. Gabriel conserva HERR-04 y EG-14. No dupliques ni retires esas reservas. Si sos el responsable indicado, continuá la pieza pendiente de tu lote y registrá el avance en su línea original.
+
+### P0 · Empezar ahora
+
+- [x] **PROG-01 · Compatibilidad.** Hecho (Claude, 28/12): [equipo/qa/PROG-01.md](equipo/qa/PROG-01.md). El visor de e2fd842 ya está en `main` (HERR-02). Los commits locales 993f20e y a0b5e49 no están en GitHub: hay que subirlos a una rama para compararlos. El informe deja la tabla de controles, efectos, claves de guardado, riesgos y la prueba por diferencia.
+- [x] **ART-05 · Contrato de animación.** Hecho (Claude, 29/12): [arte/guia-poses.md](arte/guia-poses.md) con escala en pantalla, anclas, orientación, cuadros por acción y el mínimo de seis celdas para cada enemigo de ART-04. [Captura de escala en el muelle](evidencia/2026-12-29/ART-05/escala-muelle.jpg) y [script de medición](evidencia/2026-12-29/ART-05/medir-hojas.py).
+- [x] **PROG-02 · Control de hojas.** Hecho (Claude, 29/12): `build.py` corre `control_hojas.py` sobre [arte/hojas.json](arte/hojas.json) y no arma el juego si hay una celda vacía, un arma recortada, fondo pintado, el pie lejos del ancla (4 px) o deriva entre cuadros (6 px). Tolerancias y comando en [arte/guia-poses.md](arte/guia-poses.md#control-de-hojas-prog-02). [Prueba](evidencia/2026-12-29/PROG-02/prueba-control-hojas.py) con una hoja válida y una defectuosa. El workflow del sitio instala Pillow.
+- [x] **QA-01 · Base reproducible.** Hecho (Claude, 29/12): [equipo/qa/QA-01.md](equipo/qa/QA-01.md). Todo pasa; Bórem tarda 186 s y pierde 4 veces contra el Relojero. Se arreglaron `prueba-palacio.cjs` y la prueba de «Solo jefes», que no esperaban las luces ni las fiestas (FI-02 a FI-06).
+- [x] **HERR-05 · Herramientas con pausa, reintento y J2.** Hecho (Claude, 29/12), a partir de los huecos de QA-01: al perder y reintentar una zona se perdían todas las herramientas (por ejemplo, sin soga en la puerta del palacio). Ahora se conservan las herramientas y los premios cobrados antes de esa zona. [Prueba](evidencia/2026-12-29/HERR-05/pausa-j2.cjs) con 16 comprobaciones: K y L de J2, lentes y humo en pausa, reintento.
+- [ ] [en curso: espera la nueva historia de Gabriel, ver HISTORIA.md] **CIN-00 · Guion gráfico.** En equipo/cine/plan.md listá apertura, seis viajes, siete entradas y derrotas, final y tráiler. Usá Guion.md y arte/fondos. Indicá planos, duración, primer y último cuadro y coste estimado por toma. Sin generar todavía.
+- [x] **PROG-03 · Transiciones.** Hecho (Claude, 29/12): `transiciones.js` reproduce cuadros con imagen fija local y cartel entre el Mar Rojo y la zona siguiente (por ahora `mar` y el fondo de destino, sin texto de historia). Enter, un toque o un golpe la saltean; Esc o perder el foco la pausan; si falta una imagen se saltea ese cuadro y si faltan todas pasa directo. Entra a la zona con `enterEgypt`, así que guarda una sola vez. [Prueba](evidencia/2026-12-29/PROG-03/transiciones.cjs) con 45 comprobaciones en ocho rutas (cada una avanza exactamente una zona, sin daño y con un guardado) y [captura](evidencia/2026-12-29/PROG-03/transicion.jpg). Cuando esté la nueva historia (HISTORIA.md), se suman cuadros con la misma función.
+
+### P1 · Arte final, animación e integración
+
+Secuencia del responsable de ART-04 en Layer: Grandote, Ligero, Escudero y Hondero. Para cada uno, terminá la pose antes de pedir ataques. En ART-02 empezá por Antíoco. PJ-01 cubre las esperas de ambos protagonistas. ART-03 cubre carros, farol, mensajeros, vasijas, sello, ruedas y palanca. Marcá el avance por pieza sin esperar a cerrar el lote entero.
+
+- **Espera ART-05 y hoja de Grandote en ART-04** · **ENE-INT-1** · Integrá Grandote en tropas.js, main.js y build.py. Sincronizá mazazo, marca de suelo y agotamiento. Ejecutá prueba-tropas.cjs y guardá secuencia en Egipto o Shushán con ambos héroes.
+- **Espera ART-05 y hoja de Ligero en ART-04** · **ENE-INT-2** · Integrá Ligero en tropas.js, main.js y build.py. Sincronizá arranque, salto y recuperación. Ejecutá prueba-tropas.cjs y guardá secuencia en Egipto o Shushán con ambos héroes.
+- **Espera ART-05 y hoja de Escudero en ART-04** · **ENE-INT-3** · Integrá Escudero en tropas.js, main.js y build.py. Sincronizá bloqueo frontal y golpe por detrás. Ejecutá prueba-tropas.cjs y guardá secuencia en Egipto o Shushán con ambos héroes.
+- **Espera ART-05 y hoja de Hondero en ART-04** · **ENE-INT-4** · Integrá Hondero en tropas.js, main.js y build.py. Sincronizá preparación, suelta de piedra y reacción. Ejecutá prueba-tropas.cjs y guardá secuencia en Egipto o Shushán con ambos héroes.
+- **Espera PJ-01** · **PJ-INT** · Integrá las dos esperas en borem2d.js y el dibujo de Shlomi. Verificá silueta, pies y enlace a primer ataque con prueba-egipto.cjs en ambos personajes.
+- **Espera ART-03 por pieza** · **OBJ-INT** · Reemplazá cada objeto provisional en carros.js, mensaje.js, sello.js y reloj.js. Verificá interacción y solución en solitario y pareja sin cambiar posiciones lógicas.
+- **Espera ART-05** · **ART-06** · En Layer dibujá soga, lentes y pañuelo, anclaje y humo. Incluí uso de cada objeto por héroe en arte/herramientas/. Compará iconos a tamaño táctil y poses sobre el fondo.
+- **Espera PROG-01 y ART-06** · **PROG-04** · Integrá las piezas en herramientas.js, mandos.js y build.py. Verificá #herramientas, el botón Objeto, inventario y Continuar con las tres pruebas de HERRAMIENTAS.md.
+- **Espera ART-05** · **ART-07** · Prepará variantes intacta, agrietada y rota de una columna de Judea en arte/objetos/. Misma base y pivote. Mostrá las tres junto a Antíoco.
+- **Espera ART-07** · **PROG-05** · En jefes.js y main.js sincronizá el choque de Antíoco con la columna, caída de piezas y vulnerabilidad. Probá tres actos, reinicio de arena y dos jugadores.
+- **Espera PROG-04** · **ART-08** · Unificá iconos, estado seleccionado y recarga en arte/interfaz/. Verificá contraste sin depender del color en teléfono y escritorio con prueba-interfaz.cjs.
+- [x] **PROG-06 · Herramientas de Judea a La Grieta.** Hecho (Claude, 28/12, HERR-04 aprobado por Gabriel): diez zonas con puntos, ninguno en zonas de jefe ni bloqueando la salida. Las herramientas aparecen al empezar una época desde el selector. Premio único al pasar de zona y guardado en «Continuar» (`toolsGot`). Detalle en [HERRAMIENTAS.md](HERRAMIENTAS.md). [Prueba](evidencia/2026-12-28/herramientas-epocas.cjs). Además: la prueba de «Solo jefes» ahora cuenta el Mar Rojo como pelea de jefe (FI-07).
+
+### P2 · Jefes y tropas por época
+
+Cada ficha de arte usa Layer y los modelos de ART-02 o el Faraón existente. Seguí JEFES.md y ENEMIGOS.md. Entregá láminas identificadas por personaje en arte/ con espera, aviso, acción, impacto y recuperación. Para integrar usá build.py, rivales.js, vestuario.js, palacio.js, jefes.js o main.js según el rival. Probá la práctica en ambas modalidades, conservá el método original de victoria y adjuntá evidencia de cambio de fase y derrota.
+
+- **Espera ART-05 y referencia de Antíoco validada** · **BOSS-ART-1** · Completá las poses faltantes de Antíoco y lancero para avisar la embestida y mostrar la pérdida del escudo. Reutilizá lo aprobado. Entregá cotejo de siluetas y secuencia.
+- **Espera BOSS-ART-1** · **BOSS-INT-1** · Integrá Antíoco y lancero para avisar la embestida y mostrar la pérdida del escudo. Registrá el instante de daño, ventana de respuesta, reinicio y resultado en práctica.
+- **Espera ART-05 y referencia de Faraón validada** · **BOSS-ART-2** · Completá las poses faltantes de Faraón y guardia para cubrirse de la plaga y reaccionar al lanzamiento. Reutilizá lo aprobado. Entregá cotejo de siluetas y secuencia.
+- **Espera BOSS-ART-2** · **BOSS-INT-2** · Integrá Faraón y guardia para cubrirse de la plaga y reaccionar al lanzamiento. Registrá el instante de daño, ventana de respuesta, reinicio y resultado en práctica.
+- **Espera ART-05 y referencia de Hamán validada** · **BOSS-ART-3** · Completá las poses faltantes de Hamán y doble para taparse los oídos y distinguir la sombra sin delatar al verdadero por el traje. Reutilizá lo aprobado. Entregá cotejo de siluetas y secuencia.
+- **Espera BOSS-ART-3** · **BOSS-INT-3** · Integrá Hamán y doble para taparse los oídos y distinguir la sombra sin delatar al verdadero por el traje. Registrá el instante de daño, ventana de respuesta, reinicio y resultado en práctica.
+- **Espera ART-05 y referencia de Prefecto validada** · **BOSS-ART-4** · Completá las poses faltantes de Prefecto y legionario para anunciar las columnas y recuperar la lanza. Reutilizá lo aprobado. Entregá cotejo de siluetas y secuencia.
+- **Espera BOSS-ART-4** · **BOSS-INT-4** · Integrá Prefecto y legionario para anunciar las columnas y recuperar la lanza. Registrá el instante de daño, ventana de respuesta, reinicio y resultado en práctica.
+- **Espera ART-05 y referencia de Relojero validada** · **BOSS-ART-5** · Completá las poses faltantes de Relojero y alabardero para sincronizar aguja, cuerda agotada y rebobinado. Reutilizá lo aprobado. Entregá cotejo de siluetas y secuencia.
+- **Espera BOSS-ART-5** · **BOSS-INT-5** · Integrá Relojero y alabardero para sincronizar aguja, cuerda agotada y rebobinado. Registrá el instante de daño, ventana de respuesta, reinicio y resultado en práctica.
+- **Espera ART-05 y referencia de Inspectora validada** · **BOSS-ART-6** · Completá las poses faltantes de Inspectora y inspector para distinguir el sello, el bloqueo y la valija. Reutilizá lo aprobado. Entregá cotejo de siluetas y secuencia.
+- **Espera BOSS-ART-6** · **BOSS-INT-6** · Integrá Inspectora y inspector para distinguir el sello, el bloqueo y la valija. Registrá el instante de daño, ventana de respuesta, reinicio y resultado en práctica.
+- **Espera ART-05 y referencia de Coleccionista validada** · **BOSS-ART-7** · Completá las poses faltantes de Coleccionista y eco para diferenciar sombras, vitrinas y remate de dos golpes. Reutilizá lo aprobado. Entregá cotejo de siluetas y secuencia.
+- **Espera BOSS-ART-7** · **BOSS-INT-7** · Integrá Coleccionista y eco para diferenciar sombras, vitrinas y remate de dos golpes. Registrá el instante de daño, ventana de respuesta, reinicio y resultado en práctica.
+
+### P3 · Cine, sonido y entrega
+
+Cada toma usa Higgsfield a partir de las referencias definitivas. Guardá el guion y la versión optimizada por ID, conectá con PROG-03 y verificá salto, primer y último cuadro, peso y alternativa sin video. Los motivos visuales son propuestas de dirección.
+
+- **Espera CIN-00, PROG-03 y PJ-INT** · **CIN-01** · Apertura de Montevideo con lluvia, casete y grieta. Enlazá al muelle con control inmediato.
+- **Espera CIN-00, PROG-03 y arte de ambos extremos** · **CIN-02-1** · Mar Rojo a Shushán, agua que se vuelve cortina. Integrá la transición entre épocas y verificá que práctica y Solo jefes mantengan su recorrido.
+- **Espera CIN-00, PROG-03 y arte de ambos extremos** · **CIN-02-2** · Shushán a Judea, máscara y lámpara. Integrá la transición entre épocas y verificá que práctica y Solo jefes mantengan su recorrido.
+- **Espera CIN-00, PROG-03 y arte de ambos extremos** · **CIN-02-3** · Judea a Roma, llama y formación de escudos. Integrá la transición entre épocas y verificá que práctica y Solo jefes mantengan su recorrido.
+- **Espera CIN-00, PROG-03 y arte de ambos extremos** · **CIN-02-4** · Roma a Jerusalén, columna y muralla. Integrá la transición entre épocas y verificá que práctica y Solo jefes mantengan su recorrido.
+- **Espera CIN-00, PROG-03 y arte de ambos extremos** · **CIN-02-5** · Jerusalén a Montevideo, agujas y reloj urbano. Integrá la transición entre épocas y verificá que práctica y Solo jefes mantengan su recorrido.
+- **Espera CIN-00, PROG-03 y arte de ambos extremos** · **CIN-02-6** · Montevideo a La Grieta, casete y recuerdos fragmentados. Integrá la transición entre épocas y verificá que práctica y Solo jefes mantengan su recorrido.
+- **Espera CIN-00, PROG-03 y BOSS-INT-1** · **CIN-03-1 / CIN-04-1** · Entrada y derrota de Antíoco. Separá ambas tomas y sus estados. Comprobá que la primera señal de peligro se vea al volver a jugar.
+- **Espera CIN-00, PROG-03 y BOSS-INT-2** · **CIN-03-2 / CIN-04-2** · Entrada y derrota de Faraón. Separá ambas tomas y sus estados. Comprobá que la primera señal de peligro se vea al volver a jugar.
+- **Espera CIN-00, PROG-03 y BOSS-INT-3** · **CIN-03-3 / CIN-04-3** · Entrada y derrota de Hamán. Separá ambas tomas y sus estados. Comprobá que la primera señal de peligro se vea al volver a jugar.
+- **Espera CIN-00, PROG-03 y BOSS-INT-4** · **CIN-03-4 / CIN-04-4** · Entrada y derrota de Prefecto. Separá ambas tomas y sus estados. Comprobá que la primera señal de peligro se vea al volver a jugar.
+- **Espera CIN-00, PROG-03 y BOSS-INT-5** · **CIN-03-5 / CIN-04-5** · Entrada y derrota de Relojero. Separá ambas tomas y sus estados. Comprobá que la primera señal de peligro se vea al volver a jugar.
+- **Espera CIN-00, PROG-03 y BOSS-INT-6** · **CIN-03-6 / CIN-04-6** · Entrada y derrota de Inspectora. Separá ambas tomas y sus estados. Comprobá que la primera señal de peligro se vea al volver a jugar.
+- **Espera CIN-00, PROG-03 y BOSS-INT-7** · **CIN-03-7 / CIN-04-7** · Entrada y derrota de Coleccionista. Separá ambas tomas y sus estados. Comprobá que la primera señal de peligro se vea al volver a jugar.
+- **Espera CIN-04-7 y PJ-INT** · **CIN-05** · Cerrá el recuerdo familiar con el casete y el regreso según Guion.md. Comprobá créditos, fin de partida y retorno al menú.
+- **Espera CIN-00** · **AUDIO-01** · En equipo/audio/ prepará lista de diálogos, voces, ambiente y efectos por época. Integrá una escena con subtítulos, volumen y silencio persistente. Verificá con prueba-musica.cjs y repetí por época con material autorizado.
+- **Espera Integraciones de campaña** · **QA-02** · En equipo/qa/ registrá las 22 zonas, siete prácticas y Solo jefes. Medí peso, carga y fluidez antes y después. Completá con ambos personajes, cooperativo, teclado, táctil y pruebas humanas. Abrí un TODO reproducible por fallo.
+- **Espera QA-02 y CIN-05** · **CIN-06** · Montá tráiler con capturas reales y tomas aprobadas. Entregá archivo local, créditos y lista de derechos para revisión. No publicar automáticamente.
+
+## Reservas y seguimiento · Contenido y personajes
 
 Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas que se distingan. El arte lo hace ChatGPT con Layer; Claude hace gameplay y programación. Esta sección va antes que los retoques de Egipto.
 
@@ -26,7 +105,8 @@ Pedido de Gabriel del 23/12: más contenido, próximos niveles y protagonistas q
 - [x] **ENE-02 · Enemigos de Egipto y Shushán.** Hecho (27/12): grandote (1,3 veces más grande, 150 de vida, mazo de 18 que no se frena; agotado recibe más daño), ligero (chico, 30 de vida, se tira encima y corta el combo), escudero (el escudo para todo de frente; rodearlo, agarrarlo o pegarle después del empujón) y hondero (piedras de lejos). Repertorio por zona y oleada y ficha completa en [ENEMIGOS.md](ENEMIGOS.md). [Prueba](evidencia/2026-12-27/enemigos.cjs) · [captura](evidencia/2026-12-27/ENE-02-enemigos.jpg).
 - [x] **HERR-01 · Sistema de herramientas.** Hecho (27/12): soga (ganchos y enlazar guardias), lentes (muestran lo oculto 6 s) y pañuelo (protege del humo). J1 B usa y N cambia; J2 K y L; táctil, botón «Objeto». Puntos por zona (`regalo`, `gancho`, `oculto`, `humo`), premios y salida bloqueada hasta resolver. Sala de prueba en `Leon.html#herramientas`. Detalle en [HERRAMIENTAS.md](HERRAMIENTAS.md). [Prueba](evidencia/2026-12-27/herramientas.cjs).
 - [x] **HERR-03 · Botón «Objeto» solo con herramientas.** Hecho (28/12, tarea nocturna): en táctil el botón aparece recién cuando el jugador junta una herramienta; antes se veía siempre aunque no sirviera. [Prueba](evidencia/2026-12-28/objeto-tactil.cjs).
-- [ ] **HERR-02 · Contenido de las herramientas.** Elegir en qué zonas aparece cada herramienta y qué se resuelve con ella, y cargarlo en `LAYOUT` (ideas por época en [HERRAMIENTAS.md](HERRAMIENTAS.md)). Necesita el visto bueno de Gabriel sobre qué ideas usar.
+- [x] **HERR-02 · Contenido de las herramientas en Egipto y Shushán.** Hecho (28/12, Gabriel eligió «unificar y cargar»): el visor de ChatGPT (rama `gameplay/visor-nilo`) pasa a ser los lentes; su muro con el casete es el punto oculto del mercado y su marca de Hamán se ve con los lentes. Soga en el muelle (toldo), lentes en el mercado (casete), pañuelo y humo en las calles de Shushán, estandarte en la puerta del rey. Todo opcional. Detalle en [HERRAMIENTAS.md](HERRAMIENTAS.md). [Prueba](evidencia/2026-12-28/contenido-herramientas.cjs).
+- [x] **HERR-04 · Herramientas de Judea en adelante.** Gabriel lo aprobó el 28/12. Hecho como PROG-06.
 - [ ] [en curso: reservada para ChatGPT con Layer] **ART-04 · Dibujar los cuatro enemigos nuevos.** Grandote, ligero, escudero y hondero en el estilo v0.6.2, con las poses que pide cada ficha de [ENEMIGOS.md](ENEMIGOS.md). Mientras tanto usan la figura provisoria del guardia.
 - [x] **MUS-01 · Música por época.** La edición ilustrada tocaba siempre la melodía del Nilo. Ahora cada época usa la suya, ya compuesta para la campaña 3D. [Prueba](prueba-musica.cjs).
 - [x] **GUARDA-01 · Seguir donde quedaste.** La edición ilustrada no guarda la partida: al cerrar, se pierde la zona. Guardar en el navegador la última zona alcanzada, el modo y los personajes, y ofrecer «Continuar» en el menú, con teclado y táctil. Si el navegador no permite guardar, el juego sigue igual. Hecho (27/12): al entrar a cada zona se guarda en el navegador la zona, el modo, el J1 y el puntaje. En el selector aparece «C · CONTINUAR: <zona>» (también se toca) y lo retoma; «Jugar» sigue empezando de cero. Al terminar la campaña se borra. Si el navegador no deja guardar, no aparece y el juego sigue igual. [Prueba](evidencia/2026-12-27/continuar.cjs) · [captura](evidencia/2026-12-27/continuar.jpg).
@@ -54,6 +134,21 @@ Diseño en [JEFES.md](JEFES.md). Van después de ENE-01 (tropa por época, otra 
 - [x] **JF-06 · Coleccionista.** Hecho (26/12) en `jefes.js`: la pelea más larga, tres actos de 260 (340 de a dos), con un ataque de otro jefe por acto. Acto 1, entran dobles enmascarados y golpea dos veces seguidas la sombra del jugador. Acto 2, tres vitrinas como las caídas del Prefecto; al que toca lo encierra en vidrio y sale con cinco golpes o con uno del compañero. Acto 3, salto y aguja del Relojero encadenados. Remate: al vaciarse la barra queda tambaleando con «¡DOS GOLPES!» y dos golpes lo abren en cámara lenta. [Prueba](evidencia/2026-12-26/coleccionista.cjs) · [capturas](evidencia/2026-12-26/JF-06-coleccionista.jpg).
 - [x] **JF-07 · Dificultad de los jefes y prueba repetible.** Hecho (27/12): desde Antíoco, la vida se llena cuando aparece el jefe («¡RESPIRO!»), porque antes se podía llegar con menos de la mitad y perder sin chance. El golpe común de la Inspectora baja de 14 a 10. `prueba-shushan.cjs` usa reloj y azar controlados: con 12 semillas pasó de 6 derrotas a ninguna. `node medir-jefes.cjs` compara los seis jefes (victorias, segundos y vida restante). Hamán es el más flojo, cae en unos 6 s: lo cubre JF-03.
 - [x] **JF-08 · Solo jefes.** Hecho (27/12): en el selector, la tecla 6 (o tocar «Solo jefes») encadena las siete peleas de jefe desde la época elegida y saltea las zonas de paso y la primera oleada. Sirve para probar y ajustar la dificultad de los jefes. [Prueba](evidencia/2026-12-27/solo-jefes.cjs) · [captura](evidencia/2026-12-27/solo-jefes.jpg).
+
+### Una fiesta por nivel
+
+Lista e historia de Egipto aprobadas por Gabriel el 28/12. Detalle en [JEFES.md](JEFES.md#una-fiesta-por-nivel). Se suma a los jefes ya hechos, sin rehacerlos. La tarea nocturna no las toma hasta que Gabriel dé el visto bueno para programar.
+
+- [x] **FI-01 · Faraón mano a mano.** Hecho (28/12) en `faraon.js` e integrado en main con el visto bueno de Gabriel. Falta probar la dificultad con personas. [Reglas](JEFES.md#una-fiesta-por-nivel) · [Prueba](prueba-mar.cjs) · [Capturas](evidencia/2026-12-28/FI-01-palacio.jpg).
+- [x] **FI-07 · Batalla final en el Mar Rojo.** Hecho (28/12) en `mar.js` e integrado en main. Falta probar la dificultad con personas y el arte definitivo (ART-09). Faraón de espaldas en su carro y escena de entrada. Acceso directo con `Leon.html#practica-mar`. [Prueba](prueba-mar.cjs) · [Capturas](evidencia/2026-12-28/FI-07-mar.jpg).
+- [ ] **ART-10 · Arte de las fiestas.** Hoy está dibujado por código en `luces.js` y `fiestas.js`. En el estilo v0.6.2: lámpara de aceite (apagada y prendida), fogata, alumnos de Rabí Akiva con arco, dos velas de Shabat, cartel con lulav y etrog, y nueve personajes para la ronda, uno por época. Coordinar con BOSS-ART.
+- [ ] [en curso: reservada para ChatGPT con Layer] **ART-09 · Faraón en el mar.** Hoy está dibujado por código en `mar.js`. Hacen falta, en el estilo v0.6.2: faraón de espaldas en su carro, cortado por abajo (espera, látigo, lanza, golpeado, clavado), dos ruedas sueltas (sana y rota), dos caballos de atrás, Moshé de espaldas con la vara (baja y en alto) y el afikomán. Para el palacio: faraón caminando, pegando, mareado y escapando. Coordinar con BOSS-ART-2.
+- [ ] [en curso: espera la nueva historia de Gabriel, ver HISTORIA.md] **FI-08 · Comienzo en el Séder.** Falta la mesa de la bobe Raquel y el robo del afikomán. Coordinar con el prólogo del PR #38.
+- [x] **FI-02 · Luces de Antíoco.** Hecho (28/12) en `luces.js` e integrado en main con el visto bueno de Gabriel. [Reglas](JEFES.md#una-fiesta-por-nivel) · [Prueba](prueba-luces.cjs) · [Capturas](evidencia/2026-12-28/FI-02-luces.jpg).
+- [x] **FI-03 · Turno Rufo.** Hecho (28/12) en `fiestas.js` e integrado en main con el visto bueno de Gabriel. Falta probar la dificultad con personas. [Reglas](JEFES.md#una-fiesta-por-nivel) · [Prueba](prueba-fiestas.cjs) · [Capturas](evidencia/2026-12-28/FI-03-a-06.jpg).
+- [x] **FI-04 · Atardecer del Relojero.** Hecho (28/12) en `fiestas.js` e integrado en main con el visto bueno de Gabriel. Falta probar la dificultad con personas. [Reglas](JEFES.md#una-fiesta-por-nivel) · [Prueba](prueba-fiestas.cjs) · [Capturas](evidencia/2026-12-28/FI-03-a-06.jpg).
+- [x] **FI-05 · Lulav de la Inspectora.** Hecho (28/12) en `fiestas.js` e integrado en main con el visto bueno de Gabriel. Falta probar la dificultad con personas. [Reglas](JEFES.md#una-fiesta-por-nivel) · [Prueba](prueba-fiestas.cjs) · [Capturas](evidencia/2026-12-28/FI-03-a-06.jpg).
+- [x] **FI-06 · Ronda del Coleccionista.** Hecho (28/12) en `fiestas.js` e integrado en main con el visto bueno de Gabriel. Falta probar la dificultad con personas. [Reglas](JEFES.md#una-fiesta-por-nivel) · [Prueba](prueba-fiestas.cjs) · [Capturas](evidencia/2026-12-28/FI-03-a-06.jpg).
 
 ## Rabbis in Time · Egipto
 
@@ -106,3 +201,5 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 - [x] **FX-01 · Ondas de poder.** Rayos dorados para Bórem y olas turquesas para Shlomi, sin cambiar daño ni alcance. [Captura cooperativa](evidencia/fx/poderes.jpg). Verificar con `node prueba-poderes.cjs RUTA_DIST`.
 
 - [x] **FX-02 · Impactos de puños y patadas.** El destello sigue al golpe de cada jugador. Dorado para Bórem y turquesa para Shlomi. Se conservan daño, alcance y tiempos. Prueba cooperativa con J2 mediante `node prueba-impactos.cjs RUTA_DIST`. [Puño](evidencia/fx/jab.jpg) · [Cruzado](evidencia/fx/cruzado.jpg) · [Patada](evidencia/fx/patada.jpg).
+
+TR-01 · 30/12 · Rama de sprint conciliada con 960b3ad. Campaña 1J y 2J verificada. Lote parcial, ver DIRECCION-ARTE.md.

@@ -77,9 +77,14 @@ Revisión del 16 de diciembre de 2026 sobre [8f93a4d](https://github.com/gavaina
 <a id="mar"></a>
 ## 04 · Mar Rojo
 
-**Salida** · Una vez abiertas las aguas, alcanza con que un personaje en pie llegue a la derecha.
+**Jefe** · Batalla final contra el faraón, que persigue en su carro, de espaldas y pegado a la cámara. Entra con una escena salteable en la que Moshé abre el mar. Se le gana lanzándole guardias a cámara. [Reglas](JEFES.md#una-fiesta-por-nivel) · [Capturas](evidencia/2026-12-28/FI-07-mar.jpg).
 
-- [x] Apertura animada del agua, reflejos y camino despejado sin guardias.
+**Salida** · Con el carro clavado, alcanza con que un personaje en pie llegue a la derecha.
+
+- [x] Apertura animada del agua y reflejos.
+- [x] **FI-07** · Escena de entrada y batalla final, probadas con jugador automático (`prueba-mar.cjs`).
+- [ ] **Por probar · FI-07** · Dificultad con personas, solo y de a dos.
+- [ ] **ART-09** · Arte definitivo del faraón en el carro y de Moshé.
 - [x] Victoria, bonificación de 2.000 puntos y regreso al selector.
 - [x] **Probado · EG-11** · Solo y en pareja: el camino queda visible, «¡CRUZASTE/CRUZARON EL MAR!» aparece una vez, el puntaje se suma una vez y la escena se desliza hacia Shushán ([llegada](evidencia/2026-12-23/EG-11-llegada.jpg)).
 - [ ] **Por probar · EG-02** · Llegar al final con mando táctil y volver a elegir sin teclado. Repetir con Enter.
@@ -95,8 +100,8 @@ Recorrido completo de la v0.11. Las 22 zonas tienen fondos ilustrados. Los enemi
 |---|---|---|---|---|---|
 | 01 | Egipto | Muelle del Nilo | 3 oleadas, capitán | Definitivo | Definitivo |
 | 02 | Egipto | El mercado | 3 oleadas, vasijas y desafío de los carros (Pésaj; carros provisorios) | Definitivo | Definitivo |
-| 03 | Egipto | El faraón | 3 lanzamientos y plagas | Definitivo | Definitivo |
-| 04 | Egipto | Mar Rojo | Cruce | Definitivo | — |
+| 03 | Egipto | El faraón | 3 lanzamientos, plagas y mano a mano | Definitivo | Definitivo, faltan poses de pelea |
+| 04 | Egipto | Mar Rojo | Batalla final y cruce | Definitivo | Provisorio por código |
 | 05 | Shushán | Calles de Shushán | 3 oleadas y desafío del mensaje (farol y sombra) | Definitivo | Vestuario persa · poses de Egipto |
 | 06 | Shushán | La puerta del rey | Canastas, dobles | Definitivo | Vestuario persa · poses de Egipto |
 | 07 | Shushán | Patio del palacio | Hamán, tres máscaras, matraca, suertes y sombra con corona | Definitivo | [Tres máscaras y manto](evidencia/art-02/poses.jpg) · poses de Egipto |
@@ -154,3 +159,5 @@ Estos diez tramos pertenecen a `Rabbis.html`. La columna de la derecha permite c
 ## Sprint aislado del 28/12
 
 [Comparación por época y estado pendiente](DIRECCION-ARTE.md#relevo-del-2912--pr-38-en-borrador). El orden y el guion de esta rama son experimentales.
+
+[TR-01 · Siete entradas y combate en práctica, 30/12](evidencia/tr01/duelos/relevo30.jpg)

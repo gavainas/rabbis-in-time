@@ -1,5 +1,7 @@
 # El lado B
 
+> **En revisión desde el 28/12.** La historia está en proceso de diseño y este guion puede reemplazarse. Estado en [HISTORIA.md](HISTORIA.md).
+
 *Rabbis in Time · Guion completo, con el desenlace*
 
 Los diálogos son recreaciones literarias. Las referencias señalan los relatos que inspiraron cada escena. La familia de Flash, los relojes y los viajes en el tiempo son ficticios.

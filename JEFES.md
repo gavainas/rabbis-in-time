@@ -6,6 +6,50 @@
 
 Las figuras son bocetos de silueta, no arte final. El faraón ya tiene su dibujo definitivo.
 
+## Una fiesta por nivel
+
+**Lista e historia aprobadas por Gabriel el 28/12. Programadas todas (28/12).** Se suma a las peleas que ya están en `jefes.js` y `palacio.js`: no reemplaza sus actos, ventanas ni vida.
+
+| Nivel | Fiesta | Jefe | Su momento en la pelea | Qué falta sobre lo que ya está |
+|---|---|---|---|---|
+| Egipto | Pésaj | Faraón | Se robó el afikomán. Mano a mano en el palacio y batalla final en el Mar Rojo | FI-01 y FI-07, ya programadas |
+| Shushán | Purim | Hamán | Lo nombran, se hace ruido y queda mareado | Nada, ya está |
+| Judea | Janucá | Antíoco | Apaga las luces del patio. Cada caída suya prende una, hasta ocho | FI-02, ya programada |
+| Roma | Lag BaOmer | Turno Rufo | Se prende una fogata y los alumnos de Rabí Akiva le tiran flechas desde el monte | FI-03, ya programada |
+| Jerusalén | Shabat | Relojero | Adelanta el sol para que no se llegue a las velas | FI-04, ya programada |
+| Montevideo | Sucot | Inspectora | No deja subir con el lulav y el etrog. Sellazos y valijas | FI-05, ya programada |
+| La Grieta | Simjat Torá | Coleccionista | Los que recibieron ayuda hacen una ronda y se lo devuelven al jugador | FI-06, ya programada |
+
+Los detalles que siguen son propuesta de diseño, a ajustar jugando.
+
+- **FI-01 · Faraón en el palacio.** Programado (28/12) en `faraon.js`. Los tres impactos con guardias siguen igual. Al tercero baja del trono con el afikomán y pelea mano a mano, sin escolta: 340 de vida (560 de a dos), golpe de cerca y embestida por una fila marcada. Si se lo esquiva, queda mareado 2,4 s. Con media vida avisa menos y descansa menos. Vencido, se escapa con el afikomán hacia el mar. [Capturas](evidencia/2026-12-28/FI-01-palacio.jpg).
+- **FI-07 · Batalla final en el Mar Rojo.** Idea de Gabriel (28/12), con el faraón adelante y de espaldas, como Shredder en Tortugas Ninja 4. Programado en `mar.js`. [Capturas](evidencia/2026-12-28/FI-07-mar.jpg).
+  - **Escena de entrada**, sin control y salteable con Enter o un toque: llegan caminando, la cámara se acerca, Moshé extiende la mano, el mar se abre, las familias cruzan. La cámara retrocede y aparece el carro. Dura unos 7 s.
+  - **Pelea:** hay que agarrar guardias y lanzarlos a cámara contra el carro, estando enfrente. Son 9 golpes (12 de a dos). Cada tercio rompe algo: una rueda, la otra y las riendas. Acá se puede caminar con el guardia agarrado.
+  - **Ataques:** látigo por una fila y lanzas donde está el jugador. Con más daño encadena dos o tres. También voltean a los guardias.
+  - **Final:** el carro queda clavado, el afikomán vuelve y se corre a la orilla. El mar se cierra al cambiar de zona, sin mostrar a nadie en el agua.
+- **FI-02 · Antíoco.** Programado (28/12) en `luces.js`. Ocho lámparas de aceite en el atrio. Al llegar las apaga y el patio oscurece; los personajes siguen a pleno color. Por cada octavo de vida que pierde, cerca de un combo entero, cae y se prende una, de derecha a izquierda y cada una con una nota más aguda. La octava se prende al vencerlo y recién ahí se puede avanzar. Las luces no dan ventaja, no reciben golpes ni sirven de arma: solo se miran. [Capturas](evidencia/2026-12-28/FI-02-luces.jpg).
+- **FI-03 · Turno Rufo.** Programado (28/12) en `fiestas.js`. Es el Prefecto con nombre propio: el gobernador romano que la tradición recuerda como perseguidor de Rabí Akiva. En el código sigue la clave `PREFECTO`. En los actos 2 y 3 hay una fogata sin encender al fondo. Con C se prende, los alumnos de Rabí Akiva aparecen sobre el muro y a los 0,8 s llueven flechas en la zona celeste. Si él está ahí, queda mareado 2,4 s; la escolta también las recibe. Una vez por acto. No lastima a los jugadores. Es ayuda opcional. [Capturas](evidencia/2026-12-28/FI-03-a-06.jpg).
+- **FI-04 · Relojero.** Programado (28/12) en `fiestas.js`. El fondo va de la tarde al anochecer. Cada vez que rebobina adelanta el sol; cada acto ganado se lo hace retroceder. Al vencerlo se prenden las dos velas en la ventana, con el sol todavía visible, y recién después anochece: «¡SHABAT SHALOM!». **No hay derrota por tiempo:** el sol nunca termina de bajar durante la pelea.
+- **FI-05 · Inspectora.** Programado (28/12) en `fiestas.js`. Al empezar sella «NO SUBE» en el cartel del lulav y el etrog. La pelea no cambia. Al vencerla el sello cambia a «¡PASE!» y los personajes suben solos al ómnibus. El lulav y el etrog no se golpean ni se usan para golpear.
+- **FI-06 · Coleccionista.** Programado (28/12) en `fiestas.js`. En el acto 3, un personaje de cada época baila en ronda alrededor de la arena. Si un golpe lo empuja hacia el borde, la ronda lo devuelve mareado 2,4 s para seguir el combo. Descansa 5 s entre vez y vez. La ronda no recibe daño. Los rollos de la Torá no aparecen dentro del combate.
+
+**A cuidar.** Menorá, velas, lulav, etrog y Torá nunca son armas ni blancos. La persecución romana se cuenta con respeto, sin escenas de castigo.
+
+### La historia de Egipto
+
+Usa las cuatro zonas que ya existen, sin agregar ninguna.
+
+1. **La mesa.** Séder en lo de la bobe Raquel. Llega el momento del afikomán y no está. Desde el casete se oye una risa: se lo llevaron a Egipto.
+2. **El muelle.** Bórem y Shlomi caen junto al Nilo y ven a los guardias llevándoselo.
+3. **El mercado.** Ayudan a una familia que sale apurada, con la masa sin leudar (PE-01, ya está). Ahí se ve de dónde viene la matzá.
+4. **El palacio.** El faraón tiene el afikomán en la mano: «De acá no sale nadie, y esto tampoco». Lo vencen, pero se escapa.
+5. **El mar.** El mar se abre, el faraón los persigue en su carro y ahí recuperan el afikomán. Cruzan con la familia. El Coleccionista se queda con la cinta y hay que seguirlo a Shushán.
+
+El afikomán es una costumbre del Séder, no parte del relato de la salida de Egipto. Por eso sale de la mesa de hoy y viaja en el tiempo, como pide [DESAFIOS-TEMATICOS.md](DESAFIOS-TEMATICOS.md).
+
+**Sin resolver:** en el capítulo 1 del [guion](Guion.md) la mesa es una noche de lluvia cualquiera y lo robado es la cinta. Habría que hacer que esa noche sea el Séder y que falten las dos cosas. El guion no se cambió.
+
 ## Qué hay que resolver
 
 Hoy se les gana sin entenderlos. Un jugador automático que solo se acerca y mantiene golpe, sin esquivar, tarda esto en vaciar cada barra:

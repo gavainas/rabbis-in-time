@@ -1,5 +1,7 @@
 # Rabbis in Time · León de Judá
 
+**Equipo** · [Reglas](AGENTS.md) · [Dirección de arte y programación](PRODUCCION.md) · [Tomar una tarea](PENDIENTES.md)
+
 **[Jugar online](https://rabbis-nilo-leon.batistutu.chatgpt.site/) · [Empezar en Shushán](https://rabbis-nilo-leon.batistutu.chatgpt.site/#shushan) · [Empezar en Judea](https://rabbis-nilo-leon.batistutu.chatgpt.site/#judea)** · [v0.11 · 18 fondos nuevos](evidencia/epocas/fondos.jpg) · [Publicación compartida](PUBLICACION.md)
 ### Práctica de jefes
 

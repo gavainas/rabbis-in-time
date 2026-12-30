@@ -1,0 +1,221 @@
+{
+ "_nota": "PROG-02: celdas de cada hoja que usa Leon.html, copiadas del código. [x, y, ancho, alto, ancla x, ancla y]. accion agrupa cuadros para medir la deriva del pie. Ver arte/guia-poses.md.",
+ "hojas": [
+  {
+   "archivo": "arte/golpe.png",
+   "codigo": "borem2d.js guard",
+   "celdas": [
+    {
+     "accion": "guardia",
+     "caja": [
+      0,
+      0,
+      626,
+      409,
+      312,
+      395
+     ]
+    },
+    {
+     "accion": "guardia-b",
+     "caja": [
+      627,
+      0,
+      627,
+      409,
+      938,
+      395
+     ]
+    },
+    {
+     "accion": "agarre",
+     "caja": [
+      0,
+      418,
+      626,
+      404,
+      312,
+      814
+     ]
+    },
+    {
+     "accion": "agarre-b",
+     "caja": [
+      627,
+      418,
+      627,
+      404,
+      938,
+      814
+     ]
+    },
+    {
+     "accion": "extra",
+     "caja": [
+      0,
+      836,
+      626,
+      418,
+      312,
+      1233
+     ]
+    },
+    {
+     "accion": "aturdido",
+     "caja": [
+      627,
+      836,
+      627,
+      418,
+      938,
+      1233
+     ]
+    }
+   ]
+  },
+  {
+   "archivo": "arte/shlomi.png",
+   "codigo": "egipto.js frames",
+   "celdas": [
+    {
+     "accion": "guardia",
+     "caja": [
+      0,
+      0,
+      650,
+      419,
+      318,
+      412
+     ]
+    },
+    {
+     "accion": "aturdido",
+     "caja": [
+      660,
+      0,
+      594,
+      419,
+      963,
+      411
+     ]
+    },
+    {
+     "accion": "extra-1",
+     "caja": [
+      0,
+      420,
+      650,
+      415,
+      285,
+      816
+     ]
+    },
+    {
+     "accion": "extra-2",
+     "caja": [
+      660,
+      420,
+      594,
+      415,
+      903,
+      830
+     ]
+    },
+    {
+     "accion": "extra-3",
+     "caja": [
+      0,
+      836,
+      650,
+      418,
+      337,
+      1244
+     ]
+    },
+    {
+     "accion": "extra-4",
+     "caja": [
+      660,
+      836,
+      594,
+      418,
+      939,
+      1249
+     ]
+    }
+   ]
+  },
+  {
+   "archivo": "arte/guardia.png",
+   "codigo": "borem2d.js patrol",
+   "celdas": [
+    {
+     "accion": "espera",
+     "caja": [
+      0,
+      0,
+      510,
+      508,
+      260,
+      494
+     ]
+    },
+    {
+     "accion": "espera",
+     "caja": [
+      512,
+      0,
+      512,
+      508,
+      752,
+      494
+     ]
+    },
+    {
+     "accion": "anticipacion",
+     "caja": [
+      0,
+      525,
+      510,
+      483,
+      262,
+      977
+     ]
+    },
+    {
+     "accion": "ataque",
+     "caja": [
+      512,
+      525,
+      512,
+      483,
+      778,
+      977
+     ]
+    },
+    {
+     "accion": "caminar",
+     "caja": [
+      0,
+      1024,
+      510,
+      512,
+      253,
+      1510
+     ]
+    },
+    {
+     "accion": "caminar",
+     "caja": [
+      512,
+      1024,
+      512,
+      512,
+      758,
+      1515
+     ]
+    }
+   ]
+  }
+ ]
+}

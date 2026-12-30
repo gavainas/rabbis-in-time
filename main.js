@@ -1792,7 +1792,7 @@ const braced=(a.captain||a.troop==='grandote')&&force<1&&a.wind
 // ENE-02: el grandote agotado recibe más daño.
 if(a.troop==='grandote'&&a.tired>0&&a.hp>0){d=Math.round(d*1.5);if(!a.told){a.told=true;pop(a,'¡AHORA!',gold)}}
 a.hp-=d;if(a===chief&&a.hp<=0)resetFight();
-if(a.actHp){const act=afterDamage(a);if(act){notice='¡'+a.leader+' SE LEVANTA!  ·  '+(act+1)+' / 3';cue=time+1.5;sound(330,.5,.16,'triangle',660);shake=.2;return}}
+if(a.actHp){const act=afterDamage(a);if(act){notice='¡'+nombre(a.leader)+' SE LEVANTA!  ·  '+(act+1)+' / 3';cue=time+1.5;sound(330,.5,.16,'triangle',660);shake=.2;return}}
 a.stun=a===chief?(step>=4?0:.19):.32;a.atk=0;a.pending=null;a.wind=0;a.dash=0;a.vx=a===chief&&step>=4?0:dir*force*9
 // Jabs do not interrupt the captain's swing. Kick him, use the power or dodge.
 if(braced>0&&a.hp>0){a.stun=a.vx=0;a.wind=braced}
@@ -1919,6 +1919,8 @@ if(!a.grip&&a.y===0&&dx&&press.has(dx>0?h:l)){
 if(a.tap===dx&&time-a.when<.26&&!a.dodge){a.roll=.18;a.dodge=.72;a.inv=.32;a.dir=dx;a.atk=0;a.pending=null;a.tap=0;sound(530,.16,.07,'triangle',92);return}
 a.tap=dx;a.when=time}
 if(a.grip){
+// FI-07: en el mar se camina con el guardia agarrado, para ponerse enfrente del carro.
+if(mar){const v=kits[a.i].speed*.7*d;a.x=clamp(a.x+dx*v,-6.2,6.2);a.z+=dz*v;a.walk=dx||dz?sin(time*11):0}
 if(dx)a.dir=dx;let e=a.grip;e.x=a.x+1.06*a.dir;e.z=a.z;e.y=.27;e.dir=-a.dir
 if(press.has(v)||press.has(z)||a.hold<=0){
 drop(a);a.buffer=0
@@ -1956,6 +1958,7 @@ if(pilot&&a.buffer&&a.y===0&&courier&&!foes.length&&useCourier(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&seal&&!foes.length&&useSeal(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&gears&&!foes.length&&useClock(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&carts&&!foes.length&&useCarts(a))a.buffer=0
+if(pilot&&a.buffer&&a.y===0&&fiesta&&prenderFogata(fiesta,a)){a.buffer=0;pop(a,'¡LAG BAOMER!',gold);sound(196,.7,.18,'sawtooth',392);return}
 if(a.buffer&&a.y===0){a.buffer=0
 let e=foes.filter(e=>e!==boss&&e!==chief&&!e.captain&&e.troop!=='grandote'&&!(e.vanish>0)&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
 if(e){a.grip=e;e.caught=true;if(pilot){e.dir=e.x>a.x?-1:1;e.atk=0;}e.air=0;rings=rings.filter(o=>o.source!==e);e.vx=e.vy=e.wind=e.dash=0;a.hold=3;a.dir=e.x>a.x?1:-1;sound(384);pop(a,boss?'¡OTRA VEZ!':'¡TIRÁ!',aqua)}
@@ -1979,8 +1982,9 @@ if(pilot&&chapter===2&&crown>0){
  // reels (two players throwing together) keeps that message instead of the shield's.
  if(ward){if(recoil<=0)notice='¡EL ESCUDO LO PROTEGE!',cue=time+1.3}
  else{crown--;ward=4-crown;recoil=.77;hazard=null;curse=.85;score+=1000
-  notice=crown?'¡LE DISTE AL FARAÓN!  ·  '+crown+' / 3':'¡EL FARAÓN CAE!';cue=time+1.5}
+  notice=crown?'¡LE DISTE AL FARAÓN!  ·  '+crown+' / 3':'¡EL FARAÓN SE ENFURECE!';cue=time+1.5}
 }
+if(pilot&&mar){impactoMar(a);return}
 if(boss&&boss.shield>0){pop(boss,'¡BLOQUEO!')}
 else if(boss){boss.hp--;boss.stun=.52;boss.wind=0;boss.cd=0;boss.shield=5.8;boss.round=0;say(['¡Shalom, Faraón!','¡Uno más!','¡Dos más!'][boss.hp],1.5)}
 else say('¡Hasta la vista, javer!',1)}
@@ -1990,12 +1994,19 @@ if(a.stun>0&&!a.leader)return
 let target=heroes.filter(b=>b.hp>0).sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z))[0]
 if(!target)return
 if(a.antiochus&&a.actHp){if(bossTimers(a,d))return;const run=moveAntiochus(a,target,d,heroes,hit);if(run==='crash'){shake=.3;sound(140,.5,.2,'sawtooth',60);pop(a,'¡CHOCÓ CONTRA LA COLUMNA!',gold)}if(run)return}
-if(a.leader==='COLECCIONISTA'&&a.actHp){if(a.finale!=null){a.walk=.4*sin(time*9);a.vx=a.wind=a.atk=0;return}if(bossTimers(a,d))return;if(moveCollector(a,target,d,heroes,hit,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.8,1.6,0][j%3];e.era='grieta';e.masked=true}pop(a,'¡LOS DOBLES!',gold)})||a.stun>0)return}
+if(a.leader==='FARAÓN'){
+ if(bossTimers(a,d))return
+ const run=moverFaraon(a,target,d,heroes,hit)
+ if(run==='corre')sound(150,.4,.15,'sawtooth',300)
+ if(run==='choca'){shake=.25;sound(140,.5,.2,'sawtooth',60);pop(a,'¡PASÓ DE LARGO!',gold)}
+ if(run||a.stun>0)return
+}
+else if(a.leader==='COLECCIONISTA'&&a.actHp){if(a.finale!=null){a.walk=.4*sin(time*9);a.vx=a.wind=a.atk=0;return}if(bossTimers(a,d))return;if(moveCollector(a,target,d,heroes,hit,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.8,1.6,0][j%3];e.era='grieta';e.masked=true}pop(a,'¡LOS DOBLES!',gold)})||a.stun>0)return}
 else if(a.leader==='INSPECTORA'&&a.actHp){if(bossTimers(a,d))return;if(moveInspector(a,target,d,heroes,hit,foes,k=>{for(let j=0;j<k;j++){spawn(0);const e=foes.at(-1);e.x=a.x>0?-7:7;e.z=[-1.6,1.4][j%2];e.era='presente'}pop(a,'¡INSPECTORES!',gold)})||a.stun>0)return}
 else if(a.leader==='RELOJERO'&&a.actHp){if(bossTimers(a,d))return;const run=moveClock(a,target,d,heroes,hit);if(run==='unwound'){pop(a,'¡SIN CUERDA!',gold);sound(180,.5,.16,'square',90)}if(run||a.stun>0)return}
 else if(a.leader&&((()=>{const o=prefectTag(a,heroes,d);if(o){pop(o,'«YO ME QUEDO EN SU LUGAR»',aqua);sound(660,.3,.12,'triangle',880)}})(),bossTimers(a,d)||(a.act?movePrefect(a,target,d,heroes,hit):moveBoss(a,target,d,heroes,hit))||a.stun>0))return
 // JF-01: while a boss marks the floor, the escort holds back.
-if(!a.leader&&marking(foes)&&!(a.wind>0)&&!(a.atk>0)&&!(a.dash>0)){a.walk=0;return}
+if(!a.leader&&(marking(foes)||mar?.ataque)&&!(a.wind>0)&&!(a.atk>0)&&!(a.dash>0)){a.walk=0;return}
 if(a.troop&&moveTroop(a,target,d,troopEnv))return
 if(step>=4&&a===chief)return pattern(a,d,target)
 if(a!==boss&&a!==chief&&tactic(a,target,d))return
@@ -2057,8 +2068,8 @@ if(a.hp<=0&&a.i<4){a.root.visible=false;continue}
 for(let k of ['cd','inv','stun','atk'])a[k]=max(0,a[k]-d)
 if(!a.fly&&!a.caught){a.x+=a.vx*d;a.vx*=Math.exp(-9*d);a.vy-=22*d;a.y=max(0,a.y+a.vy*d);if(!a.y)a.vy=0}
 const prevX=a.x,prevZ=a.z
-if(a.i<4)player(a,d);else enemy(a,upbeat>0?.32*d:d)
-if(!a.fly&&a!==boss){a.x=clamp(a.x,-7.25,7.25);a.z=clamp(a.z,-3.3,3.26)}
+if(a.i<4)enEscena(mar)?caminar(mar,a,d):subiendo(fiesta)?subir(fiesta,a,d):player(a,d);else enemy(a,upbeat>0?.32*d:d)
+if(!a.fly&&a!==boss){a.x=clamp(a.x,-7.25,7.25);a.z=clamp(a.z,-3.3,fondoZ())}
 if(a.pending&&(a.pending.delay-=d)<=0){let hit=a.pending;a.pending=null;connect(a,hit.k,hit.range)}
 if(a.y>.001)a.raised=true
 else if(a.raised){if(a.slammed){thud(a,-a.dir,true);a.slammed=false}else if(a.kind===6||a.stun>0||pilot&&(a.i<4||a.dead))dust.push({x:a.x,z:a.z,t:time});a.landed=time+.19;a.raised=false
@@ -2281,7 +2292,7 @@ else if(ok){if(state==='intro'){if(!duel&&step<3)passover(step*3);else start()}e
 }
 onkeydown=e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.code==='F11')return;e.preventDefault();if(!e.repeat)input(e.code)}
 onkeyup=e=>held.delete(e.code)
-onblur=()=>{if(pilot){if(leonMode==='live')leonInput('Escape');return}held.clear();press.clear();if(state==='play')show('pause')}
+onblur=()=>{if(pilot){if(leonMode==='live')leonInput('Escape');else if(leonMode==='trans')pausar(transicion,true);return}held.clear();press.clear();if(state==='play')show('pause')}
 ui.onclick=e=>{if(['menu','intro','lost','win','pesaj','sea'].includes(state))input('Enter')}
 import {updateMotion} from './movimiento.js'
 import {contactAt} from './combo.js'
@@ -2301,11 +2312,30 @@ import {drawCourier,drawSweep} from './mensaje.js'
 import {drawSeal} from './sello.js'
 import {drawClock} from './reloj.js'
 import {drawCarts,cell as cartCell} from './carros.js'
-import {erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
+import {eraAt,erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
 import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker,moveInspector,inspectorMarker,moveCollector,glassMarker,prefectTag,tagMarker} from './jefes.js'
+import {coronar,moverFaraon,faraon,bajada,huida,BAJADA,HUIDA} from './faraon.js'
+import {nuevaFiesta,moverFiesta,prenderFogata,fogataLista,subiendo,subir,fiestaFondo,fiestaPiso,fiestaFrente,nombre} from './fiestas.js'
+import {nuevasLuces,moverLuces,dibujarLuces} from './luces.js'
+import {nuevoMar,enEscena,saltarEscena,caminar,avanzarMar,golpeMar,actoMar,camaraMar,marcasMar,moshe,carro,regaloMar,tituloMar,FONDO,PUNTERIA} from './mar.js'
 import {panorama} from './panorama.js'
+// FI-01: el faraón mano a mano en el palacio (baja, pelea, huye). FI-07: batalla final en el mar.
+let trono=null,mar=null
+// FI-02: las ocho luces del atrio, en la pelea contra Antíoco.
+let luces=null
+// FI-03 a FI-06: la fiesta de cada época en la zona de su jefe.
+let fiesta=null
+// PROG-03: transición con imágenes fijas entre zonas (por ahora, del Mar Rojo a la zona siguiente).
+import {nuevaTransicion,moverTransicion,dibujarTransicion,omitir,pausar} from './transiciones.js'
+let transicion=null
+function entrarConTransicion(dest){
+ const tr=nuevaTransicion([{img:'mar',texto:places[3],dur:2.2,paneo:1},{img:'fondo'+dest,texto:places[dest],dur:2.4,paneo:-1}],dest)
+ if(!tr.cuadros.length){enterEgypt(dest);return}
+ transicion=tr;leonMode='trans';held.clear();press.clear()
+}
+const fondoZ=()=>mar&&!enEscena(mar)&&mar.fase!=='orilla'?FONDO:3.26
 import {judea} from './judea.js'
-import {createTools,enterZone as toolsZone,useTool,cycle as cycleTool,updateTools,blocking as toolLock,drawToolsWorld,drawToolsOverlay} from './herramientas.js'
+import {createTools,enterZone as toolsZone,useTool,cycle as cycleTool,updateTools,blocking as toolLock,drawToolsWorld,drawToolsOverlay,markReal} from './herramientas.js'
 import {enlist,forgetTroops,moveTroop,moveShots,blocks,drawThreat,drawGear,drawShot,drawEcho,echoAlpha} from './tropas.js'
 // ENE-01: one rival per era, see tropas.js.
 let shots=[]
@@ -2316,7 +2346,11 @@ const toolEnv={
  get heroes(){return heroes},get foes(){return foes},hit:(a,d,dir,f)=>hit(a,d,dir,f),
  pop:(a,t)=>pop(a,t,gold),sound:(...a)=>sound(...a),say:(t,d)=>say(t,d),
  notice(t){notice=t;cue=time+1.6},
- reward(k,x,z){if(k==='puntos')score+=500;else loot.push({x,z,power:k==='poder'})}
+ reward(k,x,z){
+  if(k==='puntos')score+=500
+  else if(k==='casete'){score+=1000;shake=.21;for(const h of heroes)if(h.hp>0)h.mp=100;sound(180,.34,.22,'sawtooth',38)}
+  else loot.push({x,z,power:k==='poder'})
+ }
 }
 const troopEnv={
  get time(){return time},get heroes(){return heroes},get foes(){return foes},get shots(){return shots},hit,
@@ -2546,21 +2580,24 @@ function practiceWin(){
 // Si el navegador no deja guardar, el juego sigue igual y no aparece el botón.
 const SAVE='rabbisLeonPartida'
 function loadGame(){try{const g=JSON.parse(localStorage.getItem(SAVE));return g&&g.chapter>0&&g.chapter<=finalZone?g:null}catch{return null}}
-function saveGame(){try{localStorage.setItem(SAVE,JSON.stringify({chapter,n,pick:choices[0],score:checkpoint,bossRun,tools:tools.have}))}catch{}}
+function saveGame(){try{localStorage.setItem(SAVE,JSON.stringify({chapter,n,pick:choices[0],score:checkpoint,bossRun,tools:tools.have,toolsGot:[...tools.got,...(chapter!==tools.zone?tools.pending:[])]}))}catch{}}
 function forgetGame(){try{localStorage.removeItem(SAVE)}catch{}}
 let saved=loadGame()
 function resume(){
  const g=saved;if(!g)return
  practice=false;n=g.n===2?2:1;pick=g.pick?1:0;bossRun=!!g.bossRun
- clear();choices=[pick,1-pick];start();score=g.score||0;tools.have=(g.tools||[]).filter(t=>typeof t==='string');enterEgypt(g.chapter);leonMode='live'
+ clear();choices=[pick,1-pick];start();score=g.score||0;tools.have=(g.tools||[]).filter(t=>typeof t==='string');tools.got=(g.toolsGot||[]).filter(t=>typeof t==='string');tools.zone=-1;enterEgypt(g.chapter);leonMode='live'
 }
-const bossZones=()=>[2,courtIndex,templeIndex,first+2,first+5,first+8,finalZone]
+const bossZones=()=>[2,3,courtIndex,templeIndex,first+2,first+5,first+8,finalZone]
 const nextZone=i=>bossRun?(bossZones().find(z=>z>i)??finalZone):i+1
 const hashes=['egipto','shushan','judea',...erasFinales.map(e=>e.id)]
-let startAt=0
+let startAt=0,directo=0
 function readStart(){
  const hash=location.hash.slice(1),single=hash.startsWith('practica-')
  toolDemo=hash==='herramientas'
+ // #practica-mar: directo a la batalla del Mar Rojo.
+ if(hash==='practica-mar'){startAt=0;practice=bossRun=true;directo=3;return true}
+ directo=0
  if(toolDemo){startAt=0;practice=bossRun=false;return true}
  const idx=hashes.indexOf(single?hash.slice(9):hash)
  if(idx<0)return false
@@ -2589,7 +2626,7 @@ function breathe(){
 }
 function enterEgypt(index){
  duelCard=journey=null
- corte=null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
+ transicion=null;corte=trono=mar=null;luces=index===templeIndex?nuevasLuces():null;fiesta=index>=first&&(index-first)%3===2?nuevaFiesta(eraAt(index).boss):null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  if(index>0&&!practice){saveGame();saved=loadGame()}
  for(const a of foes)scene.remove(a.root)
@@ -2598,7 +2635,7 @@ function enterEgypt(index){
   drop(a);a.x=-4.3+a.id*1.5;a.z=n===1?1:a.id?1.7:-1.35;a.dir=1
   a.running=false;a.landed=a.gait=a.lift=a.flutter=0;a.down=0;a.hp=max(a.hp,52);a.inv=1;a.vx=a.vy=a.y=a.atk=a.stun=a.walk=a.roll=0;a.pending=null
  }
- if(index===3){sound(330,1.7,.17,'triangle',990);return}
+ if(index===3){mar=nuevoMar(n);toolsZone(tools,index,false);return}
  for(let j=0;j<n+(index===1?3:2);j++){
   spawn(j)
   const e=foes[j];e.x=[-.48,3.6,5.65,1.7,6.8][j];e.z=[1,-2.45,2.6,-.45,-1.45][j]
@@ -2649,10 +2686,102 @@ function reinforce(){
   if(chapter===courtIndex)notice=horde===2?'SUERTES   ·   MIRÁ EL PISO':'AMANECER   ·   BUSCÁ LA SOMBRA'
   else if(horde===2)notice='¡DOBLES ENMASCARADOS!'
  }
- if(last&&bossZones().indexOf(chapter)>=2)introduce(bossZones().indexOf(chapter))
+ if(last&&chapter>=templeIndex&&bossZones().includes(chapter))introduce(starts.findLastIndex(zone=>zone<=chapter))
  breathe()
  enlistTroops()
  sound(last?131:196,.6,.16,'sawtooth',last?98:262)
+}
+function festejar(d){
+ const jefe=foes.find(e=>e.leader),que=moverFiesta(fiesta,jefe,foes,d,hit),cartel=(s,t=1.6)=>{notice=s;cue=time+t}
+ if(que==='lena'&&fiesta.acto===1)say('Atraé a Turno Rufo a la fogata y prendela con C',4)
+ if(que==='flechas')sound(900,.5,.14,'sawtooth',240)
+ if(que==='mareado'){pop(jefe,'¡AHORA!',gold);shake=.2;sound(150,.5,.2,'sawtooth',60)}
+ if(que==='adelanta'){cartel('¡ADELANTÓ EL SOL!',1.2);sound(700,.6,.12,'square',220)}
+ if(que==='shabat'){cartel('¡SHABAT SHALOM!',2);sound(392,1.2,.18,'triangle',523)}
+ if(que==='pase'){cartel('¡PASE!  ·  SUBAN AL ÓMNIBUS',2.2);shake=.2;sound(130,.25,.24,'square',60)}
+ if(que==='ronda')say('Empujalo contra la ronda: te lo devuelven',4)
+ if(que==='devuelve'){pop(jefe,'¡LA RONDA!',gold);sound(523,.4,.17,'triangle',1046)}
+ if(que==='vence'){
+  // La escolta se va con el jefe solo si el final es una escena.
+  if(fiesta.tipo==='pasaje'||fiesta.tipo==='sol')for(const e of foes)if(e.hp>0&&!e.fly){if(e.caught)for(const h of heroes)if(h.grip===e)drop(h);e.hp=0;e.dead=.76;e.vy=5}
+ }
+}
+function encender(d){
+ const jefe=foes.find(e=>e.antiochus),que=moverLuces(luces,jefe,d)
+ if(que==='apaga')sound(330,1,.16,'triangle',82)
+ // Cada luz suena un poco más aguda que la anterior.
+ if(que==='prende')sound([262,294,330,349,392,440,494,523][luces.n-1],.6,.17,'triangle',[262,294,330,349,392,440,494,523][luces.n-1])
+ if(luces.volteo){
+  luces.volteo=false
+  pop(jefe,'¡LUZ '+luces.n+'!',gold)
+  // Cae, salvo que esté embistiendo o levantándose para el acto que sigue.
+  if(!jefe.charge&&!(jefe.pause>0)){jefe.down=time+.64;jefe.stun=max(jefe.stun,.64);jefe.wind=jefe.atk=0}
+ }
+ if(que==='ocho'){notice='¡OCHO LUCES!';cue=time+1.5;sound(523,1,.19,'triangle',1046)}
+}
+// FI-01: tras el tercer impacto el faraón baja con el afikomán y pelea mano a mano.
+function duelo(d){
+ if(!trono){
+  trono={fase:'baja',t:0}
+  // La guardia se retira: es mano a mano.
+  for(const h of heroes)drop(h)
+  for(const e of foes)if(!e.fly&&e.hp>0){e.hp=0;e.dead=.76;e.vy=5}
+  notice='¡TIENE EL AFIKOMÁN!';cue=time+1.3
+  say('Faraón   «De acá no sale nadie, y esto tampoco.»',4)
+  sound(131,.8,.18,'sawtooth',98)
+ }
+ trono.t+=d
+ if(trono.fase==='baja'){
+  if(trono.t<BAJADA)return
+  spawn(0);coronar(foes.at(-1),n)
+  trono.fase='pelea';shake=.3;dust.push({x:0,z:0,t:time});sound(90,.5,.24,'sine',32)
+  // Nadie empieza la pelea final golpeado (como en JF-07).
+  for(const a of heroes)if(a.hp>0&&a.hp<120){a.hp=120;pop(a,'¡RESPIRO!',aqua)}
+  return
+ }
+ if(trono.fase==='pelea'){
+  const e=foes.find(e=>e.leader==='FARAÓN')
+  if(e&&e.hp>0)return
+  trono={fase:'huye',t:0,x:e?e.x:0,z:e?e.z:0,dir:e?e.dir:-1}
+  if(e){scene.remove(e.root);foes.splice(foes.indexOf(e),1)}
+  notice='¡SE ESCAPA CON EL AFIKOMÁN!';cue=time+HUIDA+1.4
+  score+=1000;ttl=0;sound(196,.7,.17,'sawtooth',392)
+  return
+ }
+ // Sigue de largo hacia la orilla, como en cualquier cambio de zona.
+ if(trono.t<HUIDA)return
+ travel+=d*695
+ for(const a of heroes)if(a.hp>0){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
+ if(travel>=1280)enterEgypt(3)
+}
+// FI-07: un guardia lanzado a cámara contra el carro.
+function impactoMar(a){
+ const que=golpeMar(mar,a.from)
+ if(que==='lejos'){say('¡Pasó de largo! Ponete enfrente del carro antes de lanzar',2);return}
+ if(!que||que==='cubierto')return
+ score+=1000;shake=.3;sound(105,.5,.24,'sawtooth',36)
+ notice={golpe:'¡LE DISTE AL CARRO!',rueda:'¡SE ROMPIÓ UNA RUEDA!',ruedas:'¡SE ROMPIÓ LA OTRA RUEDA!',final:'¡EL CARRO QUEDÓ CLAVADO!'}[que];cue=time+1.5
+ if(que==='final'){
+  slowmo=.6;ttl=0
+  for(const h of heroes)drop(h)
+  for(const e of foes)if(e!==a&&!e.fly&&e.hp>0){e.hp=0;e.dead=.76;e.vy=5}
+ }
+}
+function batallaMar(d,alive){
+ const que=avanzarMar(mar,d,alive,foes,hit,r,time)
+ if(que==='abre')sound(330,1.7,.17,'triangle',990)
+ if(que==='persigue')sound(82,1.6,.22,'sawtooth',55)
+ if(que==='aviso')sound(260,.4,.08,'square',520)
+ if(que==='latigo'||que==='lanza'){shake=.14;sound(que==='latigo'?900:170,.2,.17,'sawtooth',70)}
+ if(que==='pelea'){
+  for(const a of alive)if(a.hp<120){a.hp=120;pop(a,'¡RESPIRO!',aqua)}
+ }
+ if(que==='orilla'){notice=n>1?'¡RECUPERARON EL AFIKOMÁN!':'¡RECUPERASTE EL AFIKOMÁN!';cue=time+2.4;sound(392,.8,.19,'triangle',784)}
+ if(mar.fase!=='pelea')return
+ const tope=n+(actoMar(mar)?2:1)
+ if(foes.filter(e=>!e.dead).length<tope&&(mar.llega=(mar.llega??.1)-d)<=0){
+  mar.llega=.9;spawn(0);const e=foes.at(-1);e.x=(mar.lado=!mar.lado)?-7.2:7.2;e.z=-2.7+r()*2.6
+ }
 }
 function advanceEgypt(d){
  if(shots.length)shots=moveShots(shots,d,heroes,hit)
@@ -2660,24 +2789,28 @@ function advanceEgypt(d){
  dust=dust.filter(o=>time-o.t<.4)
  const alive=heroes.filter(a=>a.hp>0)
  if(chapter===3){
-  opening+=d
+  if(!travel)batallaMar(d,alive)
+  opening=mar.apertura*1.6
   // EG-11: reaching the far shore is celebrated and slides into Shushán like
   // every other zone change, instead of cutting straight to the next scene.
-  if(!travel&&opening>1.6&&alive.some(a=>a.x>5.2)){
+  if(!travel&&mar.fase==='orilla'&&alive.some(a=>a.x>5.2)){
+   if(practice){practiceWin();return}
    travel=1;score+=2000;notice=n>1?'¡CRUZARON EL MAR!':'¡CRUZASTE EL MAR!';cue=time+2.2
    sound(392,.8,.19,'triangle',784)
   }
   if(travel){
    travel+=d*695
    for(const a of alive){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
-   if(travel>=1280)enterEgypt(plazaIndex)
+   // El mar vuelve a cerrarse detrás de ellos.
+   opening=1.6*clamp(1-travel/760,0,1)
+   if(travel>=1280)entrarConTransicion(nextZone(3))
   }
   return
  }
  if(chapter===2){
   if(!alive.length)return
   recoil-=d
-  if(!crown){if(recoil<=0){if(practice)practiceWin();else enterEgypt(nextZone(2))}return}
+  if(!crown){if(recoil<=0)duelo(d);return}
   if(foes.length<n+2){spawn(0);const a=foes.at(-1);a.x=alive[0].x>0?-7:7;a.z=alive[0].z}
   curse-=d
   if(curse<=0&&!hazard){
@@ -2708,8 +2841,12 @@ function advanceEgypt(d){
   if(h.revelado>0)h.unmaskedAt??=time
   else h.unmaskedAt=null
  }
+ if(luces)encender(d)
+ if(fiesta)festejar(d)
  if(foes.length)return
  if(horde<wavesHere()){reinforce();return}
+ if(luces&&luces.fase!=='listo')return
+ if(fiesta&&!fiesta.listo)return
  if(practice){practiceWin();return}
  if(chapter===finalZone){
   cue=0;score+=1500;leonMode='finished';journey=readTrack(7);forgetGame();saved=null;sound(392,.8,.19,'triangle',784)
@@ -2745,7 +2882,7 @@ function advanceEgypt(d){
  // HERR-01: un punto que bloquea (por ejemplo, una puerta escondida) hay que resolverlo antes de salir.
  const lock=!travel&&toolLock(tools)
  if(lock){if(alive.some(a=>a.x>4&&held.has(controls[a.id][1]))&&ttl<=0)say(lock.kind==='oculto'?'Algo está escondido acá: probá con los lentes':'Falta resolver algo antes de seguir',2.2);return}
- if(!travel&&!alive.some(a=>a.x>1&&held.has(controls[a.id][1])))return
+ if(!travel&&!fiesta?.pase&&!alive.some(a=>a.x>1&&held.has(controls[a.id][1])))return
  travel+=d*695
  for(const a of alive){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
  if(travel>=1280)enterEgypt(nextZone(chapter))
@@ -2782,7 +2919,8 @@ function leonInput(k){
  }
  if(leonMode==='finished'){if(k==='Enter')resetLeon();return}
  if(leonMode==='lost'){
-  if(k==='Enter'){score=checkpoint;clear();start();enterEgypt(chapter);leonMode='live'}
+  // HERR-05: al reintentar se conservan las herramientas y los premios cobrados antes de esta zona.
+  if(k==='Enter'){const have=[...tools.have],got=[...tools.got];score=checkpoint;clear();start();Object.assign(tools,{have,got,zone:-1});enterEgypt(chapter);leonMode='live'}
   return
  }
  if(leonMode==='ready'){
@@ -2793,10 +2931,18 @@ function leonInput(k){
   if(k==='KeyC'){resume();return}
   if(k==='Digit2')n=2
   else if(!['Enter','Digit1','KeyZ'].includes(k))return
-  clear();choices=[pick,1-pick];start();enterEgypt(bossRun?bossZones().find(z=>z>=starts[startAt]):starts[startAt]);leonMode='live';return
+  clear();choices=[pick,1-pick];start();enterEgypt(directo||bossRun?directo||bossZones().find(z=>z>=starts[startAt]):starts[startAt]);directo=0;leonMode='live';return
+ }
+ // PROG-03: Esc pausa la transición; Enter, un toque o un golpe la saltean (o la reanudan si está en pausa).
+ if(leonMode==='trans'){
+  if(k==='Escape')pausar(transicion)
+  else if(transicion.pausa){if(k==='Enter')pausar(transicion,false)}
+  else if(['Enter','Space',controls[0][4],controls[1][4]].includes(k))omitir(transicion)
+  return
  }
  if(k==='Escape'){leonMode=leonMode==='pause'?'live':'pause';held.clear();press.clear();return}
  if(leonMode==='pause'&&k!=='Enter')return
+ if(k==='Enter'&&leonMode==='live'&&enEscena(mar)){saltarEscena(mar);return}
  leonMode='live';held.add(k);press.add(k)
 }
 function backdrop(d){
@@ -2818,6 +2964,8 @@ function backdrop(d){
     for(const x of [521,701])c.drawImage(illustration,545,223,25,82,x,223,25,82)
    }
    c.restore()
+   if(i===templeIndex&&luces)dibujarLuces(c,luces,time,focus)
+   if(fiesta&&i===chapter)fiestaFondo(c,fiesta,time,focus)
   }else if(i>=first)panorama(c,i-first,time)
   else if(i>=oliveIndex)judea(c,i-oliveIndex,time)
   else if(i>=plazaIndex)drawPlaza(c,i-plazaIndex)
@@ -2904,6 +3052,7 @@ function plagueOver(){
  c.restore()
 }
 function leonFrame(d){
+ if(leonMode==='trans'){const z=moverTransicion(transicion,d);if(z!=null){enterEgypt(z);leonMode='live'}}
  if(journey){
   document.body.classList.remove('playing')
   if(leonMode!=='pause')journey.elapsed+=d
@@ -2930,26 +3079,26 @@ function leonFrame(d){
   }
   press.clear()
   if(state==='lost')leonMode='lost'
-  if(travel>0&&!bossRun&&leonMode==='live'&&starts.includes(chapter+1)){
+  if(chapter!==3&&travel>0&&!bossRun&&leonMode==='live'&&starts.includes(chapter+1)){
    journey=readTrack(starts.indexOf(chapter+1)-1)
    if(journey){held.clear();press.clear();drawMemory(c,journey,false);return}
   }
  }
  const {nile,foreground,fighter,face,bar,oval,local,path}=art2
- const a=heroes[0],X=b=>640+74*b.x,Y=b=>539+b.z*31
+ const a=heroes[0],X=b=>640+74*b.x,alto=mar?.alto||0,Y=b=>539-alto+b.z*31
  if([...document.images].some(img=>!img.complete)){
   bar(0,0,W,H,ink);txt('CARGANDO EGIPTO…',640,360,34,gold);return
  }
  document.body.classList.toggle('playing',leonMode==='live'&&!duelCard)
  if(leonMode==='ready'){selection();return}
- const view=backdrop(duelCard?0:d)
- if(duelCard){
-  drawDuel(c,duelCard,leonMode==='pause',touchHints||navigator.maxTouchPoints>0)
-  return
- }
+ if(leonMode==='trans'){dibujarTransicion(c,transicion,W,H,txt,touchHints);return}
+ if(duelCard){backdrop(0);drawDuel(c,duelCard,leonMode==='pause',touchHints||navigator.maxTouchPoints>0);return}
+ c.save();if(mar&&!travel)camaraMar(c,mar)
+ const view=backdrop(d)
+ if(mar&&!travel){moshe(c,mar,time);marcasMar(c,mar,Y)}
  if(chapter===2){
   const negativa=crown&&curse<.8&&!hazard&&recoil<=0
-  royal(c,recoil>0||hazard?2:negativa?1:0,640,385+sin(time*4)*3,250)
+  if(!trono)royal(c,recoil>0||hazard?2:negativa?1:0,640,385+sin(time*4)*3,250)
 
   if(ward&&crown){
    c.save();c.globalAlpha=.2+.05*sin(time*5);oval(640,262,142,140,aqua)
@@ -2968,6 +3117,7 @@ function leonFrame(d){
  if(chapter===workshopIndex)drawClock(c,gears,time,X,Y,txt,heroes.map(clockNear).find(v=>v!=null))
  if(corte&&corte.real.hp>0)pisoCorte(c,corte,X,Y,txt)
  drawToolsWorld(c,tools,X,Y,time,touchHints,n===2)
+ if(!travel)fiestaPiso(c,fiesta,X,Y,time)
  if(corte&&horde!==3&&foes.some(e=>e.haman&&e.hp>0))drawSweep(c,time,foes.filter(e=>e.haman&&e.hp>0&&!e.fly&&!e.caught).map(X))
  for(const b of jars)if(!b.broken){oval(X(b),Y(b),46,9,'#42133088');chapter===gateIndex?drawBasket(c,X(b),Y(b)):royal(c,3,X(b),Y(b),104)}
  for(let b of loot){
@@ -2980,7 +3130,7 @@ function leonFrame(d){
   })
  }
  for(const e of foes)if(e.mark&&e.hp>0)(e.mark.plan?prefectMarker:marker)(c,e.mark)
- for(const e of foes)if(e.antiochus&&e.charge&&e.hp>0)antiochusMarker(c,e,X,Y)
+ for(const e of foes)if((e.antiochus||e.leader==='FARAÓN')&&e.charge&&e.hp>0)antiochusMarker(c,e,X,Y)
  for(const e of foes)if(e.leader==='RELOJERO'&&e.actHp&&e.hp>0)clockMarker(c,e,X,Y)
  for(const e of foes)if(e.leader==='INSPECTORA'&&e.actHp&&e.hp>0)inspectorMarker(c,e,X,Y)
  for(const e of foes)if(e.leader==='COLECCIONISTA'&&e.act===2&&e.hp>0&&e.finale==null)clockMarker(c,e,X,Y)
@@ -2999,13 +3149,16 @@ function leonFrame(d){
   const ground=b.y<.05&&!b.fly
   const width=(b.i?85:99)*(1-.13*min(3,b.y))*(b.size||1)
   oval(X(b)-10,Y(b),width,11,ground?'#39163269':'#4a204441')
-  if(ground)oval(X(b),Y(b),width*.86,6,'#2c102b94')
+  if(ground&&!(b.i<4&&fiesta?.sube>.5))oval(X(b),Y(b),width*.86,6,'#2c102b94')
  }
+ if(trono?.fase==='baja')bajada(c,trono.t,(x,y,w)=>oval(x,y,w,11,'#39163288'))
+ if(trono?.fase==='huye'&&!travel)huida(c,trono,X(trono),Y(trono))
  for(const b of cast)drawThreat(c,b,X(b),Y(b))
  for(let b of cast){
   let x=X(b),y=Y(b)-b.y*75
   local(x,y,0,()=>{
    if(b.inv>.1&&b.hp<120&&sin(time*28)>0)c.globalAlpha=.65
+   if(b.i<4&&subiendo(fiesta))c.globalAlpha=1-fiesta.sube
    if(b.caught)return
    c.save()
    if(b.down>time){
@@ -3015,7 +3168,8 @@ function leonFrame(d){
    if(b.captain&&!(b.haman&&!b.revelado))c.scale(1.18,1.18)
    if(b.size)c.scale(b.size,b.size)
    if(b.troop==='eco'&&!b.dead){drawEcho(c,b,time);c.globalAlpha=echoAlpha(b)}
-   if(!(b.i===1?shlomi(c,b,time):b.i?drawGuard(c,b,time):drawBorem(b,time)))fighter(b,time)
+   if(b.leader==='FARAÓN')faraon(c,b,time)
+   else if(!(b.i===1?shlomi(c,b,time):b.i?drawGuard(c,b,time):drawBorem(b,time)))fighter(b,time)
    drawGear(c,b,time)
    if(b.unmaskedAt!=null)drawShards(c,b.dir,time-b.unmaskedAt,b.courtMask)
    c.restore()
@@ -3040,6 +3194,7 @@ function leonFrame(d){
   })
  }
  for(const o of shots)if(!o.gone)drawShot(c,o,X(o),Y(o))
+ if(!travel)fiestaFrente(c,fiesta,X,Y,time,txt,heroes)
  for(const o of dust){
   const k=(time-o.t)/.4
   if(k>=0&&k<1)for(let j=0;j<6;j++){
@@ -3090,7 +3245,7 @@ function leonFrame(d){
   txt(water?'PULSO DEL NILO':'LEÓN DE JUDÁ',clamp(X(a),130,1150),Y(a)-244-offset,36,tone,'center','A',7)
   c.restore()
  }
- for(let b of fx)if(b.impact&&!b.hide)local(640+(b.x-640)*74/80,b.y+57,0,()=>{
+ for(let b of fx)if(b.impact&&!b.hide)local(640+(b.x-640)*74/80,b.y+57-alto,0,()=>{
   c.globalAlpha=min(1,b.t*4)
   impacto(c,b)
   const label=['¡PÁF!','¡TAC!','¡PUM!'][b.kind]
@@ -3098,23 +3253,31 @@ function leonFrame(d){
  })
  c.restore()
  if(chapter===2&&hazard)plagueOver()
- drawToolsOverlay(c,tools,heroes,X,Y,time,1280,720)
+ if(!enEscena(mar))drawToolsOverlay(c,tools,heroes,X,Y,time,1280,720)
+ if(corte)markReal(c,tools,corte.real,X,Y)
  for(const h of heroes)if(h.glass&&h.hp>0)glassMarker(c,h,X,Y)
  for(const e of foes)if(e.leader==='PREFECTO'&&e.act===2&&e.tag!=null&&e.hp>0&&heroes[e.tag]&&heroes[e.tag].hp>0)tagMarker(c,heroes[e.tag],X,Y,time)
  if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt,true)
  if(!chapter&&!travel)foreground()
+ if(mar&&!travel){carro(c,mar,time);regaloMar(c,mar)}
  for(const a of heroes)if(a.grip){
-  drawFlight(c,a.grip,view)
-  txt('OTRA VEZ PARA LANZAR',clamp(X(a)-view,150,1130),Y(a)-245,23,gold,'center','B',5)
+  c.save();c.translate(0,-alto);drawFlight(c,a.grip,view);c.restore()
+  txt(mar&&abs(a.grip.x-mar.x)>PUNTERIA?'PONETE FRENTE AL CARRO':'OTRA VEZ PARA LANZAR',clamp(X(a)-view,150,1130),Y(a)-245,23,gold,'center','B',5)
  }
- for(const e of foes)if(e.fly)drawFlight(c,e,view)
+ for(const e of foes)if(e.fly){
+  // En el mar vuela hacia el carro si está enfrente; si no, sigue derecho.
+  const u=mar?1-e.fly/.68:0,meta=mar?(abs(e.from-mar.x)<=PUNTERIA?mar.x:e.from)*74:0
+  c.save();c.translate(meta*u*u,-alto*(1-u));drawFlight(c,e,view);c.restore()
+ }
  if(heroes.some(b=>b.stun>.17)){
   const edge=c.createLinearGradient(0,0,W,0)
   edge.addColorStop(0,'#ff19369c');edge.addColorStop(.2,'#ff193600')
   edge.addColorStop(.8,'#ff193600');edge.addColorStop(1,'#ff19369c')
   bar(0,0,W,H,edge)
  }
- const label=chapter===2?['¡LIBRES!','OSCURIDAD','LANGOSTAS','GRANIZO'][crown]:places[chapter]
+ c.restore()
+ if(leonMode==='live'&&!travel&&enEscena(mar)){tituloMar(c,mar,txt,touchHints);return}
+ const label=chapter===2?trono?'EL FARAÓN':['¡LIBRES!','OSCURIDAD','LANGOSTAS','GRANIZO'][crown]:places[chapter]
  plaque(421,10,438,76,night,gold)
  txt(label,640,33,28,gold)
  // Shushan still uses the original Egyptian guard poses.
@@ -3124,7 +3287,7 @@ function leonFrame(d){
   txt('POSES EN REVISIÓN',W-108,H-71,14,'#ffdb69','center','B')
   c.restore()
  }
- txt(chapter===2?'FARAÓN    '+crown+' / 3':String(score).padStart(6,'0'),640,67,23,white,'center','B')
+ txt(chapter===2&&!trono?'FARAÓN    '+crown+' / 3':String(score).padStart(6,'0'),640,67,23,white,'center','B')
  for(const a of heroes)local(a.id?872:8,0,0,()=>{
   path('M18 15H394L372 96H18Z',ink,3,gold)
   const portrait=document.getElementById(a.i?'shlomi':'golpe')
@@ -3144,12 +3307,17 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':'AVANZÁ  →'):chapter===3?'CRUZÁ EL MAR  →':chapter===2?hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':luces&&luces.fase!=='listo'||fiesta&&!fiesta.listo?'':'AVANZÁ  →'):chapter===3?mar.fase==='orilla'?'CORRÉ A LA ORILLA  →':mar.fase!=='pelea'?'':mar.ataque?(mar.ataque.plan[mar.ataque.i].tipo==='latigo'?'¡SALTÁ O CAMBIÁ DE FILA!':'¡MOVETE DE COSTADO!'):'LANZÁ GUARDIAS CONTRA EL CARRO  •  C × 2':chapter===2?!crown?'':hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ if(mar&&(mar.fase==='pelea'||mar.fase==='clavado')&&!travel){
+  bar(468,136,344,13,ink)
+  const w=338/mar.max
+  for(let i=0;i<mar.max;i++)bar(471+i*w+1,139,w-3,7,i>=mar.max-mar.golpes?'#493045':i<mar.max/3?red:i<mar.max*2/3?'#ff9d3c':gold)
+ }
  const leader=foes.find(e=>e.leader&&e.hp>0)
  if(leader){
   const action=leader.pause>0?'ACTO '+(leader.act+1)+' / 3':leader.finale!=null?'¡DOS GOLPES!':leader.tired>0?(leader.leader==='RELOJERO'?'¡SIN CUERDA! PEGALE EN LA LLAVE':leader.leader==='INSPECTORA'?'¡SELLO PEGADO! ¡AHORA!':'¡AHORA, EL COMBO!'):leader.stamp?(leader.bag&&leader.bag.t<1?'¡SALÍ DE LA FILA DE LAS VALIJAS!':'¡SALÍ DEL SELLO!'):leader.clk?(leader.clk.kind==='needle'?'¡SALTÁ LA AGUJA!':leader.clk.kind==='rewind'?'¡SALÍ DEL CAMINO!':'¡SALÍ DEL RECUADRO!'):leader.wave?'¡SALTÁ LA ONDA!':leader.mark?(leader.mark.leap?'¡SALÍ DEL RECUADRO!':leader.mark.shadow?'¡SALÍ DE LA SOMBRA!':'¡MOVETE DE COSTADO!'):
-   leader.memory?'BLOQUEA '+leader.memory:leader.phase?'FASE '+leader.phase+' / 3':leader.actHp?'ACTO '+(leader.act+1)+' / 3':''
-  hint=leader.leader+(action?'   ·   '+action:'')
+   leader.leader==='FARAÓN'?(leader.charge?'¡CAMBIÁ DE FILA!':'MANO A MANO'):leader.memory?'BLOQUEA '+leader.memory:leader.phase?'FASE '+leader.phase+' / 3':leader.actHp?'ACTO '+(leader.act+1)+' / 3':''
+  hint=nombre(leader.leader)+(action?'   ·   '+action:'')
   bar(468,136,344,11,ink);bar(471,139,338*leader.hp/leader.total,5,red)
  }
  if(foes.some(e=>e.antiochus&&e.wind>0&&!e.actHp))hint='¡CAMBIÁ DE FILA!'
@@ -3277,7 +3445,7 @@ function selection(){
   if(practice)duelTile(c,i,x)
   else if(img?.naturalWidth)c.drawImage(img,x,596,165,94)
   bar(x,654,165,36,active?gold:'#110e26e8')
-  txt(practice?['FARAÓN','HAMÁN','ANTÍOCO',...erasFinales.map(e=>e.boss)][i]:name,x+82,673,21,active?night:white,'center','B')
+  txt(practice?['FARAÓN','HAMÁN','ANTÍOCO',...erasFinales.map(e=>nombre(e.boss))][i]:name,x+82,673,21,active?night:white,'center','B')
   c.strokeStyle=active?gold:'#70617c';c.lineWidth=active?4:1;c.strokeRect(x,596,165,94)
  })
 }
@@ -3309,7 +3477,7 @@ if(pilot){
   }
   if(journey&&leonMode!=='pause'){finishJourney();return}
   if(journey&&leonMode==='pause'){leonInput('Escape');return}
-  if(leonMode==='live')return
+  if(leonMode==='live'){if(enEscena(mar))saltarEscena(mar);return}
   if(leonMode==='ready'){
    const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
    // Solo cuentan los límites visibles que dibuja selection(): tarjetas y botones
