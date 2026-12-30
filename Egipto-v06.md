@@ -4,15 +4,19 @@ Abrí Leon.html en el navegador o extraelo primero de Jugar-Leon.zip. Es una dem
 
 Elegí a Bórem o Shlomi con las flechas. Enter inicia en solitario y 2 suma al otro rabino en el mismo teclado. En celulares, tocá un retrato y después Jugar solo. El segundo jugador necesita teclado.
 
-| Acción | J1 | J2 |
-|---|---|---|
-| Mover | Flechas | WASD |
-| Combo | Z | F |
-| Salto | X | G |
-| Agarrar y volver a pulsar para lanzar a cámara | C | H |
-| Poder | V | J |
+| Acción | J1 solo | J1 de a dos | J2 |
+|---|---|---|---|
+| Mover | Flechas | Flechas | WASD |
+| Combo | Z | Z | F |
+| Salto | X | X | G |
+| Agarrar y volver a pulsar para lanzar a cámara | C | C | H |
+| Poder | A | V | J |
+| Usar objeto | S | B | K |
+| Cambiar objeto | D | N | L |
 
-Esc pausa, R vuelve al selector y Enter tras perder reinicia la zona. Para esquivar, pulsá dos veces una dirección horizontal.
+Jugando solo, J1 usa flechas y seis botones (Gabriel, 30/12): A, S y D quedan cerca de Z, X y C. De a dos, A, S y D mueven a J2, así que J1 sigue con V, B y N. V, B y N también andan jugando solo.
+
+Enter o Esc pausan, y Enter sigue; R vuelve al selector y Enter tras perder reinicia la zona. Para esquivar, pulsá dos veces una dirección horizontal.
 
 - **v0.3** Los guardias se turnan para atacar. Prestá atención al signo de admiración.
 - **v0.4** Tras despejar el muelle, avanzá a la derecha. Las vasijas del mercado esconden comida y energía.

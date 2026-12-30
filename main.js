@@ -2289,8 +2289,11 @@ else if(state==='pause'){if(ok||esc)show('play');if(k==='KeyQ')menu()}
 else if(esc)menu()
 else if(ok){if(state==='intro'){if(!duel&&step<3)passover(step*3);else start()}else if(state==='lost'){score=checkpoint;intro(step);page=book[step].length-2}else if(step===9)menu();else intro(step+1)}
 }
-onkeydown=e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.code==='F11')return;e.preventDefault();if(!e.repeat)input(e.code)}
-onkeyup=e=>held.delete(e.code)
+// Gabriel (30/12): jugando solo en Leon.html, J1 usa flechas y seis botones: Z X C y A S D (poder, objeto, cambiar).
+// De a dos, A S D mueven a J2, así que J1 sigue con V B N.
+const soloKeys={KeyA:'KeyV',KeyS:'KeyB',KeyD:'KeyN'},keyOf=code=>pilot&&n===1&&leonMode!=='ready'&&soloKeys[code]||code
+onkeydown=e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.code==='F11')return;e.preventDefault();if(!e.repeat)input(keyOf(e.code))}
+onkeyup=e=>held.delete(keyOf(e.code))
 onblur=()=>{if(pilot){if(leonMode==='live')leonInput('Escape');else if(leonMode==='trans')pausar(transicion,true);return}held.clear();press.clear();if(state==='play')show('pause')}
 ui.onclick=e=>{if(['menu','intro','lost','win','pesaj','sea'].includes(state))input('Enter')}
 import {updateMotion} from './movimiento.js'
@@ -2616,7 +2619,7 @@ function breathe(){
  for(const a of heroes)if(a.hp>0&&a.hp<120){a.hp=120;pop(a,'¡RESPIRO!',aqua)}
 }
 function enterEgypt(index){
- transicion=null;corte=trono=mar=null;luces=index===templeIndex?nuevasLuces():null;fiesta=index>=first&&(index-first)%3===2?nuevaFiesta(eraAt(index).boss):null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
+ transicion=null;tools.useKey=n===1?'S':'B / K';corte=trono=mar=null;luces=index===templeIndex?nuevasLuces():null;fiesta=index>=first&&(index-first)%3===2?nuevaFiesta(eraAt(index).boss):null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  if(index>0&&!practice){saveGame();saved=loadGame()}
  for(const a of foes)scene.remove(a.root)
@@ -2903,6 +2906,8 @@ function leonInput(k){
  if(k==='Escape'){leonMode=leonMode==='pause'?'live':'pause';held.clear();press.clear();return}
  if(leonMode==='pause'&&k!=='Enter')return
  if(k==='Enter'&&leonMode==='live'&&enEscena(mar)){saltarEscena(mar);return}
+ // Enter también pausa (Esc sigue andando); en la pausa, Enter continúa.
+ if(k==='Enter'&&leonMode==='live'){leonMode='pause';held.clear();press.clear();return}
  leonMode='live';held.add(k);press.add(k)
 }
 function backdrop(d){
@@ -3285,7 +3290,7 @@ function leonFrame(d){
  if(chapter===2&&crown&&curse<.8&&!hazard&&recoil<=0)txt('¡NO LOS DEJO IR!',640,180,28,gold,'center','A',6)
  if(corte)cartelCorte(c,corte,X,Y,txt,touchHints)
  bar(0,670,1280,50,'#130f25f5')
- txt(n===1?(tools.have.length?'Flechas   Mover     Z   Combo     X   Saltar     C × 2   Lanzar     V   Poder     B   Objeto     N   Cambiar     Esc   Pausa':'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar'):'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
+ txt(n===1?(tools.have.length?'Flechas   Mover     Z   Combo     X   Saltar     C × 2   Lanzar     A   Poder     S   Objeto     D   Cambiar     Enter   Pausa':'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       A   Poder       Enter   Pausa       R   Reiniciar'):'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Enter   Pausa',640,695,22,white,'center','B')
  if(leonMode!=='live'){
   const end=leonMode==='finished',lost=leonMode==='lost'
   bar(0,0,W,H,'#09061cb8')

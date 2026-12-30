@@ -1,6 +1,7 @@
 // HERR-01 · Herramientas para resolver partes de la pantalla (ver HERRAMIENTAS.md).
 // El sistema está listo; el contenido de cada zona se carga en LAYOUT.
-// Teclas: J1 B usa y N cambia; J2 K usa y L cambia. En táctil, el botón «Objeto».
+// Teclas: J1 B usa y N cambia; J2 K usa y L cambia. Jugando solo, J1 usa con S y cambia con D.
+// En táctil, los botones «Objeto» y «Cambiar». T.useKey es la letra que se muestra en pantalla.
 const {abs,min,max,sin,cos,PI,hypot}=Math
 
 export const TOOLS={
@@ -152,7 +153,7 @@ export function updateTools(T,d,env){
   if(h.hp<=0)continue
   for(const p of T.points)if(p.kind==='regalo'&&!p.done&&abs(h.x-p.x)<1&&abs(h.z-p.z)<.9){
    p.done=true;give(T,p.tool);T.sel[id]=T.have.indexOf(p.tool)
-   env.notice('¡CONSEGUISTE '+(p.tool==='lentes'?'LOS ':'LA ')+TOOLS[p.tool].name+'!');env.say(TOOLS[p.tool].hint,4)
+   env.notice('¡CONSEGUISTE '+(p.tool==='lentes'?'LOS ':'LA ')+TOOLS[p.tool].name+'!');env.say(TOOLS[p.tool].hint.replace('(B)','('+(T.useKey||'B')+')'),4)
    env.sound(659,.5,.15,'triangle',988)
   }
   const smoke=inSmoke(T,h)
@@ -202,7 +203,7 @@ export function drawToolsWorld(c,T,X,Y,time){
    c.fillStyle='#ffc547';c.globalAlpha=.6+.4*sin(time*5);c.beginPath();c.arc(0,0,5,0,7);c.fill()
    c.restore()
   }else if(p.kind==='oculto'&&p.look==='grieta'){
-   if(p.done||p.show>0)grieta(c,p,x,y,time)
+   if(p.done||p.show>0)grieta(c,p,x,y,time,T.useKey||'B')
   }else if(p.kind==='oculto'&&!p.done&&p.show>0){
    c.save();c.globalAlpha=p.show
    // Una puerta en arco, marcada en rojo como la ven los lentes.
@@ -210,14 +211,14 @@ export function drawToolsWorld(c,T,X,Y,time){
    c.fillStyle='#ff3a4f40';c.strokeStyle='#ff4d5e';c.lineWidth=6;c.setLineDash([14,8])
    c.beginPath();c.moveTo(x-70,y);c.lineTo(x-70,y-200);c.arc(x,y-200,70,PI,0);c.lineTo(x+70,y);c.closePath();c.fill();c.stroke()
    c.setLineDash([]);c.shadowBlur=0;c.fillStyle='#ffd0d6';c.font='bold 22px sans-serif';c.textAlign='center'
-   c.fillText('B',x,y-226)
+   c.fillText(T.useKey||'B',x,y-226)
    c.restore()
   }
  }
 }
 // Muro rajado del mercado, adaptado del visor de ChatGPT: con los lentes se ven las grietas;
 // abierto, queda el hueco con el casete y una lluvia de cascotes.
-function grieta(c,p,x,y,time){
+function grieta(c,p,x,y,time,key='B'){
  if(p.done&&p.open==null)p.open=time
  c.save();c.globalAlpha=1;c.translate(x,y-150);c.lineJoin='round';c.lineWidth=4;c.strokeStyle='#fff6aa';c.shadowColor='#ff3400';c.shadowBlur=10
  if(p.done){
@@ -236,7 +237,7 @@ function grieta(c,p,x,y,time){
   c.globalAlpha=p.show
   c.stroke(new Path2D('M-76 -20L-55 0L-44 -9L-18 4M-55 0L-62 21M17 0L40 15L56 -6L74 0M40 15L42 25'))
   c.beginPath();c.arc(0,0,23+3*sin(time*7),0,7);c.stroke()
-  c.shadowBlur=0;c.fillStyle='#ffd0d6';c.font='bold 22px sans-serif';c.textAlign='center';c.fillText('B',0,-40)
+  c.shadowBlur=0;c.fillStyle='#ffd0d6';c.font='bold 22px sans-serif';c.textAlign='center';c.fillText(key,0,-40)
  }
  c.restore()
 }
