@@ -3400,7 +3400,7 @@ if(pilot){
   if(readStart())resetLeon()
  })
  resetLeon()
- mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip,()=>tools.have.length>0)
+ mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip,()=>tools.have.length)
  ui.onclick=e=>{
   if(leonMode==='live'){if(enEscena(mar))saltarEscena(mar);return}
   if(leonMode==='ready'){

@@ -134,3 +134,7 @@ El sistema no cambia a ningún jefe. Quedan como ideas:
 ## Pausa, reintento y J2 (HERR-05)
 
 En pausa los lentes no se gastan, el humo no lastima y las teclas de herramienta no hacen nada. Al perder y reintentar una zona se conservan las herramientas y los premios cobrados antes; los lentes y el pañuelo arrancan apagados y el premio de esa zona vuelve a estar. Prueba: `node evidencia/2026-12-29/HERR-05/pausa-j2.cjs <página de prueba>`.
+
+## Pantalla táctil (HERR-06)
+
+«Objeto» (B) aparece con la primera herramienta y «Cambiar» (N) con la segunda. Prueba: `node evidencia/2026-12-30/HERR-06/tactil-zonas.cjs <página de prueba>`.

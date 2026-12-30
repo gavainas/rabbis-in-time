@@ -1,4 +1,5 @@
-export function mandos(ui,input,held,keys,getMode,hasGrip,hasTool=()=>true){
+// toolCount: cuántas herramientas tiene J1 (vale también un booleano, como antes).
+export function mandos(ui,input,held,keys,getMode,hasGrip,toolCount=()=>1){
  const css=document.createElement('style')
  css.textContent=`
  body{touch-action:none;user-select:none;-webkit-user-select:none;margin:0}
@@ -22,14 +23,15 @@ export function mandos(ui,input,held,keys,getMode,hasGrip,hasTool=()=>true){
  const pad=document.createElement('div');pad.id='pad'
  document.body.append(pad)
  const [l,r,u,d,z,x,g,v]=keys
- for(const group of [[['▲',u],['◀',l],['▼',d],['▶',r]],[['Saltar',x],['Agarrar',g],['Pausa','Escape'],['Golpe',z],['Poder',v],['Reiniciar','KeyR'],['Objeto','KeyB']]]){
+ for(const group of [[['▲',u],['◀',l],['▼',d],['▶',r]],[['Saltar',x],['Agarrar',g],['Pausa','Escape'],['Golpe',z],['Poder',v],['Reiniciar','KeyR'],['Objeto','KeyB'],['Cambiar','KeyN']]]){
   const section=document.createElement('section');pad.append(section)
   for(const [label,key] of group){
    const btn=document.createElement('button')
    btn.textContent=label;section.append(btn)
    // HERR-01: «Objeto» aparece recién cuando el jugador tiene una herramienta.
-   if(key==='KeyB'){
-    const refresh=()=>{const show=hasTool();if(btn.hidden===show)btn.hidden=!show;requestAnimationFrame(refresh)}
+   // HERR-06: «Cambiar» (la N del teclado), recién cuando tiene dos o más.
+   if(key==='KeyB'||key==='KeyN'){
+    const refresh=()=>{const show=Number(toolCount())>(key==='KeyN'?1:0);if(btn.hidden===show)btn.hidden=!show;requestAnimationFrame(refresh)}
     refresh()
    }
    if(key===g){
