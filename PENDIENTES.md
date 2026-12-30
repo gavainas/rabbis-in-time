@@ -205,3 +205,4 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 
 ## Diálogos independientes del guion
 - [ ] [en curso: Codex, arte/DIA-01] **DIA-01 · Conversaciones con retratos.** Motor y prueba en León con caras existentes. Evitar duplicar en TR-01. Después, dos retratos neutros y expresiones. Integración de escenas en espera de historia.
+- DIA-01 · [Implementación y pruebas de diálogos y poderes](DIALOGOS.md) en el PR #52. Sin integrar.
