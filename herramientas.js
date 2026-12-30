@@ -152,7 +152,7 @@ export function updateTools(T,d,env){
   if(h.hp<=0)continue
   for(const p of T.points)if(p.kind==='regalo'&&!p.done&&abs(h.x-p.x)<1&&abs(h.z-p.z)<.9){
    p.done=true;give(T,p.tool);T.sel[id]=T.have.indexOf(p.tool)
-   env.notice('¡CONSEGUISTE '+(p.tool==='lentes'?'LOS ':'LA ')+TOOLS[p.tool].name+'!');env.say(TOOLS[p.tool].hint,4)
+   env.notice('¡CONSEGUISTE '+(p.tool==='lentes'?'LOS ':p.tool==='panuelo'?'EL ':'LA ')+TOOLS[p.tool].name+'!');env.say(TOOLS[p.tool].hint,4)
    env.sound(659,.5,.15,'triangle',988)
   }
   const smoke=inSmoke(T,h)
@@ -171,46 +171,62 @@ export function updateTools(T,d,env){
 }
 
 // Dibujo en el piso (antes de los personajes).
-export function drawToolsWorld(c,T,X,Y,time){
+const quiet=matchMedia('(prefers-reduced-motion: reduce)')
+export function drawToolsWorld(c,T,X,Y,time,touch=false,duo=false){
+ if(quiet.matches)time=.39
  for(const p of T.points){
   const x=X(p),y=Y(p)
   if(p.kind==='humo'){
    const w=p.w*74,dd=p.d*31
    c.save()
-   c.globalAlpha=.28;c.fillStyle='#5b5468';c.beginPath();c.ellipse(x,y,w/2,dd/2,0,0,7);c.fill()
-   for(let i=0;i<22;i++){
-    const u=(i*.37+time*.16)%1,px=x+(((i*53)%100)/100-.5)*w,py=y+(((i*29)%100)/100-.5)*dd-u*170
-    c.globalAlpha=.55*(1-u)
-    c.fillStyle=i%3?'#6f6a80':'#a7a2b6';c.beginPath();c.ellipse(px,py,40+26*u,26+16*u,0,0,7);c.fill()
+   const img=document.getElementById('umbral')
+   // Sombra difusa. Las cuatro esquinas delimitan el daño sin tapar las baldosas.
+   const g=c.createRadialGradient(x,y,0,x,y,w*.68)
+   g.addColorStop(0,'#24122cac');g.addColorStop(1,'#24122c00')
+   c.fillStyle=g;c.fillRect(x-w*.7,y-dd*.7,w*1.4,dd*1.4)
+   for(const dx of [-1,1])for(const dy of [-1,1]){
+    c.save();c.translate(x+dx*w/2,y+dy*dd/2);c.scale(-dx,-dy)
+    const corner=new Path2D('M0 21V0H23L6 6Z')
+    c.strokeStyle='#310e25';c.lineWidth=3;c.stroke(corner);c.fillStyle='#ffd17d';c.fill(corner)
+    c.restore()
    }
-   c.globalAlpha=.5;c.strokeStyle='#d6d2e4';c.lineWidth=3;c.setLineDash([12,9]);c.strokeRect(x-w/2,y-dd/2,w,dd)
+   for(let i=0;i<3;i++){
+    const u=(time*.46+i/3)%1
+    c.globalAlpha=.8*sin(PI*u)
+    const width=w*(.77+.33*u)
+    c.drawImage(img,355,0,413,512,x-width/2+12*sin(i+time),y+dd*.4-width*1.24-u*72,width,width*1.24)
+   }
    c.restore()
   }else if(p.kind==='regalo'&&!p.done){
    const bob=6*sin(time*4+p.x)
    c.save();c.translate(x,y-58+bob)
-   c.fillStyle='#39163259';c.beginPath();c.ellipse(0,58-bob,26,7,0,0,7);c.fill()
-   c.fillStyle='#1c1126';c.beginPath();c.arc(0,0,27,0,7);c.fill()
-   c.strokeStyle='#ffc547';c.lineWidth=4;c.beginPath();c.arc(0,0,27,0,7);c.stroke()
-   icon(c,p.tool,0,0,1);c.restore()
+   c.fillStyle='#25132988';c.beginPath();c.ellipse(0,58-bob,34,8,0,0,7);c.fill()
+   const halo=c.createRadialGradient(0,0,20,0,0,61)
+   halo.addColorStop(0,'#fff7acc4');halo.addColorStop(1,'#ffc24e00')
+   c.fillStyle=halo;c.fillRect(-62,-62,124,124)
+   icon(c,p.tool,0,0,1.6)
+   for(let j=0;j<3;j++){
+    const f=(time*.72+.36*j)%1
+    c.save();c.translate(40*cos(j*3+p.x),39-f*91)
+    const s=sin(f*PI)*7;c.scale(s,s);c.fillStyle='#fffad7'
+    c.fill(new Path2D('M0 -1L.21 -.23 1 0 .21 .23 0 1 -.21 .23 -1 0 -.21 -.23Z'));c.restore()
+   }
+   c.restore()
   }else if(p.kind==='gancho'&&!p.done){
    c.save();c.translate(x,y-190)
-   // Viga de madera con un aro colgando.
-   c.fillStyle='#1c1126';c.fillRect(-46,-44,92,16);c.fillStyle='#8d5630';c.fillRect(-43,-41,86,10)
-   c.strokeStyle='#d9a25a';c.lineWidth=3;c.beginPath();c.moveTo(0,-30);c.lineTo(0,-17);c.stroke()
-   c.strokeStyle='#1c1126';c.lineWidth=9;c.beginPath();c.arc(0,0,18,PI*.1,PI*1.9);c.stroke()
-   c.strokeStyle='#d9a25a';c.lineWidth=5;c.beginPath();c.arc(0,0,18,PI*.1,PI*1.9);c.stroke()
-   c.fillStyle='#ffc547';c.globalAlpha=.6+.4*sin(time*5);c.beginPath();c.arc(0,0,5,0,7);c.fill()
+   c.drawImage(document.getElementById('objetos'),384,384,384,384,-63,-79,126,117)
+   c.fillStyle='#ffe989';c.globalAlpha=.6+.4*sin(time*5);c.beginPath();c.arc(0,0,5,0,7);c.fill()
    c.restore()
   }else if(p.kind==='oculto'&&p.look==='grieta'){
    if(p.done||p.show>0)grieta(c,p,x,y,time)
   }else if(p.kind==='oculto'&&!p.done&&p.show>0){
    c.save();c.globalAlpha=p.show
-   // Una puerta en arco, marcada en rojo como la ven los lentes.
    c.shadowColor='#ff4d5e';c.shadowBlur=18
-   c.fillStyle='#ff3a4f40';c.strokeStyle='#ff4d5e';c.lineWidth=6;c.setLineDash([14,8])
-   c.beginPath();c.moveTo(x-70,y);c.lineTo(x-70,y-200);c.arc(x,y-200,70,PI,0);c.lineTo(x+70,y);c.closePath();c.fill();c.stroke()
-   c.setLineDash([]);c.shadowBlur=0;c.fillStyle='#ffd0d6';c.font='bold 22px sans-serif';c.textAlign='center'
-   c.fillText('B',x,y-226)
+   c.drawImage(document.getElementById('umbral'),0,0,350,512,x-94,y-263,188,275)
+   c.shadowBlur=0;c.fillStyle='#fffadc';c.font='24px A';c.textAlign='center'
+   c.strokeStyle='#400c25';c.lineWidth=5
+   const action=touch?'OBJETO':duo?'B / K':'B'
+   c.strokeText(action,x,y-125);c.fillText(action,x,y-125)
    c.restore()
   }
  }
@@ -255,7 +271,8 @@ export function drawToolsOverlay(c,T,heroes,X,Y,time,W,H){
  for(const r of T.rope){
   const u=min(1,r.t/(r.len*.5)),hx=X(r.from),hy=Y(r.from)-120,tx=X(r),ty=Y(r)-(r.foe?110:190)
   c.save();c.strokeStyle='#1c1126';c.lineWidth=7;c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo((hx+tx)/2,(hy+ty)/2+30*(1-u),hx+(tx-hx)*u,hy+(ty-hy)*u);c.stroke()
-  c.strokeStyle='#d9a25a';c.lineWidth=4;c.stroke();c.restore()
+  c.strokeStyle='#ab5727';c.lineWidth=5;c.stroke()
+  c.setLineDash([3,4]);c.strokeStyle='#ffda79';c.lineWidth=4;c.stroke();c.restore()
  }
  if(lensOn(T)){
   // Filtro del visor de ChatGPT: un velo rojo en toda la pantalla y bordes más oscuros.
@@ -280,20 +297,8 @@ export function drawToolsOverlay(c,T,heroes,X,Y,time,W,H){
  c.restore()
 }
 export function icon(c,id,x,y,s){
- c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';c.lineJoin='round'
- if(id==='soga'){
-  c.strokeStyle='#1c1126';c.lineWidth=7;c.beginPath();c.arc(-3,2,11,0,7);c.stroke()
-  c.strokeStyle='#d9a25a';c.lineWidth=4;c.beginPath();c.arc(-3,2,11,0,7);c.stroke()
-  c.beginPath();c.moveTo(6,-6);c.lineTo(15,-15);c.stroke()
-  c.strokeStyle='#dfe6ee';c.lineWidth=3;c.beginPath();c.arc(15,-11,4,PI*1.2,PI*.3);c.stroke()
- }else if(id==='lentes'){
-  c.fillStyle='#ff4d5e';c.strokeStyle='#1c1126';c.lineWidth=3
-  for(const sx of [-9,9]){c.beginPath();c.ellipse(sx,0,8,6,0,0,7);c.fill();c.stroke()}
-  c.beginPath();c.moveTo(-2,-1);c.lineTo(2,-1);c.stroke()
- }else{
-  c.fillStyle='#8fe3ff';c.strokeStyle='#1c1126';c.lineWidth=3
-  c.beginPath();c.moveTo(-15,-6);c.quadraticCurveTo(0,-11,15,-6);c.lineTo(11,8);c.quadraticCurveTo(0,13,-11,8);c.closePath();c.fill();c.stroke()
-  c.beginPath();c.moveTo(-9,1);c.lineTo(9,1);c.stroke()
- }
- c.restore()
+ const img=document.getElementById('objetos'),idx=ORDER.indexOf(id)
+ if(!img?.naturalWidth||idx<0)return
+ const side=s*52
+ c.drawImage(img,(idx%2)*384,idx===2?384:0,384,384,x-side/2,y-side/2,side,side)
 }

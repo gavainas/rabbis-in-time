@@ -37,6 +37,7 @@ const read=f=>fs.readFileSync(f,'utf8')
    case 'oscuridad':enterEgypt(2);crown=1;ward=2;curse=0;break
    case 'caer':hazard.t=.001;break
   }
+  if(duelCard)leonInput("Enter")
   return {chapter,practice,bossRun,leonMode,hp:heroes.map(a=>a.hp),ward,hazard,stun:foes[0]?.stun,
    p:corte&&{dobles:foes.filter(e=>e.double&&e.hp>0).length,ruido:corte.sonaron.size,
     mareo:corte.mareo,dados:corte.dados,x:corte.real.x,dest:corte.cruce?.[1].x}}

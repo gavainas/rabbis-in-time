@@ -6,6 +6,8 @@
 
 La campaña se juega **de punta a punta en 22 zonas y siete épocas**, del Muelle del Nilo al Lado B. Shushán mantiene el aviso de poses provisorias. De Judea a La Grieta hay diseños articulados en revisión. Ver [toda la campaña y estado del arte](#campana). La tabla de abajo detalla Egipto; elegí una fila para abrir su checklist.
 
+- [ ] **TR-01 · 28/12/2026 · dc98228.** [Historia y seis viajes](DIRECCION-ARTE.md) en borrador. Cruces 04–05, 07–08, 10–11, 13–14, 16–17, 19–20 y epílogo de la zona 22. Historia se abre con 8 desde el selector.
+
 | Zona | Qué hay que hacer | Ya está en la demo | Falta revisar |
 |---|---|---|---|
 | [Inicio y controles](#inicio) | Elegir personaje y modo | Bórem, Shlomi, individual y cooperativo local | Bordes inclinados de los botones y aviso de victoria táctil |
@@ -153,3 +155,9 @@ Estos diez tramos pertenecen a `Rabbis.html`. La columna de la derecha permite c
 | 10 · La grieta | Vencer las tres fases del Coleccionista | [Tres zonas y jefe](EPOCAS.md) |
 
 [Manual de la campaña](Manual.md) · [Guion](Guion.md) · [Volver al índice](#indice)
+
+## Sprint aislado del 28/12
+
+[Comparación por época y estado pendiente](DIRECCION-ARTE.md#relevo-del-2912--pr-38-en-borrador). El orden y el guion de esta rama son experimentales.
+
+[TR-01 · Siete entradas y combate en práctica, 30/12](evidencia/tr01/duelos/relevo30.jpg)

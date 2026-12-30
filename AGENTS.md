@@ -10,6 +10,8 @@
 - En la campaña original de Rabbis.html, los cuatro protagonistas son rabinos de Jabad con ropa negra, camisa blanca, kipá, peies y tzitzit. Diferencialos por silueta, barba y movimiento. Usá recursos originales o con derechos documentados.
 - Para Egipto, evaluá primero apoyo de pies, impacto y recuperación del combo, agarre contra el faraón y legibilidad de las plagas y el cruce del mar.
 
+- Para cualquier cambio visual, aplicá [DIRECCION-ARTE.md](DIRECCION-ARTE.md). Corregí lo que desentone en juego y reuní el lote para una sola aprobación artística.
+
 ## Dirección de producción permanente
 
 - Al entrar, leé [PRODUCCION.md](PRODUCCION.md) y [PENDIENTES.md](PENDIENTES.md). Aplicá estas reglas a Codex, Claude, agentes Cloud y tareas programadas. Una instrucción específica del usuario tiene prioridad.

@@ -11,6 +11,9 @@ Lista compartida entre la tarea nocturna de Claude y el trabajo diurno (a mano o
 - Al terminar, la tarea pasa a `- [x]` con el enlace al PR y una nota breve. Si queda a medias, sigue en `- [ ]` con una nota `Avance:` al final.
 - Podés agregar, borrar o reescribir tareas cuando quieras. Cuanto más concreta sea la tarea, mejor sale.
 
+## Prioridad actual · Contenido y personajes
+- [ ] [en curso: sprint de arte ChatGPT] **TR-01 · El lado B.** Ocho escenas en rama de trabajo. Ver [dirección, inventario y pruebas](DIRECCION-ARTE.md). Una aprobación para el conjunto. No duplicar las transiciones.
+
 ## Cola de producción por orden de ejecución
 
 [Dirección, proveedores y criterios de cierre](PRODUCCION.md) · [Enemigos](ENEMIGOS.md) · [Jefes](JEFES.md) · [Niveles](NIVELES.md)
@@ -198,3 +201,5 @@ Leé [el plan diario](PLAN-DIARIO.md) antes de elegir. La demo ilustrada se gene
 - [x] **FX-01 · Ondas de poder.** Rayos dorados para Bórem y olas turquesas para Shlomi, sin cambiar daño ni alcance. [Captura cooperativa](evidencia/fx/poderes.jpg). Verificar con `node prueba-poderes.cjs RUTA_DIST`.
 
 - [x] **FX-02 · Impactos de puños y patadas.** El destello sigue al golpe de cada jugador. Dorado para Bórem y turquesa para Shlomi. Se conservan daño, alcance y tiempos. Prueba cooperativa con J2 mediante `node prueba-impactos.cjs RUTA_DIST`. [Puño](evidencia/fx/jab.jpg) · [Cruzado](evidencia/fx/cruzado.jpg) · [Patada](evidencia/fx/patada.jpg).
+
+TR-01 · 30/12 · Rama de sprint conciliada con 960b3ad. Campaña 1J y 2J verificada. Lote parcial, ver DIRECCION-ARTE.md.

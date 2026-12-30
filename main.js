@@ -1,3 +1,4 @@
+import {sequence,memory as readTrack,drawMemory,duration as memoryDuration} from './viajes.js'
 import {mandos} from './mandos.js'
 const cover = new Image()
 if(!document.body.hasAttribute('data-leon'))cover.src = 'https://media.app.layer.ai/workspaces/2a6cfe75-4044-47e3-9b36-de1476f3216d/files/d584a3c6-e818-4a08-a8a1-d0ee5c4ca226/square_full_bleed_premium_hand_inked_arcade_game_cover_illustration-2026-12-14-185706.png'
@@ -2605,7 +2606,15 @@ function readStart(){
 }
 readStart()
 const places=['MUELLE DEL NILO','EL MERCADO','EL FARAÓN','MAR ROJO',...districts,'LOS OLIVOS','LA VENTANA','ATRIO DE JUDEA',...erasFinales.flatMap(e=>e.areas)]
+import {aire,reflejo} from './ambiente.js'
+import {entrance,tile as duelTile,drawDuel,seconds as duelSeconds} from './duelos.js'
+let journey=null,duelCard=null
+function introduce(i){
+ duelCard=entrance(i)
+ if(duelCard){cue=0;held.clear();press.clear()}
+}
 function resetLeon(){
+ duelCard=journey=null
  clear();n=1;choices=[0,1];duel=false;score=step=wave=scroll=0
  burst=[];chief=null;leonMode='ready';start()
  art2=illustrate(c);drawBorem=createBorem(c);gl.domElement.hidden=true
@@ -2616,6 +2625,7 @@ function breathe(){
  for(const a of heroes)if(a.hp>0&&a.hp<120){a.hp=120;pop(a,'¡RESPIRO!',aqua)}
 }
 function enterEgypt(index){
+ duelCard=journey=null
  transicion=null;corte=trono=mar=null;luces=index===templeIndex?nuevasLuces():null;fiesta=index>=first&&(index-first)%3===2?nuevaFiesta(eraAt(index).boss):null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  if(index>0&&!practice){saveGame();saved=loadGame()}
@@ -2652,6 +2662,7 @@ function enterEgypt(index){
  toolsZone(tools,index,toolDemo&&index===0)
  // Sala de prueba de herramientas: sin guardias en el muelle.
  if(toolDemo&&index===0){for(const e of foes){e.hp=0;e.dead=.001};horde=wavesHere();say('Sala de herramientas: juntá la soga, los lentes y el pañuelo',4)}
+ if(index===2||index===courtIndex)introduce(index===2?0:1)
  // Solo jefes: la primera oleada no cuenta, el jefe llega enseguida.
  if(bossRun&&index!==courtIndex&&index!==2&&wavesHere()>1)for(const e of foes){e.hp=0;e.dead=.001}
 }
@@ -2675,6 +2686,7 @@ function reinforce(){
   if(chapter===courtIndex)notice=horde===2?'SUERTES   ·   MIRÁ EL PISO':'AMANECER   ·   BUSCÁ LA SOMBRA'
   else if(horde===2)notice='¡DOBLES ENMASCARADOS!'
  }
+ if(last&&chapter>=templeIndex&&bossZones().includes(chapter))introduce(starts.findLastIndex(zone=>zone<=chapter))
  breathe()
  enlistTroops()
  sound(last?131:196,.6,.16,'sawtooth',last?98:262)
@@ -2837,7 +2849,7 @@ function advanceEgypt(d){
  if(fiesta&&!fiesta.listo)return
  if(practice){practiceWin();return}
  if(chapter===finalZone){
-  cue=0;score+=1500;leonMode='finished';forgetGame();saved=null;sound(392,.8,.19,'triangle',784)
+  cue=0;score+=1500;leonMode='finished';journey=readTrack(7);forgetGame();saved=null;sound(392,.8,.19,'triangle',784)
   return
  }
  if(chapter===plazaIndex&&!travel){
@@ -2875,9 +2887,36 @@ function advanceEgypt(d){
  for(const a of alive){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
  if(travel>=1280)enterEgypt(nextZone(chapter))
 }
+function gallery(index){
+ journey=readTrack(sequence[index])
+ if(journey)journey.gallery=true
+}
+function finishJourney(){
+ if(journey.gallery){gallery(sequence.indexOf(journey.track)+1);return}
+ if(leonMode==='finished'){journey=null;return}
+ const destination=chapter+1
+ held.clear();press.clear()
+ enterEgypt(destination)
+}
 function leonInput(k){
  if([...document.images].some(img=>!img.complete))return
  if(k==='KeyR'){resetLeon();return}
+ if(duelCard){
+  if(k==='Escape'||leonMode==='pause'&&k==='Enter')leonMode=leonMode==='pause'?'live':'pause'
+  else if(leonMode==='live'&&['Enter','Space','KeyZ','KeyF'].includes(k))duelCard=null
+  return
+ }
+ if(journey&&journey.gallery){
+  if(k==='Escape')journey=null
+  else if(k==='ArrowLeft')gallery(Math.max(0,sequence.indexOf(journey.track)-1))
+  else if(['Enter','ArrowRight','Space','KeyZ'].includes(k))finishJourney()
+  return
+ }
+ if(journey&&leonMode==='finished'){if(k==='Enter')finishJourney();return}
+ if(journey&&leonMode==='live'&&k!=='Escape'){
+  if(k==='Enter'||k==='KeyZ'||k==='KeyF')finishJourney()
+  return
+ }
  if(leonMode==='finished'){if(k==='Enter')resetLeon();return}
  if(leonMode==='lost'){
   // HERR-05: al reintentar se conservan las herramientas y los premios cobrados antes de esta zona.
@@ -2885,6 +2924,7 @@ function leonInput(k){
   return
  }
  if(leonMode==='ready'){
+  if(k==='Digit8'){gallery(0);return}
   if(k==='ArrowLeft'||k==='ArrowRight'){pick=1-pick;return}
   if(k==='Digit5'){startAt=(startAt+1)%starts.length;return}
   if(k==='Digit6'||k==='Digit7'){toggleMode(k==='Digit7');return}
@@ -2958,6 +2998,7 @@ function backdrop(d){
     }
    }
   }
+  aire(c,i,time)
   c.restore()
  }
  paint(chapter,-travel)
@@ -3012,7 +3053,17 @@ function plagueOver(){
 }
 function leonFrame(d){
  if(leonMode==='trans'){const z=moverTransicion(transicion,d);if(z!=null){enterEgypt(z);leonMode='live'}}
- if(leonMode==='live'){
+ if(journey){
+  document.body.classList.remove('playing')
+  if(leonMode!=='pause')journey.elapsed+=d
+  if(!journey.gallery&&journey.elapsed>=memoryDuration){
+   finishJourney()
+   if(journey){drawMemory(c,journey,false);return}
+  }
+  else{drawMemory(c,journey,leonMode==='pause');return}
+ }
+ if(duelCard&&leonMode==='live'&&(duelCard.t+=d)>=duelSeconds)duelCard=null
+ if(leonMode==='live'&&!duelCard){
   time+=d;age+=d;music()
   // JF-06: cámara lenta en el remate del Coleccionista.
   if(slowmo>0){slowmo-=d;d*=.35}
@@ -3028,15 +3079,20 @@ function leonFrame(d){
   }
   press.clear()
   if(state==='lost')leonMode='lost'
+  if(chapter!==3&&travel>0&&!bossRun&&leonMode==='live'&&starts.includes(chapter+1)){
+   journey=readTrack(starts.indexOf(chapter+1)-1)
+   if(journey){held.clear();press.clear();drawMemory(c,journey,false);return}
+  }
  }
  const {nile,foreground,fighter,face,bar,oval,local,path}=art2
  const a=heroes[0],X=b=>640+74*b.x,alto=mar?.alto||0,Y=b=>539-alto+b.z*31
  if([...document.images].some(img=>!img.complete)){
   bar(0,0,W,H,ink);txt('CARGANDO EGIPTO…',640,360,34,gold);return
  }
- document.body.classList.toggle('playing',leonMode==='live')
+ document.body.classList.toggle('playing',leonMode==='live'&&!duelCard)
  if(leonMode==='ready'){selection();return}
  if(leonMode==='trans'){dibujarTransicion(c,transicion,W,H,txt,touchHints);return}
+ if(duelCard){backdrop(0);drawDuel(c,duelCard,leonMode==='pause',touchHints||navigator.maxTouchPoints>0);return}
  c.save();if(mar&&!travel)camaraMar(c,mar)
  const view=backdrop(d)
  if(mar&&!travel){moshe(c,mar,time);marcasMar(c,mar,Y)}
@@ -3060,7 +3116,7 @@ function leonFrame(d){
  if(chapter===1)drawCarts(c,carts,time,X,Y,txt,heroes.map(cartNear).find(v=>v!=null))
  if(chapter===workshopIndex)drawClock(c,gears,time,X,Y,txt,heroes.map(clockNear).find(v=>v!=null))
  if(corte&&corte.real.hp>0)pisoCorte(c,corte,X,Y,txt)
- drawToolsWorld(c,tools,X,Y,time)
+ drawToolsWorld(c,tools,X,Y,time,touchHints,n===2)
  if(!travel)fiestaPiso(c,fiesta,X,Y,time)
  if(corte&&horde!==3&&foes.some(e=>e.haman&&e.hp>0))drawSweep(c,time,foes.filter(e=>e.haman&&e.hp>0&&!e.fly&&!e.caught).map(X))
  for(const b of jars)if(!b.broken){oval(X(b),Y(b),46,9,'#42133088');chapter===gateIndex?drawBasket(c,X(b),Y(b)):royal(c,3,X(b),Y(b),104)}
@@ -3085,6 +3141,10 @@ function leonFrame(d){
   bar(x,y+23,e.dir*373,3,gold)
  }
  const cast=[...heroes.filter(b=>b.hp>0),...foes.filter(e=>!e.fly&&e.dead!==.001)].sort((u,v)=>u.z-v.z)
+ if(chapter>=4&&chapter<=6||chapter>=16&&chapter<=18){
+  for(const b of heroes)if(b.hp>0&&!(b.down>time)&&!b.roll)
+   reflejo(c,b,X(b),Y(b),()=>b.i?shlomi(c,b,time):drawBorem(b,time))
+ }
  for(let b of cast){
   const ground=b.y<.05&&!b.fly
   const width=(b.i?85:99)*(1-.13*min(3,b.y))*(b.size||1)
@@ -3221,10 +3281,10 @@ function leonFrame(d){
  plaque(421,10,438,76,night,gold)
  txt(label,640,33,28,gold)
  // Shushan still uses the original Egyptian guard poses.
- if(chapter>=plazaIndex&&chapter<=courtIndex&&!travel){
+ if(chapter>=plazaIndex&&chapter<=courtIndex&&!travel&&leonMode==='pause'){
   c.save();c.globalAlpha=.85
   bar(W-201,H-84,187,26,'#0b0e29c0')
-  txt('ENEMIGOS PROVISORIOS',W-108,H-71,14,'#ffdb69','center','B')
+  txt('POSES EN REVISIÓN',W-108,H-71,14,'#ffdb69','center','B')
   c.restore()
  }
  txt(chapter===2&&!trono?'FARAÓN    '+crown+' / 3':String(score).padStart(6,'0'),640,67,23,white,'center','B')
@@ -3273,8 +3333,9 @@ function leonFrame(d){
  if(hint)txt(hint,640,115,25,white,'center','B',6)
  // say() tips: until now the illustrated edition never drew them.
  if(ttl>0&&leonMode==='live'){
-  c.font='700 25px B';const w=c.measureText(msg).width+44
-  bar(640-w/2,628,w,38,'#151129e8');bar(640-w/2,628,w,3,aqua);txt(msg,640,648,25,white,'center','B')
+  const tip=touchHints?msg.replace('(B)','(Objeto)'):msg
+  c.font='700 25px B';const w=c.measureText(tip).width+44
+  bar(640-w/2,628,w,38,'#151129e8');bar(640-w/2,628,w,3,aqua);txt(tip,640,648,25,white,'center','B')
  }
  if(cue>time){
   if(chapter>=first){
@@ -3285,7 +3346,8 @@ function leonFrame(d){
  if(chapter===2&&crown&&curse<.8&&!hazard&&recoil<=0)txt('¡NO LOS DEJO IR!',640,180,28,gold,'center','A',6)
  if(corte)cartelCorte(c,corte,X,Y,txt,touchHints)
  bar(0,670,1280,50,'#130f25f5')
- txt(n===1?(tools.have.length?'Flechas   Mover     Z   Combo     X   Saltar     C × 2   Lanzar     V   Poder     B   Objeto     N   Cambiar     Esc   Pausa':'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar'):'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
+ if(touchHints&&n===1)txt(tools.have.length?'OBJETO   ·   Usá la herramienta cerca del objetivo':'AGARRAR   ·   Volvé a tocar para lanzar',640,695,22,white,'center','B')
+ else txt(n===1?(tools.have.length?'Flechas   Mover     Z   Combo     X   Saltar     C × 2   Lanzar     V   Poder     B   Objeto     N   Cambiar     Esc   Pausa':'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar'):'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
  if(leonMode!=='live'){
   const end=leonMode==='finished',lost=leonMode==='lost'
   bar(0,0,W,H,'#09061cb8')
@@ -3373,12 +3435,15 @@ function selection(){
  bar(0,542,W,178,night)
  bar(0,542,W,3,gold)
  txt(practice?'PRÁCTICA   ·   SIN GUARDAR':bossRun?'ÉPOCA INICIAL   ·   SOLO JEFES':'ÉPOCA INICIAL',29,570,22,gold,'left')
+ panel(436,551,185,37,'#47223c')
+ txt('8   /   HISTORIA',526,570,21,gold,'center','B')
  txt('5   /   ÉPOCA',730,570,20,white,'center','B')
  txt('6   /   SOLO JEFES',924,570,20,bossRun&&!practice?gold:white,'center','B')
  txt('7   /   PRÁCTICA',1145,570,20,practice?gold:white,'center','B')
  startNames.forEach((name,i)=>{
   const x=tileX(i),img=scene(i),active=startAt===i
-  if(img?.naturalWidth)c.drawImage(img,x,596,165,94)
+  if(practice)duelTile(c,i,x)
+  else if(img?.naturalWidth)c.drawImage(img,x,596,165,94)
   bar(x,654,165,36,active?gold:'#110e26e8')
   txt(practice?['FARAÓN','HAMÁN','ANTÍOCO',...erasFinales.map(e=>nombre(e.boss))][i]:name,x+82,673,21,active?night:white,'center','B')
   c.strokeStyle=active?gold:'#70617c';c.lineWidth=active?4:1;c.strokeRect(x,596,165,94)
@@ -3402,6 +3467,16 @@ if(pilot){
  resetLeon()
  mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip,()=>tools.have.length>0)
  ui.onclick=e=>{
+  if(duelCard){leonInput('Enter');return}
+  if(journey?.gallery){
+   const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
+   if(y>601&&x>1080)journey=null
+   else if(x<280||y>601&&x>=850&&x<945)leonInput('ArrowLeft')
+   else finishJourney()
+   return
+  }
+  if(journey&&leonMode!=='pause'){finishJourney();return}
+  if(journey&&leonMode==='pause'){leonInput('Escape');return}
   if(leonMode==='live'){if(enEscena(mar))saltarEscena(mar);return}
   if(leonMode==='ready'){
    const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
@@ -3409,6 +3484,7 @@ if(pilot){
    const hit=(cx,cy,w,h)=>x>=cx&&x<=cx+w&&y>=cy&&y<=cy+h
    for(let i=0;i<starts.length;i++)if(hit(tileX(i),596,165,94)){startAt=i;return}
    if(hit(20,550,400,40)){toggleMode(practice);return}
+   if(hit(432,550,190,40)){input('Digit8');return}
    if(hit(650,550,160,40)){input('Digit5');return}
    if(hit(820,550,200,40)){input('Digit6');return}
    if(hit(1030,550,220,40)){input('Digit7');return}
