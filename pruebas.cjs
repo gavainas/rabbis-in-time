@@ -20,7 +20,7 @@ const T=[
  ['verify.cjs · sin false','node',['verify.cjs'],(o,c)=>!c&&!/false/.test(o)],
  ['control de hojas','python3',['evidencia/2026-12-29/PROG-02/prueba-control-hojas.py']],
  ...['2026-12-27/enemigos','2026-12-27/continuar','2026-12-27/solo-jefes','2026-12-25/jefes','2026-12-23/victoria','2026-12-23/mensaje'].map(t=>[t,'node',['evidencia/'+t+'.cjs',G]]),
- ...['2026-12-27/herramientas','2026-12-28/contenido-herramientas','2026-12-28/objeto-tactil','2026-12-28/herramientas-epocas','2026-12-29/HERR-05/pausa-j2','2026-12-30/HERR-06/tactil-zonas'].map(t=>[t,'node',['evidencia/'+t+'.cjs',P]]),
+ ...['2026-12-27/herramientas','2026-12-28/contenido-herramientas','2026-12-28/objeto-tactil','2026-12-28/herramientas-epocas','2026-12-29/HERR-05/pausa-j2','2026-12-30/HERR-06/tactil-zonas','2026-12-30/TECLAS/teclas-solo'].map(t=>[t,'node',['evidencia/'+t+'.cjs',P]]),
  ['2026-12-29/PROG-03/transiciones','node',['evidencia/2026-12-29/PROG-03/transiciones.cjs',repo]],
  ['EG-01 táctil','node',['evidencia/2026-12-16/EG-01-prueba-tactil.cjs',path.join(repo,'Leon.html'),tmp]],
  ...['eg02','shushan','mar','mascaras','palacio','judea','epocas','tropas','musica','arte-epocas','fiestas','luces'].map(t=>['prueba-'+t,'node',['prueba-'+t+'.cjs']]),
