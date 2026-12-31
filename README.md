@@ -17,6 +17,8 @@ Tocá **Práctica** o pulsá **7**, elegí un jefe y arrancá con Enter o 2. Se 
 
 [El camino gira](https://rabbis-nilo-leon.batistutu.chatgpt.site/#ruta) (RUTA-01, práctica en la Vía Apia): el avance lateral gira hacia el fondo con la cámara subiendo y vuelve al costado. Detalles en [RUTAS.md](RUTAS.md).
 
+[La persecución](https://rabbis-nilo-leon.batistutu.chatgpt.site/#persecucion) (RUTA-02, práctica en La Terminal): el tramo avanza solo; saltá las valijas y cambiá de fila con los carros.
+
 ### Recuerdos
 
 En el menú, **M** (o tocar el contador) muestra los recuerdos encontrados. Se guardan en el navegador, aparte de la partida. El primero está escondido en el mercado de Egipto. Detalles en [RECUERDOS.md](RECUERDOS.md).
