@@ -52,3 +52,10 @@ Arte y código del 28 conservados en 3bf0bec sobre a8cceea. No publicar. La hist
 Base 960b3ad incorporada al sprint. Las ocho peleas se ubican por inicio de capítulo para mantener siete presentaciones. Se conserva PROG-03 al salir del mar. La prueba de campaña avanza también en el viaje de la zona 18.
 
 Compilación y preparación web correctas. En Chromium pasaron prueba-duelos, prueba-viajes, prueba-interfaz y prueba-shushan hasta el final en ambos modos. [Entradas y combate en práctica](evidencia/tr01/duelos/relevo30.jpg). Falta revisar en teléfono, completar poses y objetos según reservas y resolver la narrativa en pausa.
+
+## TR-01 · Índice de épocas · 31/12
+
+La entrada de cada jefe muestra las siete viñetas del selector. Tamaño, flecha y color distinguen el capítulo sin atribuir victorias en práctica. El índice acompaña el fundido y queda fijo con movimiento reducido. Se subió la letra de 22 a 24 px tras la primera comparación. [Capturas de Chromium en 1J y 2J](evidencia/tr01/duelos/indice.jpg).
+
+Compilación, entradas y galería verificadas. Sin arte generado ni cambios de guion. Pendientes teléfono físico, poses y objetos reservados. Antes de integrar, resolver con Claude los conflictos de herramientas.js y main.js contra b8a9074 y repetir pruebas de controles. MG-01 sigue reservado.
+prueba-shushan.cjs completó la simulación desde el mar hasta el final en ambos modos.

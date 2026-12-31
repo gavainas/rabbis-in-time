@@ -30,11 +30,41 @@ function panel(i,image){
  const sx=i===6?0:i%2*w,sy=i===6?0:Math.floor(i/2)*h
  return [sx+3,sy+3,w-6,h-6]
 }
-export function tile(c,i,x){
+export function tile(c,i,x,y=596){
  const image=document.getElementById(i===6?'garra':'duelos')
  if(!image?.naturalWidth)return
  const [sx,sy,w,h]=panel(i,image)
- c.drawImage(image,sx,sy+h*.18,w,h*.58,x,596,165,64)
+ c.drawImage(image,sx,sy+h*.18,w,h*.58,x,y,165,64)
+}
+// Índice del casete. Resalta la época, sin asumir victorias en práctica.
+function indice(c,actual,color,u){
+ c.save()
+ c.translate(640,(u-1)*140)
+ c.fillStyle='#100a20df'
+ c.fillRect(-640,0,1280,156)
+ for(let j=0;j<tracks.length;j++){
+  const activo=j===actual
+  c.save()
+  c.translate((j-3)*151,78)
+  c.scale(activo ? .94 : .81,activo ? .94 : .81)
+  c.fillStyle=activo?color:'#554967'
+  c.fillRect(-86,-50,172,100)
+  c.fillStyle='#110b23'
+  c.fillRect(-83,-47,166,94)
+  c.globalAlpha*=activo?1:.48
+  tile(c,j,-82,-45)
+  c.globalAlpha=u
+  c.textAlign='center';c.textBaseline='middle'
+  c.font='24px B';c.fillStyle=activo?'#110b23':'#d9cfe6'
+  if(activo){
+   c.fillStyle=color;c.fillRect(-83,19,166,29)
+   c.fill(new Path2D('M-10 49H10L0 59Z'))
+   c.fillStyle='#110b23'
+  }
+  c.fillText(tracks[j][0],0,33)
+  c.restore()
+ }
+ c.restore()
 }
 export function drawDuel(c,{i,image,t,still},paused,touch){
  const [place,name,hint,color]=tracks[i]
@@ -44,6 +74,7 @@ export function drawDuel(c,{i,image,t,still},paused,touch){
  c.save()
  c.globalAlpha=u*.65;c.fillStyle=ink;c.fillRect(0,0,1280,720)
  c.globalAlpha=u
+ indice(c,i,color,u)
  c.fillStyle='#100a20a8';c.fillRect(0,562,1280,108)
  c.translate((u-1)*320,0)
  const text=(s,x,y,size,col,font='A')=>{
