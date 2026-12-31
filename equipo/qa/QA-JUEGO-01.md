@@ -63,7 +63,7 @@ En las demás zonas la diferencia es de menos de 4 s.
 
 **Lectura**
 
-- **Mar Rojo:** tarda unos 4,5 s más en los tres modos, igual en todos. Eso apunta a un cambio del tramo y no de un héroe. Ninguna entrega de esta noche toca `mar.js`. Queda por bisecar entre d6ca1ba y 7e99213 (próxima acción).
+- **Mar Rojo:** tarda unos 4,5 s más en los tres modos, igual en todos. **Explicado, no es un error:** PROG-03 (2a99640, 29/12, posterior a la base d6ca1ba) agregó la transición de imágenes al cruzar el mar, de 2,2 + 2,4 = 4,6 s. La prueba la cuenta dentro del tiempo de la zona 3.
 - **Jefes con Bórem y en cooperativo:** suben y bajan sin tendencia. El jugador automático decide distinto según el azar acumulado, así que una sola semilla no alcanza para hablar de balance. Para eso hay que correr tres semillas (`node prueba-egipto.cjs todos 3`, unos 40 min).
 - **Bórem contra el Relojero:** 185,8 s y 4 derrotas, igual que el 29/12. Ya se revisó el 30/12 y es el jugador automático, no el juego.
 - **Diferencia entre los héroes:** jugando solos, Shlomi sigue terminando la campaña unos 145 s antes y recibe un tercio del daño. Gran parte es el Relojero. Sin esa zona, la diferencia baja a unos 2 s.
@@ -100,6 +100,6 @@ Las dos prácticas de la ruta y los desafíos de MG-03 y MG-04 no dependen del h
 
 ## Próximas acciones
 
-1. Bisecar los 4,5 s de más del Mar Rojo entre d6ca1ba y 7e99213, con `prueba-egipto.cjs` y solo esa zona.
+1. ~~Bisecar los 4,5 s de más del Mar Rojo~~: es la transición de PROG-03 (4,6 s), agregada a propósito.
 2. Correr la campaña con tres semillas (`node prueba-egipto.cjs todos 3`) para comparar el balance de jefes con datos.
 3. Que Gabriel pruebe el joystick y el táctil en sus dispositivos, y avise si algo no responde.
