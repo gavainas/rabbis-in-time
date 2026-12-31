@@ -57,3 +57,42 @@ y si el premio es solo abrir el paso o también da puntos o vida.
 
 ![1J](evidencia/2026-12-31/MG-01/arco-1j.jpg)
 ![2J](evidencia/2026-12-31/MG-01/arco-2j.jpg)
+
+## MG-02 · La cesta
+
+**Dónde:** Los Arcos (zona 11, Roma), escena existente. Práctica: `Leon.html#cesta`. La campaña no cambia.
+
+**Cómo se juega**
+
+- Misma pelota, mismo agarre y misma pelea que el arco (`arco.js` con el tipo `'cesta'`).
+- A la derecha hay un aro elevado con tablero, y un defensor debajo.
+- **Tiro en salto:** con la pelota en la mano, saltá (X, G, ✕) y apretá el agarre en el aire (C, H, ○).
+  Mirando al aro, la pelota sale en globo hacia el aro. Muy lejos (más de 5 pasos) o muy cerca, se desvía.
+  Desde el piso, el agarre hace un pase recto que pasa por debajo del aro y no encesta.
+- **Solo cuenta la bajada:** la pelota tiene que pasar por el aro de arriba hacia abajo. Una pelota que sube
+  por el aro no cuenta, y cada tiro cuenta una sola vez. El tablero la devuelve y el borde del aro la hace rebotar.
+- **El defensor** sigue la pelota en profundidad y salta para tapar cualquier tiro que pase cerca. Un golpe lo
+  marea (4 s jugando solo, 2,4 s de a dos) y mientras tanto no tapa.
+- **De a dos,** cualquiera puede distraer al defensor o encestar: uno lo marea y el otro tira.
+- Tres cestas abren el paso.
+
+**Reglas que se prueban**
+
+| Regla | Prueba |
+|---|---|
+| Agarrar; el pase desde el piso no encesta | `evidencia/2026-12-31/MG-02/cesta.cjs` |
+| El defensor atento tapa; un golpe lo marea; con el defensor mareado, el tiro en salto entra | ídem |
+| Subir por el aro no cuenta, bajar sí, una sola vez por tiro | ídem |
+| El tablero devuelve la pelota; el borde del aro rebota y no cuenta | ídem |
+| Pausa, reintento en 0, victoria; no toca la partida guardada | ídem |
+| 2J: J1 marea y J2 encesta, y al revés | ídem |
+| 1J y 2J ganan con teclas reales (1J ≈ 41 s, 2J ≈ 13 s, sin derrotas) | `evidencia/2026-12-31/MG-01/jugar-arco.cjs <repo> 1 - cesta` |
+
+**Arte provisorio:** el aro, la red, el tablero y el poste se dibujan con código. Faltan el arte final con Layer
+y poses del defensor para saltar a tapar y para el mareo.
+
+**Falta decidir:** en qué zona de la campaña va y si conviene subirle la dificultad (más distancia o un segundo
+defensor en 2J).
+
+![1J](evidencia/2026-12-31/MG-02/cesta-1j.jpg)
+![Cesta](evidencia/2026-12-31/MG-02/cesta-tanto.jpg)

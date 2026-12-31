@@ -1960,6 +1960,8 @@ if(pilot&&a.buffer&&a.y===0&&gears&&!foes.length&&useClock(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&carts&&!foes.length&&useCarts(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&fiesta&&prenderFogata(fiesta,a)){a.buffer=0;pop(a,'¡LAG BAOMER!',gold);sound(196,.7,.18,'sawtooth',392);return}
 if(pilot&&a.buffer&&a.y===0&&arco&&tomarPelota(arco,a,arcoEnv)){a.buffer=0;return}
+// MG-02: con la pelota en la mano, el agarre en el aire es el tiro en salto.
+if(pilot&&a.buffer&&a.y>0&&arco&&arco.pelota.mano===a&&tomarPelota(arco,a,arcoEnv))a.buffer=0
 if(a.buffer&&a.y===0){a.buffer=0
 let e=foes.filter(e=>e!==boss&&e!==chief&&!e.captain&&!e.arquero&&e.troop!=='grandote'&&!(e.vanish>0)&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
 if(e){a.grip=e;e.caught=true;if(pilot){e.dir=e.x>a.x?-1:1;e.atk=0;}e.air=0;rings=rings.filter(o=>o.source!==e);e.vx=e.vy=e.wind=e.dash=0;a.hold=3;a.dir=e.x>a.x?1:-1;sound(384);pop(a,boss?'¡OTRA VEZ!':'¡TIRÁ!',aqua)}
@@ -2352,7 +2354,7 @@ const joy=crearJoysticks()
 let toolDemo=false
 // MG-01: el arco del guardián (Leon.html#arco), práctica en La Arena de Roma.
 import {crearArco,moverArco,moverArquero,tomarPelota,dibujarArco,dibujarPelota,dibujarMarcador} from './arco.js'
-let arco=null,arcoDemo=false
+let arco=null,arcoDemo=false,cestaDemo=false
 // RUTA-01: el camino gira hacia el fondo (Leon.html#ruta), práctica en la Vía Apia.
 import {crearRuta,moverRuta,limitarRuta,zoomRuta,dibujarRuta} from './ruta.js'
 let ruta=null,rutaDemo=false
@@ -2643,7 +2645,8 @@ function readStart(){
  // #practica-mar: directo a la batalla del Mar Rojo.
  if(hash==='practica-mar'){startAt=0;practice=bossRun=true;directo=3;return true}
  directo=0
- arcoDemo=hash==='arco';rutaDemo=hash==='ruta'
+ arcoDemo=hash==='arco';rutaDemo=hash==='ruta';cestaDemo=hash==='cesta'
+ if(cestaDemo){startAt=0;practice=true;bossRun=false;directo=first+1;return true}
  if(rutaDemo){startAt=0;practice=true;bossRun=false;directo=first;return true}
  if(arcoDemo){startAt=0;practice=true;bossRun=false;directo=first+2;return true}
  if(toolDemo){startAt=0;practice=bossRun=false;return true}
@@ -2703,13 +2706,15 @@ function enterEgypt(index){
  // Sala de prueba de herramientas: sin guardias en el muelle.
  if(toolDemo&&index===0){for(const e of foes){e.hp=0;e.dead=.001};horde=wavesHere();say('Sala de herramientas: juntá la soga, los lentes y el pañuelo',4)}
  // MG-01: en la práctica del arco no hay jefe ni fiesta: un guardián en el arco y guardias que siguen llegando.
- arco=arcoDemo&&index===first+2?crearArco(n):null
+ // MG-02: la cesta (Leon.html#cesta) usa el mismo módulo en Los Arcos, con un aro elevado y un defensor.
+ arco=arcoDemo&&index===first+2?crearArco(n):cestaDemo&&index===first+1?crearArco(n,'cesta'):null
  if(arco){
-  for(const e of foes){scene.remove(e.root)};foes=[];fiesta=null;jars=[];horde=9
-  spawn(0);const k=foes.at(-1);Object.assign(k,{arquero:true,x:5.75,z:0,dir:-1,hp:900,cd:9,flank:false,leader:null,era:eraAt(index).id})
+  const cesta=arco.tipo==='cesta'
+  for(const e of foes){scene.remove(e.root)};foes=[];fiesta=null;jars=[];horde=9;tools.points=[]
+  spawn(0);const k=foes.at(-1);Object.assign(k,{arquero:true,x:cesta?4.9:5.75,z:0,dir:-1,hp:900,cd:9,flank:false,leader:null,era:eraAt(index).id})
   for(let j=0;j<n;j++){spawn(1+j);const e=foes.at(-1);e.x=2+j*1.5;e.z=j?-1.5:1.5;e.side=-1;e.era=eraAt(index).id}
-  notice='EL ARCO DEL GUARDIÁN';cue=time+1.8
-  say('Pateá la pelota con el golpe o agarrala y lanzala. Aturdí al guardián para que no ataje.',5)
+  notice=cesta?'LA CESTA DE LOS ARCOS':'EL ARCO DEL GUARDIÁN';cue=time+1.8
+  say(cesta?'Agarrá la pelota, saltá y lanzala en el aire. Solo cuenta si baja por el aro.':'Pateá la pelota con el golpe o agarrala y lanzala. Aturdí al guardián para que no ataje.',5)
  }
  // RUTA-01: oleada lateral, giro hacia el fondo con otra oleada arriba y vuelta al costado.
  ruta=rutaDemo&&index===first?crearRuta(n):null
@@ -3376,7 +3381,7 @@ function leonFrame(d){
   txt(label+'    /    '+score+' PTS',640,190,25,gold,'center','B')
   txt(end?(practice?(arco?'¡PASO ABIERTO!':ruta?'¡CAMINO RECORRIDO!':'¡JEFE VENCIDO!'):'¡VOLVIMOS A CASA!'):lost?'CAÍSTE EN COMBATE':'PAUSA',640,260,58,lost?'#ff8264':white)
   if(end&&practice){
-   txt(ruta?'LA VÍA APIA   ·   EL CAMINO GIRA':arco?'EL ARCO DEL GUARDIÁN   ·   3 TANTOS':'PRÁCTICA   ·   '+startNames[startAt],640,345,31,aqua)
+   txt(ruta?'LA VÍA APIA   ·   EL CAMINO GIRA':arco?(arco.tipo==='cesta'?'LA CESTA DE LOS ARCOS   ·   3 CESTAS':'EL ARCO DEL GUARDIÁN   ·   3 TANTOS'):'PRÁCTICA   ·   '+startNames[startAt],640,345,31,aqua)
    txt('Tu partida guardada sigue intacta',640,395,24,white,'center','B')
   }else if(end){
    txt('MONTEVIDEO   ·   CUATRO SEGUNDOS DE CINTA',640,326,22,gold,'center','B')
