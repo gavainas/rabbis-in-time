@@ -15,6 +15,8 @@ Tocá **Práctica** o pulsá **7**, elegí un jefe y arrancá con Enter o 2. Se 
 
 [La cesta](https://rabbis-nilo-leon.batistutu.chatgpt.site/#cesta) (MG-02, práctica en Los Arcos): saltá y lanzá en el aire; solo cuenta la pelota que baja por el aro.
 
+Desafíos breves (MG-03): [el péndulo](https://rabbis-nilo-leon.batistutu.chatgpt.site/#pendulo) en El Taller y [el carro trabado](https://rabbis-nilo-leon.batistutu.chatgpt.site/#empujar) en el mercado. Fallar no hace perder el nivel.
+
 [El camino gira](https://rabbis-nilo-leon.batistutu.chatgpt.site/#ruta) (RUTA-01, práctica en la Vía Apia): el avance lateral gira hacia el fondo con la cámara subiendo y vuelve al costado. Detalles en [RUTAS.md](RUTAS.md).
 
 [La persecución](https://rabbis-nilo-leon.batistutu.chatgpt.site/#persecucion) (RUTA-02, práctica en La Terminal): el tramo avanza solo; saltá las valijas y cambiá de fila con los carros.

@@ -1,0 +1,150 @@
+// MG-03 · Desafíos breves. Un marco común para bonus de 10 a 30 segundos dentro de una zona que ya existe:
+//   instrucciones → juego (con reloj opcional) → resultado (premio o «casi») → vuelta al combate.
+// Fallar nunca hace perder el nivel: sin premio, la zona sigue con su oleada.
+// Dos desafíos de prueba:
+//   pendulo  precisión: golpeá cuando el péndulo pasa por la franja dorada (tres aciertos en seis intentos).
+//   empujar  pulsaciones: golpeá una y otra vez detrás del carro trabado hasta llevarlo a la marca.
+// En 2J los dos suman: comparten intentos en el péndulo y empujan juntos el carro, con menos fuerza cada uno
+// para que jugar solo siga siendo posible y de a dos sea una ventaja, no un requisito.
+//
+// Uso desde main.js:
+//   crearDesafio(tipo,n)                     estado
+//   tocarDesafio(D,heroe,{golpe,abajo},env)  pulsaciones de cada héroe (abajo cambia el reloj en las instrucciones)
+//   moverDesafio(D,d,env)                    devuelve 'fin' cuando hay que volver al combate
+//   dibujarDesafio(c,D,X,Y,txt,t,dibujarCarro)
+const {abs,min,max,sin,cos,PI,floor,ceil}=Math
+export const DESAFIOS={
+ pendulo:{titulo:'EL PÉNDULO DEL TALLER',como:['Golpeá cuando el péndulo pase por la franja dorada.','Tres aciertos en seis intentos. Apurarse gasta intentos.'],limite:24,meta:3,intentos:6},
+ empujar:{titulo:'EL CARRO TRABADO',como:['Parate detrás del carro y golpeá una y otra vez para empujarlo.','Si parás, el carro vuelve para atrás. Llevalo hasta la marca.'],limite:18,meta:1}
+}
+// Péndulo: amplitud y franja en radianes; el período se acorta con cada acierto.
+export const PENDULO={amplitud:1,franja:.17,periodo:[1.7,1.45,1.25],espera:.35}
+// Carro: recorrido en unidades de mundo, fuerza por golpe (1J / 2J) y cuánto vuelve por segundo.
+export const CARRO={desde:-3.2,hasta:3,fuerza:[.2,.13],vuelve:.8,suelta:.12,z:0,medio:1.45}
+const INSTRUCCIONES=1.2,RESULTADO=2.4
+
+export function crearDesafio(tipo,n,{reloj=true}={}){
+ const def=DESAFIOS[tipo]
+ return {tipo,n,def,fase:'instrucciones',t:0,reloj,queda:def.limite,aciertos:0,fallos:0,logrado:null,premio:0,
+  // péndulo
+  fase0:0,angulo:0,espera:[0,0],marcas:[],
+  // carro
+  x:CARRO.desde,golpes:0,empuje:0}
+}
+
+function empezar(D){D.fase='juego';D.t=0;D.queda=D.def.limite}
+function terminar(D,logrado,env){
+ D.fase='resultado';D.t=0;D.logrado=logrado
+ if(logrado){D.premio=500+(D.reloj?50*ceil(D.queda):0);env.premio(D.premio)}
+ env.notice(logrado?'¡LOGRADO!  +'+D.premio:'¡CASI!  SEGUÍ PELEANDO');env.sonido(logrado)
+}
+
+export function tocarDesafio(D,h,{golpe,abajo},env){
+ if(D.fase==='instrucciones'){
+  if(abajo){D.reloj=!D.reloj;env.sonidoCorto()}
+  if(golpe&&D.t>INSTRUCCIONES)empezar(D)
+  return
+ }
+ if(D.fase!=='juego'||!golpe)return
+ if(D.tipo==='pendulo'){
+  if(D.espera[h.id]>0)return
+  D.espera[h.id]=PENDULO.espera
+  const bien=abs(D.angulo)<PENDULO.franja
+  bien?D.aciertos++:D.fallos++
+  D.marcas.push({bien,t:0,a:D.angulo})
+  env.pop(h,bien?'¡JUSTO!':'¡TARDE!',bien)
+  if(D.aciertos>=D.def.meta)terminar(D,true,env)
+  else if(D.aciertos+D.fallos>=D.def.intentos)terminar(D,false,env)
+ }else if(D.tipo==='empujar'){
+  // Hay que estar detrás del carro: el que golpea cerca queda pegado a él.
+  if(h.x>D.x-1||h.x<D.x-3.4||abs(h.z-CARRO.z)>1.3)return
+  h.x=D.x-CARRO.medio-.45;h.z+=(CARRO.z-h.z)*.5
+  D.x=min(CARRO.hasta,D.x+CARRO.fuerza[D.n>1?1:0]);D.golpes++;D.empuje=CARRO.suelta
+  if(D.x>=CARRO.hasta)terminar(D,true,env)
+ }
+}
+
+export function moverDesafio(D,d,env){
+ D.t+=d
+ if(D.fase==='instrucciones')return null
+ if(D.fase==='resultado')return D.t>RESULTADO?'fin':null
+ if(D.reloj){D.queda=max(0,D.queda-d);if(D.queda<=0){terminar(D,false,env);return null}}
+ if(D.tipo==='pendulo'){
+  const per=PENDULO.periodo[min(D.aciertos,PENDULO.periodo.length-1)]
+  D.fase0+=d*2*PI/per;D.angulo=PENDULO.amplitud*sin(D.fase0)
+  D.espera=D.espera.map(e=>max(0,e-d))
+  for(const m of D.marcas)m.t+=d
+ }else if(D.tipo==='empujar'){
+  D.empuje=max(0,D.empuje-d)
+  if(D.empuje<=0)D.x=max(CARRO.desde,D.x-CARRO.vuelve*d)
+  // Los héroes no atraviesan el carro.
+  const m=CARRO.medio+.4
+  for(const h of env.heroes)if(abs(h.z-CARRO.z)<1&&h.x>D.x-m&&h.x<D.x+m)h.x=h.x<D.x?D.x-m:D.x+m
+ }
+ return null
+}
+
+// ——— Dibujo ———
+export function dibujarDesafio(c,D,X,Y,txt,t,dibujarCarro){
+ if(D.tipo==='pendulo')pendulo(c,D,txt,t)
+ else carro(c,D,X,Y,txt,t,dibujarCarro)
+ // Reloj (si está prendido) y progreso.
+ if(D.fase==='juego'){
+  if(D.reloj){
+   const u=D.queda/D.def.limite
+   c.save();c.fillStyle='#151129ee';c.fillRect(440,98,400,30);c.fillStyle=u<.3?'#ff5a4a':'#54ffdb';c.fillRect(446,104,388*u,18);c.restore()
+   txt(ceil(D.queda)+' s',640,119,17,'#f6efe0','center','B')
+  }
+  if(D.tipo==='pendulo'){
+   for(let i=0;i<D.def.intentos;i++){
+    const m=D.marcas[i],x=640+(i-(D.def.intentos-1)/2)*34
+    c.save();c.fillStyle=m?(m.bien?'#ffd24a':'#ff5a4a'):'#151129aa';c.strokeStyle='#151129';c.lineWidth=3
+    c.beginPath();c.arc(x,152,11,0,7);c.fill();c.stroke();c.restore()
+   }
+  }
+ }
+ if(D.fase==='instrucciones'){
+  c.save();c.fillStyle='#151129ee';c.strokeStyle='#ffd24a';c.lineWidth=4
+  c.fillRect(250,190,780,230);c.strokeRect(250,190,780,230);c.restore()
+  txt(D.def.titulo,640,240,34,'#ffd24a','center','B',5)
+  D.def.como.forEach((l,i)=>txt(l,640,288+i*32,21,'#f6efe0','center','B'))
+  txt('RELOJ: '+(D.reloj?'SÍ ('+D.def.limite+' s)':'NO')+'   ·   ABAJO lo cambia',640,368,18,'#54ffdb','center','B')
+  if(D.t>INSTRUCCIONES)txt('GOLPE para empezar',640,400,20,'#ffd24a','center','B',4)
+ }
+}
+
+function pendulo(c,D,txt,t){
+ const px=640,py=172,L=300
+ // Franja dorada al pie del recorrido.
+ c.save();c.lineCap='round'
+ c.strokeStyle='#ffd24a66';c.lineWidth=46
+ c.beginPath();c.arc(px,py,L,PI/2-PENDULO.franja,PI/2+PENDULO.franja);c.stroke()
+ c.strokeStyle='#ffffff22';c.lineWidth=46
+ c.beginPath();c.arc(px,py,L,PI/2-PENDULO.amplitud,PI/2+PENDULO.amplitud);c.stroke()
+ // Marcas de cada intento, donde quedó el péndulo.
+ for(const m of D.marcas){if(m.t>1.2)continue
+  const a=PI/2-m.a;c.globalAlpha=1-m.t/1.2;c.fillStyle=m.bien?'#ffd24a':'#ff5a4a'
+  c.beginPath();c.arc(px+L*cos(a),py+L*sin(a),30+m.t*30,0,7);c.fill();c.globalAlpha=1}
+ // Soporte, varilla y pesa de bronce.
+ const a=PI/2-D.angulo,bx=px+L*cos(a),by=py+L*sin(a)
+ c.fillStyle='#3a2a52';c.fillRect(px-70,py-16,140,16)
+ c.strokeStyle='#151129';c.lineWidth=10;c.beginPath();c.moveTo(px,py);c.lineTo(bx,by);c.stroke()
+ c.strokeStyle='#c9a04a';c.lineWidth=5;c.beginPath();c.moveTo(px,py);c.lineTo(bx,by);c.stroke()
+ c.fillStyle='#151129';c.beginPath();c.arc(bx,by,30,0,7);c.fill()
+ c.fillStyle=abs(D.angulo)<PENDULO.franja?'#ffe27a':'#c9a04a';c.beginPath();c.arc(bx,by,25,0,7);c.fill()
+ c.fillStyle='#fff5df88';c.beginPath();c.arc(bx-8,by-8,7,0,7);c.fill()
+ c.restore()
+}
+
+function carro(c,D,X,Y,txt,t,dibujarCarro){
+ // Marca de llegada y huellas del recorrido.
+ const m={x:CARRO.hasta+CARRO.medio,z:CARRO.z}
+ c.save();c.strokeStyle='#ffd24a';c.lineWidth=6;c.setLineDash([12,10])
+ c.beginPath();c.moveTo(X({x:m.x,z:-1.4}),Y({x:m.x,z:-1.4}));c.lineTo(X({x:m.x,z:1.4}),Y({x:m.x,z:1.4}));c.stroke();c.restore()
+ txt('MARCA',X({x:m.x,z:1.4}),Y({x:m.x,z:1.4})+26,16,'#ffd24a','center','B',4)
+ dibujarCarro(c,D.x,CARRO.z,D.empuje,t)
+ if(D.fase==='juego'){
+  const u=(D.x-CARRO.desde)/(CARRO.hasta-CARRO.desde)
+  txt(floor(u*100)+' %',X({x:D.x,z:CARRO.z}),Y({x:D.x,z:CARRO.z})-150,22,'#ffd24a','center','B',4)
+ }
+}

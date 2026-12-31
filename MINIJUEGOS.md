@@ -96,3 +96,48 @@ defensor en 2J).
 
 ![1J](evidencia/2026-12-31/MG-02/cesta-1j.jpg)
 ![Cesta](evidencia/2026-12-31/MG-02/cesta-tanto.jpg)
+
+## MG-03 · Desafíos breves
+
+Un marco común para bonus cortos dentro de una zona que ya existe (`desafios.js`), con dos desafíos de prueba.
+
+**El marco (igual para todos)**
+
+1. **Instrucciones:** título y dos líneas de cómo se juega. ABAJO prende o apaga el reloj; GOLPE empieza
+   (un golpe apurado en el primer segundo no saltea el cartel).
+2. **Juego,** con **reloj opcional:** con reloj, al acabarse el tiempo termina sin premio; sin reloj, espera.
+3. **Resultado:** «¡LOGRADO! +puntos» (500 más 50 por segundo que sobró si había reloj, y poder lleno) o
+   «¡CASI! SEGUÍ PELEANDO». **Fallar nunca hace perder el nivel.**
+4. **Vuelta al combate:** llega la última oleada de la zona; al limpiarla, la zona se supera.
+
+En 2J los dos suman, con menos fuerza cada uno: solo siempre se puede, de a dos es más fácil.
+
+**El péndulo** (precisión) · El Taller (zona 14) · `Leon.html#pendulo`
+
+- Golpeá cuando la pesa pasa por la franja dorada. Tres aciertos en seis intentos; cada acierto acelera el
+  péndulo. Apurarse gasta intentos (cada héroe espera 0,35 s entre golpes).
+- 2J: comparten los seis intentos, cualquiera puede acertar. Reloj: 24 s.
+
+**El carro trabado** (pulsaciones) · El Mercado (zona 1) · `Leon.html#empujar` · reutiliza el dibujo de los carros de Pésaj
+
+- Parate detrás del carro y golpeá una y otra vez: cada golpe lo empuja y, si parás, vuelve para atrás.
+  Hay que llevarlo hasta la marca. Reloj: 18 s.
+- Solo: a 5 golpes por segundo llega en unos 9 s; a 3 por segundo no alcanza. 2J: empujan juntos, con menos
+  fuerza cada uno, y llegan en unos 3 s.
+
+**Reglas que se prueban** (`evidencia/2026-12-31/MG-03/desafios.cjs`, 28 comprobaciones, dentro de `node pruebas.cjs`)
+
+- Arranca con instrucciones y sin guardias; el golpe apurado no las saltea; ABAJO cambia el reloj; GOLPE empieza; en pausa el reloj no corre.
+- Péndulo 1J logrado con teclas reales: premio y poder lleno; vuelve el combate; la zona se supera; no toca la partida guardada.
+- Péndulo fallado (seis a destiempo o tiempo agotado): «casi», sin premio, y la zona sigue. Sin reloj, el desafío espera.
+- Péndulo 2J: J1 y J2 se turnan y lo logran.
+- Carro: lejos no empuja; si nadie empuja, vuelve; 1J a 5 golpes por segundo llega, a 3 no; 2J empujan juntos.
+
+**Arte provisorio:** el péndulo, la franja, el cartel y la marca se dibujan con código. El carro usa el dibujo
+provisorio de los carros de Pésaj. Faltan arte con Layer y una pose de empujar.
+
+**Falta decidir:** en qué zonas de la campaña van, si los dos o más, y si el premio es este o otro (vida, casete).
+
+![Instrucciones](evidencia/2026-12-31/MG-03/instrucciones.jpg)
+![Péndulo](evidencia/2026-12-31/MG-03/pendulo-logrado.jpg)
+![Carro 2J](evidencia/2026-12-31/MG-03/carro-2j.jpg)

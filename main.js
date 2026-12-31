@@ -1901,6 +1901,7 @@ if(pilot&&toolKeys[a.id]&&a.stun<=0&&!a.glass){const [use,next]=toolKeys[a.id];i
 a.dodge=max(0,(a.dodge||0)-d)
 // JF-06: encerrado en la vitrina; sale con cinco golpes o con uno del compañero.
 if(a.glass){a.vx=a.atk=a.walk=0;a.stun=0;if(press.has(z)){a.glass.left--;sound(900,.08,.08,'square',1200);if(a.glass.left<=0){a.glass=null;a.inv=.8;pop(a,'¡LIBRE!',aqua)}}return}
+if(pilot&&desafio)tocarDesafio(desafio,a,{golpe:press.has(z),abajo:press.has(b)},desafioEnv)
 if(press.has(z))for(const o of heroes)if(o!==a&&o.glass&&abs(o.x-a.x)<1.8&&abs(o.z-a.z)<1){o.glass=null;o.inv=.8;pop(o,'¡LIBRE!',aqua)}
 if(a.stun>0)return
 a.follow=max(0,(a.follow||0)-d)
@@ -2318,7 +2319,7 @@ import {drawPlaza,drawBasket} from './shushan.js'
 import {drawCourier,drawSweep} from './mensaje.js'
 import {drawSeal} from './sello.js'
 import {drawClock} from './reloj.js'
-import {drawCarts,cell as cartCell} from './carros.js'
+import {drawCarts,cell as cartCell,dibujarCarro} from './carros.js'
 import {eraAt,erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
 import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker,moveInspector,inspectorMarker,moveCollector,glassMarker,prefectTag,tagMarker} from './jefes.js'
 import {coronar,moverFaraon,faraon,bajada,huida,BAJADA,HUIDA} from './faraon.js'
@@ -2364,6 +2365,9 @@ let panelRecuerdos=false
 // RUTA-02: persecución con avance automático (Leon.html#persecucion), práctica en La Terminal.
 import {crearPersecucion,moverPersecucion,fondoPersecucion,dibujarPersecucion} from './persecucion.js'
 let perse=null,perseDemo=false
+// MG-03: desafíos breves (Leon.html#pendulo en El Taller, #empujar en el mercado).
+import {crearDesafio,tocarDesafio,moverDesafio,dibujarDesafio} from './desafios.js'
+let desafio=null,desafioDemo=null
 const toolEnv={
  get heroes(){return heroes},get foes(){return foes},hit:(a,d,dir,f)=>hit(a,d,dir,f),
  pop:(a,t)=>pop(a,t,gold),sound:(...a)=>sound(...a),say:(t,d)=>say(t,d),
@@ -2610,6 +2614,8 @@ function rutaGuardias(k,donde){
   else{e.x=3.6+j*1.1;e.z=[-1.6,1.4,0,-2.6,2.2][j%5];e.side=-1}
  }
 }
+const desafioEnv={get heroes(){return heroes},premio(p){score+=p;for(const h of heroes)if(h.hp>0)h.mp=100},pop:(a,t,bien)=>pop(a,t,bien?gold:'#ff6a5a'),notice(t){notice=t;cue=time+2},
+ sonido:bien=>bien?sound(523,.6,.16,'triangle',1046):sound(220,.4,.14,'sawtooth',150),sonidoCorto:()=>sound(700,.08,.08,'square',900)}
 const perseEnv={get heroes(){return heroes},golpe:(h,dmg)=>hit(h,dmg,-1,.6),pop:(a,t)=>pop(a,t,gold),notice(t){notice=t;cue=time+1.6}}
 const rutaEnv={get heroes(){return heroes},foes:()=>foes,spawn:rutaGuardias,notice(t){notice=t;cue=time+1.5},say:(t,d)=>say(t,d)}
 function jugarArco(d){
@@ -2653,6 +2659,8 @@ function readStart(){
  directo=0
  arcoDemo=hash==='arco';rutaDemo=hash==='ruta';cestaDemo=hash==='cesta';perseDemo=hash==='persecucion'
  if(perseDemo){startAt=0;practice=true;bossRun=false;directo=first+7;return true}
+ desafioDemo=hash==='pendulo'||hash==='empujar'?hash:null
+ if(desafioDemo){startAt=0;practice=true;bossRun=false;directo=desafioDemo==='pendulo'?first+4:1;return true}
  if(cestaDemo){startAt=0;practice=true;bossRun=false;directo=first+1;return true}
  if(rutaDemo){startAt=0;practice=true;bossRun=false;directo=first;return true}
  if(arcoDemo){startAt=0;practice=true;bossRun=false;directo=first+2;return true}
@@ -2722,6 +2730,12 @@ function enterEgypt(index){
   for(let j=0;j<n;j++){spawn(1+j);const e=foes.at(-1);e.x=2+j*1.5;e.z=j?-1.5:1.5;e.side=-1;e.era=eraAt(index).id}
   notice=cesta?'LA CESTA DE LOS ARCOS':'EL ARCO DEL GUARDIÁN';cue=time+1.8
   say(cesta?'Agarrá la pelota, saltá y lanzala en el aire. Solo cuenta si baja por el aro.':'Pateá la pelota con el golpe o agarrala y lanzala. Aturdí al guardián para que no ataje.',5)
+ }
+ // MG-03: el desafío va primero; al terminar (con premio o sin él) llega la última oleada de la zona.
+ desafio=desafioDemo&&index===(desafioDemo==='pendulo'?first+4:1)?crearDesafio(desafioDemo,n):null
+ if(desafio){
+  for(const e of foes){scene.remove(e.root)};foes=[];fiesta=null;jars=[];tools.points=[];horde=wavesHere()-1
+  notice='';cue=0;ttl=0
  }
  // RUTA-02: sin guardias; obstáculos anunciados y el fondo que corre solo.
  perse=perseDemo&&index===first+7?crearPersecucion(n):null
@@ -2920,6 +2934,7 @@ function advanceEgypt(d){
  if(arco){jugarArco(d);return}
  if(ruta){if(moverRuta(ruta,d,rutaEnv)==='fin')practiceWin();return}
  if(perse){if(moverPersecucion(perse,d,perseEnv)==='fin')practiceWin();return}
+ if(desafio){if(moverDesafio(desafio,d,desafioEnv)==='fin')desafio=null;return}
  if(foes.length)return
  if(horde<wavesHere()){reinforce();return}
  if(luces&&luces.fase!=='listo')return
@@ -3304,6 +3319,7 @@ function leonFrame(d){
  if(mar&&!travel){carro(c,mar,time);regaloMar(c,mar)}
  if(ruta)dibujarRuta(c,ruta,X,Y,txt,time)
  if(perse)dibujarPersecucion(c,perse,X,Y,txt,time)
+ if(desafio)dibujarDesafio(c,desafio,X,Y,txt,time,(c,x,z,em,t)=>dibujarCarro(c,X,Y,x+(em>0?.06*sin(t*90):0),z,t))
  if(arco){if(!pelotaLista)dibujarPelota(c,arco,time);c.save();c.setTransform(1,0,0,1,0,0);dibujarMarcador(c,arco,txt);c.restore()}
  for(const a of heroes)if(a.grip){
   c.save();c.translate(0,-alto);drawFlight(c,a.grip,view);c.restore()
@@ -3352,7 +3368,7 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=leonMode==='finished'||arco||ruta||perse||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':luces&&luces.fase!=='listo'||fiesta&&!fiesta.listo?'':'AVANZÁ  →'):chapter===3?mar.fase==='orilla'?'CORRÉ A LA ORILLA  →':mar.fase!=='pelea'?'':mar.ataque?(mar.ataque.plan[mar.ataque.i].tipo==='latigo'?'¡SALTÁ O CAMBIÁ DE FILA!':'¡MOVETE DE COSTADO!'):'LANZÁ GUARDIAS CONTRA EL CARRO  •  C × 2':chapter===2?!crown?'':hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken&&!('recuerdo' in b))?'ROMPÉ LAS VASIJAS':''
+ let hint=leonMode==='finished'||arco||ruta||perse||desafio||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':luces&&luces.fase!=='listo'||fiesta&&!fiesta.listo?'':'AVANZÁ  →'):chapter===3?mar.fase==='orilla'?'CORRÉ A LA ORILLA  →':mar.fase!=='pelea'?'':mar.ataque?(mar.ataque.plan[mar.ataque.i].tipo==='latigo'?'¡SALTÁ O CAMBIÁ DE FILA!':'¡MOVETE DE COSTADO!'):'LANZÁ GUARDIAS CONTRA EL CARRO  •  C × 2':chapter===2?!crown?'':hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken&&!('recuerdo' in b))?'ROMPÉ LAS VASIJAS':''
  if(mar&&(mar.fase==='pelea'||mar.fase==='clavado')&&!travel){
   bar(468,136,344,13,ink)
   const w=338/mar.max
@@ -3396,9 +3412,9 @@ function leonFrame(d){
   bar(0,0,W,H,'#09061cb8')
   plaque(306,143,668,434,night,gold)
   txt(label+'    /    '+score+' PTS',640,190,25,gold,'center','B')
-  txt(end?(practice?(arco?'¡PASO ABIERTO!':ruta?'¡CAMINO RECORRIDO!':perse?'¡LLEGARON AL ANDÉN!':'¡JEFE VENCIDO!'):'¡VOLVIMOS A CASA!'):lost?'CAÍSTE EN COMBATE':'PAUSA',640,260,58,lost?'#ff8264':white)
+  txt(end?(practice?(arco?'¡PASO ABIERTO!':ruta?'¡CAMINO RECORRIDO!':perse?'¡LLEGARON AL ANDÉN!':desafioDemo?'¡ZONA SUPERADA!':'¡JEFE VENCIDO!'):'¡VOLVIMOS A CASA!'):lost?'CAÍSTE EN COMBATE':'PAUSA',640,260,58,lost?'#ff8264':white)
   if(end&&practice){
-   txt(perse?'LA TERMINAL   ·   PERSECUCIÓN':ruta?'LA VÍA APIA   ·   EL CAMINO GIRA':arco?(arco.tipo==='cesta'?'LA CESTA DE LOS ARCOS   ·   3 CESTAS':'EL ARCO DEL GUARDIÁN   ·   3 TANTOS'):'PRÁCTICA   ·   '+startNames[startAt],640,345,31,aqua)
+   txt(desafioDemo?(desafioDemo==='pendulo'?'EL TALLER   ·   EL PÉNDULO':'EL MERCADO   ·   EL CARRO TRABADO'):perse?'LA TERMINAL   ·   PERSECUCIÓN':ruta?'LA VÍA APIA   ·   EL CAMINO GIRA':arco?(arco.tipo==='cesta'?'LA CESTA DE LOS ARCOS   ·   3 CESTAS':'EL ARCO DEL GUARDIÁN   ·   3 TANTOS'):'PRÁCTICA   ·   '+startNames[startAt],640,345,31,aqua)
    txt('Tu partida guardada sigue intacta',640,395,24,white,'center','B')
   }else if(end){
    txt('MONTEVIDEO   ·   CUATRO SEGUNDOS DE CINTA',640,326,22,gold,'center','B')
