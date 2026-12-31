@@ -2368,8 +2368,10 @@ const toolEnv={
  get heroes(){return heroes},get foes(){return foes},hit:(a,d,dir,f)=>hit(a,d,dir,f),
  pop:(a,t)=>pop(a,t,gold),sound:(...a)=>sound(...a),say:(t,d)=>say(t,d),
  notice(t){notice=t;cue=time+1.6},
- reward(k,x,z){
-  if(k==='puntos')score+=500
+ reward(k,x,z,p){
+  // REC-02: un secreto deja la tarjeta del recuerdo; si ya estaba guardado, da puntos.
+  if(k==='recuerdo'){if(p&&p.recuerdo&&!tieneRecuerdo(p.recuerdo))loot.push({x,z,recuerdo:p.recuerdo});else score+=500}
+  else if(k==='puntos')score+=500
   else if(k==='casete'){score+=1000;shake=.21;for(const h of heroes)if(h.hp>0)h.mp=100;sound(180,.34,.22,'sawtooth',38)}
   else loot.push({x,z,power:k==='poder'})
  }

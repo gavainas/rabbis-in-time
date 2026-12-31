@@ -8,6 +8,12 @@ export const CLAVE='rabbisLeonRecuerdos'
 export const RECUERDOS=[
  {id:'egipto-mercado',era:'egipto',zona:1,x:-6.6,z:-2.6,nombre:'La vasija del mercado',
   texto:['Una vasija de barro, de las que','se llevaban al salir de Egipto.']},
+ // REC-02: secretos que piden una herramienta. El punto está en herramientas.js (LAYOUT) con premio 'recuerdo'.
+ // La misma zona ofrece esa herramienta si no la tenés, así que siempre se puede jugando solo.
+ {id:'judea-olivos',era:'judea',zona:7,via:'soga',nombre:'La rama más alta',
+  texto:['Un ramo de olivo atado con cinta,','colgado lejos del alcance de la mano.']},
+ {id:'judea-ventana',era:'judea',zona:8,via:'lentes',nombre:'Detrás del revoque',
+  texto:['Una piedra marcada, tapada con revoque.','Solo se ve con los lentes.']},
 ]
 
 function leer(){try{const g=JSON.parse(localStorage.getItem(CLAVE));return g&&g.v===1&&g.ids?g:{v:1,ids:{}}}catch{return {v:1,ids:{}}}}
@@ -23,7 +29,7 @@ export function registrar(id){
 }
 // La vasija que esconde el recuerdo de la zona (si hay uno). Ya encontrado, la vasija da comida común.
 export function vasijaRecuerdo(zona){
- const r=RECUERDOS.find(r=>r.zona===zona);if(!r)return null
+ const r=RECUERDOS.find(r=>r.zona===zona&&!r.via);if(!r)return null
  return {x:r.x,z:r.z,recuerdo:tiene(r.id)?null:r.id}
 }
 
