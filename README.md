@@ -13,6 +13,8 @@ Tocá **Práctica** o pulsá **7**, elegí un jefe y arrancá con Enter o 2. Se 
 
 [El arco del guardián](https://rabbis-nilo-leon.batistutu.chatgpt.site/#arco) (MG-01, práctica en La Arena): tres tantos con una pelota mientras siguen llegando guardias. Reglas, pruebas y lo que falta en [MINIJUEGOS.md](MINIJUEGOS.md).
 
+[El camino gira](https://rabbis-nilo-leon.batistutu.chatgpt.site/#ruta) (RUTA-01, práctica en la Vía Apia): el avance lateral gira hacia el fondo con la cámara subiendo y vuelve al costado. Detalles en [RUTAS.md](RUTAS.md).
+
 **v0.12** · [Portada](evidencia/interfaz/menu.jpg) · [Cooperativo](evidencia/interfaz/duo.jpg) · [Pausa](evidencia/interfaz/pausa.jpg)
 
 Tocá una tarjeta o usá las flechas para elegir a J1. Elegí una de las siete épocas abajo o cambiá con 5. Enter inicia la partida individual y 2 inicia el cooperativo local con teclado. Esc pausa y R vuelve al menú. Con 6, o tocando «Solo jefes», se encadenan solo las siete peleas de jefe desde la época elegida, del faraón al Coleccionista, sin las zonas de paso ni la primera oleada. Si dejaste una partida a medias, C (o tocar «Continuar») la retoma en la última zona alcanzada.
