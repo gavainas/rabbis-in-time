@@ -4,6 +4,8 @@
 // Dos desafíos de prueba:
 //   pendulo  precisión: golpeá cuando el péndulo pasa por la franja dorada (tres aciertos en seis intentos).
 //   empujar  pulsaciones: golpeá una y otra vez detrás del carro trabado hasta llevarlo a la marca.
+// MG-04 (variantes por época, de a una):
+//   memoria  luces de Janucá: se prenden en orden y hay que repetirlo golpeando junto a cada lámpara.
 // En 2J los dos suman: comparten intentos en el péndulo y empujan juntos el carro, con menos fuerza cada uno
 // para que jugar solo siga siendo posible y de a dos sea una ventaja, no un requisito.
 //
@@ -15,24 +17,42 @@
 const {abs,min,max,sin,cos,PI,floor,ceil}=Math
 export const DESAFIOS={
  pendulo:{titulo:'EL PÉNDULO DEL TALLER',como:['Golpeá cuando el péndulo pase por la franja dorada.','Tres aciertos en seis intentos. Apurarse gasta intentos.'],limite:24,meta:3,intentos:6},
- empujar:{titulo:'EL CARRO TRABADO',como:['Parate detrás del carro y golpeá una y otra vez para empujarlo.','Si parás, el carro vuelve para atrás. Llevalo hasta la marca.'],limite:18,meta:1}
+ empujar:{titulo:'EL CARRO TRABADO',como:['Parate detrás del carro y golpeá una y otra vez para empujarlo.','Si parás, el carro vuelve para atrás. Llevalo hasta la marca.'],limite:18,meta:1},
+ memoria:{titulo:'LAS LUCES DE LA VENTANA',como:['Mirá el orden en que se prenden las lámparas.','Repetilo golpeando junto a cada una. Tres rondas; tres errores y se apagan.'],limite:30,meta:3,errores:3}
 }
 // Péndulo: amplitud y franja en radianes; el período se acorta con cada acierto.
 export const PENDULO={amplitud:1,franja:.17,periodo:[1.7,1.45,1.25],espera:.35}
 // Carro: recorrido en unidades de mundo, fuerza por golpe (1J / 2J) y cuánto vuelve por segundo.
 export const CARRO={desde:-3.2,hasta:3,fuerza:[.2,.13],vuelve:.8,suelta:.12,z:0,medio:1.45}
+// Memoria: cuatro lámparas al fondo; la ronda k pide 2+k luces. El reloj solo corre mientras repetís.
+export const MEMORIA={lamparas:[-3.3,-1.1,1.1,3.3],z:-1.9,cerca:1,muestra:.62,pausa:.26,largo:[2,3,4]}
 const INSTRUCCIONES=1.2,RESULTADO=2.4
 
-export function crearDesafio(tipo,n,{reloj=true}={}){
+export function crearDesafio(tipo,n,{reloj=true,azar=Math.random}={}){
  const def=DESAFIOS[tipo]
- return {tipo,n,def,fase:'instrucciones',t:0,reloj,queda:def.limite,aciertos:0,fallos:0,logrado:null,premio:0,
+ return {azar,tipo,n,def,fase:'instrucciones',t:0,reloj,queda:def.limite,aciertos:0,fallos:0,logrado:null,premio:0,
   // péndulo
   fase0:0,angulo:0,espera:[0,0],marcas:[],
   // carro
-  x:CARRO.desde,golpes:0,empuje:0}
+  x:CARRO.desde,golpes:0,empuje:0,
+  // memoria
+  ronda:0,secuencia:[],paso:0,mostrando:0,luz:[0,0,0,0],errores:0}
 }
 
-function empezar(D){D.fase='juego';D.t=0;D.queda=D.def.limite}
+function empezar(D){D.fase='juego';D.t=0;D.queda=D.def.limite;if(D.tipo==='memoria')nuevaRonda(D,true)}
+// Suma una luz a la secuencia (o la repite tras un error) y la vuelve a mostrar.
+function nuevaRonda(D,sumar){
+ if(sumar)while(D.secuencia.length<MEMORIA.largo[D.ronda]){let k;do k=Math.floor(D.azar()*4);while(k===D.secuencia.at(-1));D.secuencia.push(k)}
+ D.paso=0;D.mostrando=.6+D.secuencia.length*(MEMORIA.muestra+MEMORIA.pausa)
+}
+const mostrandoAhora=D=>D.mostrando>0
+// Qué lámpara está prendida mientras se muestra la secuencia (o -1 en la pausa).
+function luzMostrada(D){
+ const t=.6+D.secuencia.length*(MEMORIA.muestra+MEMORIA.pausa)-D.mostrando-.6
+ if(t<0)return -1
+ const i=Math.floor(t/(MEMORIA.muestra+MEMORIA.pausa)),f=t-i*(MEMORIA.muestra+MEMORIA.pausa)
+ return i<D.secuencia.length&&f<MEMORIA.muestra?D.secuencia[i]:-1
+}
 function terminar(D,logrado,env){
  D.fase='resultado';D.t=0;D.logrado=logrado
  if(logrado){D.premio=500+(D.reloj?50*ceil(D.queda):0);env.premio(D.premio)}
@@ -55,6 +75,23 @@ export function tocarDesafio(D,h,{golpe,abajo},env){
   env.pop(h,bien?'¡JUSTO!':'¡TARDE!',bien)
   if(D.aciertos>=D.def.meta)terminar(D,true,env)
   else if(D.aciertos+D.fallos>=D.def.intentos)terminar(D,false,env)
+ }else if(D.tipo==='memoria'){
+  if(mostrandoAhora(D))return
+  // La lámpara más cercana, si el héroe está junto a ella.
+  let k=-1,mejor=MEMORIA.cerca
+  MEMORIA.lamparas.forEach((x,i)=>{const dx=abs(h.x-x);if(dx<mejor&&abs(h.z-MEMORIA.z)<1.6){mejor=dx;k=i}})
+  if(k<0)return
+  D.luz[k]=.45
+  if(k===D.secuencia[D.paso]){
+   D.paso++;env.sonidoNota(k)
+   if(D.paso>=D.secuencia.length){
+    D.ronda++;env.pop(h,'¡BIEN!',true)
+    if(D.ronda>=D.def.meta)terminar(D,true,env);else nuevaRonda(D,true)
+   }
+  }else{
+   D.errores++;env.pop(h,'¡NO ERA!',false);env.sonido(false)
+   if(D.errores>=D.def.errores)terminar(D,false,env);else nuevaRonda(D,false)
+  }
  }else if(D.tipo==='empujar'){
   // Hay que estar detrás del carro: el que golpea cerca queda pegado a él.
   if(h.x>D.x-1||h.x<D.x-3.4||abs(h.z-CARRO.z)>1.3)return
@@ -68,6 +105,11 @@ export function moverDesafio(D,d,env){
  D.t+=d
  if(D.fase==='instrucciones')return null
  if(D.fase==='resultado')return D.t>RESULTADO?'fin':null
+ if(D.tipo==='memoria'){
+  D.luz=D.luz.map(v=>max(0,v-d))
+  // Mientras se muestra la secuencia el reloj no corre.
+  if(mostrandoAhora(D)){const antes=luzMostrada(D);D.mostrando=max(0,D.mostrando-d);const ahora=luzMostrada(D);if(ahora>=0&&ahora!==antes)env.sonidoNota(ahora);return null}
+ }
  if(D.reloj){D.queda=max(0,D.queda-d);if(D.queda<=0){terminar(D,false,env);return null}}
  if(D.tipo==='pendulo'){
   const per=PENDULO.periodo[min(D.aciertos,PENDULO.periodo.length-1)]
@@ -87,6 +129,7 @@ export function moverDesafio(D,d,env){
 // ——— Dibujo ———
 export function dibujarDesafio(c,D,X,Y,txt,t,dibujarCarro){
  if(D.tipo==='pendulo')pendulo(c,D,txt,t)
+ else if(D.tipo==='memoria')memoria(c,D,X,Y,txt,t)
  else carro(c,D,X,Y,txt,t,dibujarCarro)
  // Reloj (si está prendido) y progreso.
  if(D.fase==='juego'){
@@ -134,6 +177,31 @@ function pendulo(c,D,txt,t){
  c.fillStyle=abs(D.angulo)<PENDULO.franja?'#ffe27a':'#c9a04a';c.beginPath();c.arc(bx,by,25,0,7);c.fill()
  c.fillStyle='#fff5df88';c.beginPath();c.arc(bx-8,by-8,7,0,7);c.fill()
  c.restore()
+}
+
+function memoria(c,D,X,Y,txt,t){
+ const mostrada=D.fase==='juego'&&mostrandoAhora(D)?luzMostrada(D):-1
+ const colores=['#ffd24a','#7fd6ff','#ff8a5a','#b9ff7a']
+ MEMORIA.lamparas.forEach((x,k)=>{
+  const p={x,z:MEMORIA.z},px=X(p),py=Y(p),prendida=mostrada===k||D.luz[k]>0||D.fase==='resultado'&&D.logrado
+  c.save()
+  // Pedestal de piedra y lámpara de barro.
+  c.fillStyle='#2c102b70';c.beginPath();c.ellipse(px,py,40,10,0,0,7);c.fill()
+  c.fillStyle='#8a6a4a';c.strokeStyle='#151129';c.lineWidth=4;c.fillRect(px-22,py-70,44,70);c.strokeRect(px-22,py-70,44,70)
+  c.fillStyle='#b5672f';c.beginPath();c.ellipse(px,py-80,30,12,0,0,7);c.fill();c.stroke()
+  c.beginPath();c.moveTo(px+22,py-84);c.lineTo(px+42,py-90);c.lineTo(px+24,py-76);c.fill();c.stroke()
+  if(prendida){
+   c.globalAlpha=.4;c.fillStyle=colores[k];c.beginPath();c.arc(px+38,py-110,48,0,7);c.fill();c.globalAlpha=1
+   c.fillStyle=colores[k];c.beginPath();c.moveTo(px+38,py-136-6*sin(t*20));c.quadraticCurveTo(px+52,py-104,px+38,py-94);c.quadraticCurveTo(px+24,py-104,px+38,py-136-6*sin(t*20));c.fill()
+   c.fillStyle='#fff5df';c.beginPath();c.ellipse(px+38,py-104,4,8,0,0,7);c.fill()
+  }else{c.fillStyle='#151129';c.beginPath();c.arc(px+38,py-92,3,0,7);c.fill()}
+  c.restore()
+ })
+ if(D.fase==='juego'){
+  txt(mostrandoAhora(D)?'MIRÁ…':'TU TURNO  ·  '+D.paso+' / '+D.secuencia.length,640,186,24,mostrandoAhora(D)?'#54ffdb':'#ffd24a','center','B',4)
+  for(let i=0;i<D.def.meta;i++){const x=640+(i-1)*34;c.save();c.fillStyle=i<D.ronda?'#ffd24a':'#151129aa';c.strokeStyle='#151129';c.lineWidth=3;c.beginPath();c.arc(x,152,11,0,7);c.fill();c.stroke();c.restore()}
+  for(let i=0;i<D.def.errores;i++)txt(i<D.errores?'✕':'·',820+i*22,160,22,i<D.errores?'#ff5a4a':'#f6efe066','center','B')
+ }
 }
 
 function carro(c,D,X,Y,txt,t,dibujarCarro){
