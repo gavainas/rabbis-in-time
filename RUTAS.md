@@ -59,3 +59,46 @@ y que la cámara lo recorra en lugar de acercar el cuadro. Los bordes y la flech
 ![Costado](evidencia/2026-12-31/RUTA-01/ruta-lateral.jpg)
 ![Giro](evidencia/2026-12-31/RUTA-01/ruta-giro.jpg)
 ![2J](evidencia/2026-12-31/RUTA-01/ruta-2j.jpg)
+
+## RUTA-02 · Persecución
+
+**Dónde:** La Terminal (zona 17, Presente), escena existente. Práctica: `Leon.html#persecucion`. La campaña no cambia.
+
+**Cómo se juega**
+
+- El tramo avanza solo: el fondo corre y una barra arriba marca cuánto falta hasta el andén (54 m, unos 17 s).
+  El que no avanza hacia la derecha se va quedando atrás.
+- Llegan obstáculos con un plan fijo, siempre con una salida:
+  - **Valija:** baja, rueda por una fila. Se salta.
+  - **Carro de equipaje:** alto, ocupa una franja. No se salta: hay que cambiar de fila.
+- **Aviso:** cada obstáculo se anuncia en su fila, contra el borde derecho, un segundo antes de entrar
+  («¡SALTÁ!» en amarillo, «¡CAMBIÁ DE FILA!» en rojo).
+- **Golpe:** la valija saca 10 y el carro 14, y empujan hacia atrás. No hay guardias en este tramo.
+- **J2 rezagado:** en 2J, el que queda contra el borde izquierdo reaparece junto al compañero, con un instante de
+  invulnerabilidad («¡ALCANZÓ!»). Si cae uno, el otro sigue solo.
+- **Reinicio local:** si caen todos, «Enter» vuelve al principio del tramo (no al de la campaña).
+- Sin vehículos ni plataformas: quedan para más adelante, como pide la tarea.
+
+**Reglas que se prueban** (`evidencia/2026-12-31/RUTA-02/persecucion.cjs`, 16 comprobaciones, dentro de `node pruebas.cjs`)
+
+- Arranca sin guardias; el tramo avanza solo y el héroe quieto se queda atrás.
+- La valija se anuncia antes de entrar; quedarse en su fila sin saltar duele.
+- Pausa; caer y reintentar vuelve al principio del tramo; es práctica y no toca la partida guardada.
+- 1J con teclas reales: llega al andén (≈ 20 s), con saltos y esquives.
+- 2J: J2 rezagado reaparece junto a J1; con J2 caído, J1 llega solo; los dos juntos llegan al andén.
+
+**Partes reutilizables** (`persecucion.js`):
+
+- `crearPersecucion(n)`: estado y plan de obstáculos.
+- `moverPersecucion(P,d,env)`: avance, obstáculos, golpes y rezagados.
+- `fondoPersecucion(c,P,pintar)`: fondo que corre, con copias normal y espejada para que no se vea el corte.
+- `dibujarPersecucion(c,P,X,Y,txt,t)`: avisos, obstáculos y barra.
+
+**Arte provisorio:** la valija, el carro, las líneas de velocidad y la barra se dibujan con código. El fondo es la
+ilustración de La Terminal repetida en espejo: para la versión final hace falta un fondo largo y continuo con
+Layer, y obstáculos dibujados.
+
+**Falta decidir:** dónde entra en la campaña, el largo del tramo y si suma guardias.
+
+![Aviso](evidencia/2026-12-31/RUTA-02/aviso.jpg)
+![1J](evidencia/2026-12-31/RUTA-02/persecucion-1j.jpg)

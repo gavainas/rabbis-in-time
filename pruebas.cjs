@@ -22,6 +22,7 @@ const T=[
  ...['2026-12-27/enemigos','2026-12-27/continuar','2026-12-27/solo-jefes','2026-12-25/jefes','2026-12-23/victoria','2026-12-23/mensaje'].map(t=>[t,'node',['evidencia/'+t+'.cjs',G]]),
  ...['2026-12-27/herramientas','2026-12-28/contenido-herramientas','2026-12-28/objeto-tactil','2026-12-28/herramientas-epocas','2026-12-29/HERR-05/pausa-j2','2026-12-30/HERR-06/tactil-zonas','2026-12-30/TECLAS/teclas-solo','2026-12-30/JOY-01/joystick'].map(t=>[t,'node',['evidencia/'+t+'.cjs',P]]),
  ['2026-12-31/REC-01/recuerdos','node',['evidencia/2026-12-31/REC-01/recuerdos.cjs',repo]],
+ ['2026-12-31/RUTA-02/persecucion','node',['evidencia/2026-12-31/RUTA-02/persecucion.cjs',repo]],
  ['2026-12-31/RUTA-01/ruta','node',['evidencia/2026-12-31/RUTA-01/ruta.cjs',repo]],
  ...['1','2'].map(j=>['RUTA-01 ruta jugada '+j+'J','node',['evidencia/2026-12-31/RUTA-01/jugar-ruta.cjs',repo,j]],o=>/^OK/m.test(o)),
  ['2026-12-31/MG-02/cesta','node',['evidencia/2026-12-31/MG-02/cesta.cjs',repo]],
