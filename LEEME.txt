@@ -13,6 +13,7 @@ node verify.cjs
 Para correr todas las pruebas de Leon.html de una vez, con una tabla de resultados, después de npm ci:
 node pruebas.cjs
 node pruebas.cjs completo     (suma la campaña entera con los dos héroes y en cooperativo)
+Para el balance: DETALLE=1 node prueba-egipto.cjs todos 3   (tres semillas; suma el daño de cada zona y la vida al entrar)
 node pruebas.cjs herramientas (solo las pruebas con esa palabra en el nombre)
 
 Para generar la secuencia de prueba con Chromium y Playwright en Linux, después de compilar ejecutá

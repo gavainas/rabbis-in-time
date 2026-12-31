@@ -6,7 +6,8 @@ const [mode='todos',seeds='1',source='main.js',shots]=process.argv.slice(2)
 const executablePath=require('./navegador.cjs')
 const KEYS=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','KeyC','KeyV'],['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH','KeyJ']]
 // DESDE=roma empieza en esa época y HASTA=13 termina al salir de la zona 13, para repartir la campaña en tandas paralelas.
-const from=process.env.DESDE||'',until=+(process.env.HASTA||99)
+// DETALLE=1 suma una línea con el daño recibido en cada zona y la vida con que se entra a cada una (para el balance).
+const from=process.env.DESDE||'',until=+(process.env.HASTA||99),detail=!!process.env.DETALLE
 const LIMIT=60*(+process.env.LIMITE||900) // quince minutos de juego: con los jefes en tres actos (JF-01 a JF-05) la campaña completa dura entre 6 y 10 minutos
 function page(){
  const extra='\nwindow.__see=()=>({mode:leonMode,chapter,travel,crown,mar:mar&&{fase:mar.fase,x:mar.x,libre:mar.libre,g:mar.ataque&&{...mar.ataque.plan[mar.ataque.i],t:mar.ataque.t}},ward:typeof ward==="undefined"?0:ward,hazard:hazard&&{...hazard},heroes:heroes.map(a=>({i:a.i,x:a.x,z:a.z,y:a.y,hp:a.hp,mp:a.mp,cd:a.cd,dir:a.dir,grip:!!a.grip,glass:!!a.glass})),foes:foes.filter(e=>e.hp>0&&!e.fly&&!e.caught).map(e=>({x:e.x,z:e.z,wind:e.wind,tired:e.tired,captain:!!e.captain,troop:e.troop,charge:e.charge?{lanes:e.charge.lanes,gap:e.charge.gap}:null,clk:e.clk?{kind:e.clk.kind,t:e.clk.t,ghost:e.clk.ghost,from:e.clk.from}:null,mark:e.mark&&e.mark.leap?{x:e.mark.x,z:e.mark.z}:null,wave:e.wave?{x:e.wave.x,z:e.wave.z,r:e.wave.r}:null,stamp:e.stamp?{dir:e.dir}:null,bag:e.bag?{z:e.bag.z,t:e.bag.t}:null})),courier:typeof courier==="undefined"||!courier?null:{done:courier.done,lit:courier.lit,lamp:courier.lamp,real:courier.figures.find(f=>f.real)},carts:typeof carts==="undefined"||!carts?null:{done:carts.done,pos:Object.fromEntries(carts.carts.map(c=>[c.id,c.pos]))},gears:typeof gears==="undefined"||!gears?null:{done:gears.done,list:gears.gears.map(g=>({x:g.x,z:g.z,pos:g.steps%4}))},seal:typeof seal==="undefined"||!seal?null:{done:seal.done,dest:seal.dest,jars:seal.jars.map(j=>({x:j.x,z:j.z,kind:j.kind,held:j.held,look:j.look,lookBy:j.lookBy}))}})\n'
@@ -137,10 +138,10 @@ async function play(browser,file,who,seed){
  await p.evaluate(()=>__step(3))
  if(who==='shlomi')await p.keyboard.press('ArrowRight')
  await p.keyboard.press(who==='coop'?'Digit2':'Enter')
- let s=await p.evaluate(()=>__step(2)),down=new Set,frames=0,deaths=0,damage=0,zone=-1,started=0,zones=[],captain=false,seen=new Set
+ let perZone=[],entry=[],dz=0,s=await p.evaluate(()=>__step(2)),down=new Set,frames=0,deaths=0,damage=0,zone=-1,started=0,zones=[],captain=false,seen=new Set
  while(s.mode!=='finished'&&s.chapter<until&&frames<LIMIT){
   if(s.mode==='lost'){deaths++;for(const k of down)await p.keyboard.up(k);down.clear();await p.keyboard.press('Enter')}
-  if(s.chapter!==zone){if(zone>=0)zones.push(((frames-started)/60).toFixed(1));zone=s.chapter;started=frames
+  if(s.chapter!==zone){if(zone>=0){zones.push(((frames-started)/60).toFixed(1));perZone.push(Math.round(dz))};dz=0;entry.push(s.heroes.map(a=>Math.round(a.hp)).join('+'));zone=s.chapter;started=frames
    if(shots){fs.mkdirSync(shots,{recursive:true});await p.evaluate(()=>__step(40));frames+=40;await p.screenshot({path:`${shots}/${who}-zona${zone+1}.png`})}}
   const want=new Set,taps=[]
   s.heroes.forEach((_,j)=>{const o=decide(s,j);o.hold.forEach(k=>want.add(k));taps.push(...o.tap)})
@@ -151,9 +152,10 @@ async function play(browser,file,who,seed){
   if(shots)for(const e of s.foes)if(e.troop&&e.wind>0&&e.wind<.3&&!seen.has(e.troop)){seen.add(e.troop);await p.screenshot({path:`${shots}/${who}-${e.troop}.png`})}
   const before=s.heroes.map(a=>a.hp)
   s=await p.evaluate(()=>__step(4));frames+=4
-  s.heroes.forEach((a,j)=>damage+=Math.max(0,before[j]-a.hp))
+  s.heroes.forEach((a,j)=>{const x=Math.max(0,before[j]-a.hp);damage+=x;dz+=x})
  }
- zones.push(((frames-started)/60).toFixed(1))
+ zones.push(((frames-started)/60).toFixed(1));perZone.push(Math.round(dz))
+ if(detail)console.log(['DETALLE',who,'semilla '+seed,'daño por zona '+perZone.join(' / '),'vida al entrar '+entry.join(' / ')].join('\t'))
  if(shots)await p.screenshot({path:`${shots}/${who}-final.png`})
  await p.close()
  return {who,seed,ok:(s.mode==='finished'||s.chapter>=until)&&!errors.length,seconds:+(frames/60).toFixed(1),zones,deaths,damage,errors}
