@@ -13,6 +13,8 @@ Tocá **Práctica** o pulsá **7**, elegí un jefe y arrancá con Enter o 2. Se 
 
 [El arco del guardián](https://rabbis-nilo-leon.batistutu.chatgpt.site/#arco) (MG-01, práctica en La Arena): tres tantos con una pelota mientras siguen llegando guardias. Reglas, pruebas y lo que falta en [MINIJUEGOS.md](MINIJUEGOS.md).
 
+[La cesta](https://rabbis-nilo-leon.batistutu.chatgpt.site/#cesta) (MG-02, práctica en Los Arcos): saltá y lanzá en el aire; solo cuenta la pelota que baja por el aro.
+
 [El camino gira](https://rabbis-nilo-leon.batistutu.chatgpt.site/#ruta) (RUTA-01, práctica en la Vía Apia): el avance lateral gira hacia el fondo con la cámara subiendo y vuelve al costado. Detalles en [RUTAS.md](RUTAS.md).
 
 ### Recuerdos

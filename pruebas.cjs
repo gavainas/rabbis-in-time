@@ -24,6 +24,8 @@ const T=[
  ['2026-12-31/REC-01/recuerdos','node',['evidencia/2026-12-31/REC-01/recuerdos.cjs',repo]],
  ['2026-12-31/RUTA-01/ruta','node',['evidencia/2026-12-31/RUTA-01/ruta.cjs',repo]],
  ...['1','2'].map(j=>['RUTA-01 ruta jugada '+j+'J','node',['evidencia/2026-12-31/RUTA-01/jugar-ruta.cjs',repo,j]],o=>/^OK/m.test(o)),
+ ['2026-12-31/MG-02/cesta','node',['evidencia/2026-12-31/MG-02/cesta.cjs',repo]],
+ ...['1','2'].map(j=>['MG-02 cesta jugada '+j+'J','node',['evidencia/2026-12-31/MG-01/jugar-arco.cjs',repo,j,'-','cesta']],o=>/^OK/m.test(o)),
  ['2026-12-31/MG-01/arco','node',['evidencia/2026-12-31/MG-01/arco.cjs',repo]],
  ...['1','2'].map(j=>['MG-01 arco jugado '+j+'J','node',['evidencia/2026-12-31/MG-01/jugar-arco.cjs',repo,j]],o=>/^OK/m.test(o)),
  ['2026-12-29/PROG-03/transiciones','node',['evidencia/2026-12-29/PROG-03/transiciones.cjs',repo]],
