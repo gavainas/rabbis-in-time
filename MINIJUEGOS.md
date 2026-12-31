@@ -141,3 +141,32 @@ provisorio de los carros de Pésaj. Faltan arte con Layer y una pose de empujar.
 ![Instrucciones](evidencia/2026-12-31/MG-03/instrucciones.jpg)
 ![Péndulo](evidencia/2026-12-31/MG-03/pendulo-logrado.jpg)
 ![Carro 2J](evidencia/2026-12-31/MG-03/carro-2j.jpg)
+
+## MG-04 · Variantes por época (de a una)
+
+La tarea pide probar las variantes de a una, sobre el marco de MG-03. Primera: **la memoria con luces**.
+
+**Las luces de la ventana** · La Ventana (zona 8, Judea, con la menorá de fondo) · `Leon.html#memoria`
+
+- Cuatro lámparas de barro al fondo. Se prenden en orden («MIRÁ…»); después hay que repetirlo parándose junto
+  a cada lámpara y golpeando («TU TURNO · 0 / 2»).
+- Tres rondas: 2, 3 y 4 luces. Cada ronda conserva las luces anteriores y suma una.
+- Una lámpara equivocada cuenta un error y se vuelve a mostrar la misma secuencia. Con tres errores se apagan:
+  «¡CASI!», sin premio, y la zona sigue con su oleada.
+- El reloj (30 s, opcional con ABAJO) solo corre mientras repetís, no mientras mirás.
+- De a dos, cualquiera puede tocar la lámpara que sigue. Cada lámpara suena con una nota propia.
+- Dura unos 15 a 25 s jugando bien.
+
+**Pruebas:** `evidencia/2026-12-31/MG-04/memoria.cjs` (16 comprobaciones, dentro de `node pruebas.cjs`).
+- Instrucciones; se muestran dos luces durante más de un segundo; mientras tanto el reloj no corre.
+- Lejos de las lámparas no cuenta; el error repite la misma secuencia; acertar suma una luz y conserva las anteriores.
+- 1J logrado con teclas reales; llega la oleada y la zona se supera; no toca la partida guardada.
+- Tres errores: sin premio, sin perder el nivel. 2J: se turnan y lo logran.
+
+**Arte provisorio:** lámparas, llamas y carteles dibujados con código; faltan lámparas de aceite con Layer.
+
+**Variantes que siguen** (de a una, eligiendo según diversión en 1J y costo de arte): seguimiento de máscaras
+(Shushán), estatuas (Roma), piso peligroso y bonus de vasijas.
+
+![Mirá](evidencia/2026-12-31/MG-04/memoria-mira.jpg)
+![Tu turno](evidencia/2026-12-31/MG-04/memoria-1j.jpg)

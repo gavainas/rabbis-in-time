@@ -17,6 +17,8 @@ Tocá **Práctica** o pulsá **7**, elegí un jefe y arrancá con Enter o 2. Se 
 
 Desafíos breves (MG-03): [el péndulo](https://rabbis-nilo-leon.batistutu.chatgpt.site/#pendulo) en El Taller y [el carro trabado](https://rabbis-nilo-leon.batistutu.chatgpt.site/#empujar) en el mercado. Fallar no hace perder el nivel.
 
+Variantes por época (MG-04): [las luces de la ventana](https://rabbis-nilo-leon.batistutu.chatgpt.site/#memoria), una memoria con las lámparas de Janucá.
+
 [El camino gira](https://rabbis-nilo-leon.batistutu.chatgpt.site/#ruta) (RUTA-01, práctica en la Vía Apia): el avance lateral gira hacia el fondo con la cámara subiendo y vuelve al costado. Detalles en [RUTAS.md](RUTAS.md).
 
 [La persecución](https://rabbis-nilo-leon.batistutu.chatgpt.site/#persecucion) (RUTA-02, práctica en La Terminal): el tramo avanza solo; saltá las valijas y cambiá de fila con los carros.
