@@ -9,6 +9,7 @@
 //   mascaras Purim: el anillo del rey queda bajo una de tres máscaras que se mezclan; golpeá la que lo tiene.
 //   estatuas Roma: avanzá mientras la estatua da la espalda; si te ve moverte, volvés a la salida.
 //   piso     La Grieta: las baldosas avisan y se abren; juntá cinco chispas sin caer en los huecos.
+//   vasijas  Egipto: rompé vasijas de barro; las doradas valen doble y la del escorpión (tapa negra, tiembla) no se toca.
 // En 2J los dos suman: comparten intentos en el péndulo y empujan juntos el carro, con menos fuerza cada uno
 // para que jugar solo siga siendo posible y de a dos sea una ventaja, no un requisito.
 //
@@ -21,6 +22,7 @@ const {abs,min,max,sin,cos,PI,floor,ceil}=Math
 export const DESAFIOS={
  pendulo:{titulo:'EL PÉNDULO DEL TALLER',como:['Golpeá cuando el péndulo pase por la franja dorada.','Tres aciertos en seis intentos. Apurarse gasta intentos.'],limite:24,meta:3,intentos:6},
  empujar:{titulo:'EL CARRO TRABADO',como:['Parate detrás del carro y golpeá una y otra vez para empujarlo.','Si parás, el carro vuelve para atrás. Llevalo hasta la marca.'],limite:18,meta:1},
+ vasijas:{titulo:'LAS VASIJAS DEL MUELLE',como:['Rompé vasijas hasta juntar doce puntos. Las doradas valen dos.','La de tapa negra que tiembla tiene un escorpión: no la toques. Tres picaduras y se termina.'],limite:25,meta:12,errores:3},
  piso:{titulo:'EL PISO QUE SE ROMPE',como:['Juntá cinco chispas. Las baldosas que tiemblan en rojo se abren enseguida.','Salí de ellas a tiempo: caer en un hueco cuenta. Tres caídas y se termina.'],limite:25,meta:5,errores:3},
  estatuas:{titulo:'LA ESTATUA DEL CAMINO',como:['Avanzá hacia la corona de laurel mientras la estatua da la espalda.','Cuando tiembla, quedate quieto: si te ve moverte, volvés a la salida.'],limite:25,meta:1,errores:3},
  mascaras:{titulo:'¿DÓNDE ESTÁ EL ANILLO?',como:['El anillo del rey queda bajo una máscara y las máscaras se mezclan.','Seguila con la vista y golpeala. Tres rondas; tres errores y se termina.'],limite:20,meta:3,errores:3},
@@ -39,6 +41,10 @@ export const ESTATUA={x:6.4,z:-1.9,salida:-5.6,meta:4.6,espalda:[1.6,3],aviso:.5
 // Piso: 4 × 3 baldosas. Cada tanto algunas avisan (tiemblan) y después se abren un rato.
 // Cuantas más chispas, más baldosas a la vez. Nunca se abre la de la chispa.
 export const PISO={xs:[-4.5,-1.5,1.5,4.5],zs:[-1.7,0,1.7],ancho:1.45,hondo:.82,cada:1.7,aviso:.9,hueco:1.1,cuantas:[2,2,3,3,4],toma:.75}
+// Vasijas: seis lugares (3 × 2). Una vasija rota deja el lugar vacío un rato y aparece otra.
+// Una de cada cinco es dorada (2 puntos) y una de cada cinco tiene escorpión; nunca hay dos escorpiones a la vez.
+// Una vasija nueva crece durante «nace» segundos y mientras tanto no se puede romper (así un golpe repetido no pica).
+export const VASIJAS={xs:[-3.2,0,3.2],zs:[-2,1.3],cerca:1.25,vuelve:.7,nace:.4,dorada:.2,escorpion:.2}
 const INSTRUCCIONES=1.2,RESULTADO=2.4
 
 export function crearDesafio(tipo,n,{reloj=true,azar=Math.random}={}){
@@ -55,12 +61,17 @@ export function crearDesafio(tipo,n,{reloj=true,azar=Math.random}={}){
   // estatuas: estado de la estatua, cuánto le queda, y dónde estaba cada héroe al empezar a mirar
   estatua:'espalda',queda2:0,quietos:{},
   // piso: estado de cada baldosa {aviso,hueco}, la chispa, cuántas se juntaron y el próximo turno
-  baldosas:Array.from({length:12},()=>({aviso:0,hueco:0})),chispa:-1,juntadas:0,turno:0,caidas:{}}
+  baldosas:Array.from({length:12},()=>({aviso:0,hueco:0})),chispa:-1,juntadas:0,turno:0,caidas:{},
+  // vasijas: cada lugar {tipo:'barro'|'dorada'|'escorpion'|'', vuelve, rota} y los puntos juntados
+  vasijas:Array.from({length:6},()=>({tipo:'',vuelve:0,rota:0})),puntos:0}
 }
 
 function empezar(D,env){D.fase='juego';D.t=0;D.queda=D.def.limite;if(D.tipo==='memoria')nuevaRonda(D,true);if(D.tipo==='mascaras')mezclar(D)
  if(D.tipo==='estatuas'){for(const h of env.heroes){h.x=ESTATUA.salida;h.z=h.id?.9:-.3};girar(D,'espalda')}
- if(D.tipo==='piso'){D.turno=1;nuevaChispa(D)}}
+ if(D.tipo==='piso'){D.turno=1;nuevaChispa(D)}
+ if(D.tipo==='vasijas')D.vasijas.forEach((v,k)=>{v.tipo='';v.vuelve=.15*k;v.rota=0})}
+export const lugarVasija=k=>({x:VASIJAS.xs[k%3],z:VASIJAS.zs[Math.floor(k/3)]})
+function nuevaVasija(D,v){const hay=D.vasijas.some(o=>o.tipo==='escorpion'),r=D.azar();v.tipo=r<VASIJAS.dorada?'dorada':!hay&&r<VASIJAS.dorada+VASIJAS.escorpion?'escorpion':'barro';v.rota=0;v.nace=VASIJAS.nace}
 const baldosa=k=>({x:PISO.xs[k%4],z:PISO.zs[Math.floor(k/4)]})
 function baldosaDe(p){for(let k=0;k<12;k++){const b=baldosa(k);if(abs(p.x-b.x)<PISO.ancho&&abs(p.z-b.z)<PISO.hondo)return k};return -1}
 function nuevaChispa(D){const libres=[...Array(12).keys()].filter(k=>k!==D.chispa&&!D.baldosas[k].aviso&&!D.baldosas[k].hueco);D.chispa=libres[Math.floor(D.azar()*libres.length)]}
@@ -115,6 +126,18 @@ export function tocarDesafio(D,h,{golpe,abajo},env){
   env.pop(h,bien?'¡JUSTO!':'¡TARDE!',bien)
   if(D.aciertos>=D.def.meta)terminar(D,true,env)
   else if(D.aciertos+D.fallos>=D.def.intentos)terminar(D,false,env)
+ }else if(D.tipo==='vasijas'){
+  let k=-1,mejor=VASIJAS.cerca
+  D.vasijas.forEach((v,i)=>{if(!v.tipo||v.nace>0)return;const p=lugarVasija(i),dx=abs(h.x-p.x);if(dx<mejor&&abs(h.z-p.z)<.9){mejor=dx;k=i}})
+  if(k<0)return
+  const v=D.vasijas[k],tipo=v.tipo;v.tipo='';v.rota=.5;v.vuelve=VASIJAS.vuelve;v.fue=tipo
+  if(tipo==='escorpion'){
+   D.errores++;h.inv=max(h.inv||0,.5);env.pop(h,'¡PICADURA!',false);env.sonido(false)
+   if(D.errores>=D.def.errores)terminar(D,false,env)
+  }else{
+   D.puntos+=tipo==='dorada'?2:1;env.pop(h,tipo==='dorada'?'+2':'+1',true);env.sonidoNota(D.puntos%4)
+   if(D.puntos>=D.def.meta)terminar(D,true,env)
+  }
  }else if(D.tipo==='mascaras'){
   if(D.etapa!=='elige')return
   let k=-1,mejor=MASCARAS.cerca
@@ -154,6 +177,7 @@ export function moverDesafio(D,d,env){
  D.t+=d
  if(D.fase==='instrucciones')return null
  if(D.fase==='resultado')return D.t>RESULTADO?'fin':null
+ if(D.tipo==='vasijas')for(const v of D.vasijas){v.rota=max(0,v.rota-d);v.nace=max(0,(v.nace||0)-d);if(!v.tipo&&(v.vuelve-=d)<=0)nuevaVasija(D,v)}
  if(D.tipo==='piso'){
   for(const b of D.baldosas){
    if(b.aviso>0){b.aviso-=d;if(b.aviso<=0){b.aviso=0;b.hueco=PISO.hueco}}
@@ -256,6 +280,7 @@ export function dibujarDesafio(c,D,X,Y,txt,t,dibujarCarro){
  else if(D.tipo==='mascaras')mascaras(c,D,X,Y,txt,t)
  else if(D.tipo==='estatuas')estatuas(c,D,X,Y,txt,t)
  else if(D.tipo==='piso')piso(c,D,X,Y,txt,t)
+ else if(D.tipo==='vasijas')vasijas(c,D,X,Y,txt,t)
  else carro(c,D,X,Y,txt,t,dibujarCarro)
  // Reloj (si está prendido) y progreso.
  if(D.fase==='juego'){
@@ -362,6 +387,38 @@ function mascaras(c,D,X,Y,txt,t){
   const msg={muestra:['¡MIRÁ DÓNDE ESTÁ!','#54ffdb'],mezcla:['SEGUILA…','#54ffdb'],elige:['¿CUÁL ES?  GOLPEALA','#ffd24a'],revela:[D.elegida===D.anillo?'¡BIEN!':'ERA ESTA','#ffd24a']}[D.etapa]
   if(msg)txt(msg[0],640,186,24,msg[1],'center','B',4)
   for(let i=0;i<D.def.meta;i++){const x=640+(i-1)*34;c.save();c.fillStyle=i<D.ronda?'#ffd24a':'#151129aa';c.strokeStyle='#151129';c.lineWidth=3;c.beginPath();c.arc(x,152,11,0,7);c.fill();c.stroke();c.restore()}
+  for(let i=0;i<D.def.errores;i++)txt(i<D.errores?'✕':'·',820+i*22,160,22,i<D.errores?'#ff5a4a':'#f6efe066','center','B')
+ }
+}
+
+function vasijas(c,D,X,Y,txt,t){
+ // Las de atrás primero, para que las de adelante las tapen.
+ D.vasijas.forEach((v,k)=>{
+  const p=lugarVasija(k),x=X(p)+(v.tipo==='escorpion'?3*sin(t*34+k):0),y=Y(p)
+  c.save();c.fillStyle='#2c102b60';c.beginPath();c.ellipse(X(p),y,40,10,0,0,7);c.fill()
+  if(v.tipo){
+   // Crece desde el piso al aparecer.
+   const g=.78*(.4+.6*(1-(v.nace||0)/VASIJAS.nace));c.translate(x,y);c.scale(g,g);c.translate(-x,-y)
+   const cuerpo=v.tipo==='dorada'?'#ffcf3a':'#c86a3a',borde='#151129'
+   c.fillStyle=cuerpo;c.strokeStyle=borde;c.lineWidth=4
+   c.beginPath();c.moveTo(x-16,y-86);c.quadraticCurveTo(x-44,y-60,x-30,y-14);c.quadraticCurveTo(x,y+4,x+30,y-14);c.quadraticCurveTo(x+44,y-60,x+16,y-86);c.closePath();c.fill();c.stroke()
+   c.fillStyle=v.tipo==='dorada'?'#fff0a8':'#e8945e';c.fillRect(x-30,y-58,60,8)
+   c.fillStyle=v.tipo==='escorpion'?'#151129':cuerpo;c.beginPath();c.ellipse(x,y-88,20,7,0,0,7);c.fill();c.stroke()
+   if(v.tipo==='escorpion'){
+    // Pinzas que asoman por debajo de la tapa.
+    c.strokeStyle='#151129';c.lineWidth=4
+    for(const s of [-1,1]){c.beginPath();c.moveTo(x+s*14,y-90);c.quadraticCurveTo(x+s*30,y-106-4*sin(t*20),x+s*24,y-114);c.stroke()}
+   }
+   if(v.tipo==='dorada'){c.globalAlpha=.4+.3*sin(t*8);txt('✦',x+24,y-70,20,'#fff4c0','center','B');c.globalAlpha=1}
+  }else if(v.rota>0){
+   // Pedazos que saltan.
+   const u=1-v.rota/.5;c.fillStyle=v.fue==='dorada'?'#ffcf3a':v.fue==='escorpion'?'#151129':'#c86a3a'
+   for(let i=0;i<6;i++){const a=i/6*PI*2;c.save();c.translate(x+cos(a)*50*u,y-40+sin(a)*30*u-40*u+60*u*u);c.rotate(a+u*6);c.fillRect(-7,-5,14,10);c.restore()}
+  }
+  c.restore()
+ })
+ if(D.fase==='juego'){
+  txt('PUNTOS  '+D.puntos+' / '+D.def.meta,640,186,24,'#ffd24a','center','B',4)
   for(let i=0;i<D.def.errores;i++)txt(i<D.errores?'✕':'·',820+i*22,160,22,i<D.errores?'#ff5a4a':'#f6efe066','center','B')
  }
 }

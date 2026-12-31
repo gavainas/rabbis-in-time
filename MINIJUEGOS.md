@@ -210,7 +210,34 @@ oleada y zona superada; tres caídas sin perder el nivel; 2J.
 
 **Arte provisorio:** baldosas, grietas y chispa dibujadas con código sobre el fondo de Los Recuerdos.
 
-**Variante que sigue:** bonus de vasijas.
+**Las vasijas del muelle** (quinta variante) · Muelle del Nilo (zona 0, Egipto) · `Leon.html#vasijas`
+
+- Seis vasijas de barro (3 × 2). Rompelas con GOLPE hasta juntar doce puntos; la dorada vale dos.
+- La de tapa negra que tiembla, con pinzas que asoman, tiene un escorpión: romperla pica. Nunca hay dos a la vez.
+- Cada vasija rota vuelve a aparecer en 0,7 s y crece durante 0,4 s; mientras crece no se puede romper, así un
+  golpe repetido no pica por sorpresa.
+- Tres picaduras o 25 s: sin premio, y la zona sigue. De a dos, los dos suman al mismo contador.
+
+**Pruebas:** `evidencia/2026-12-31/MG-04/vasijas.cjs` (17 comprobaciones): aparecen las seis; nunca dos escorpiones;
+barro +1, dorada +2, escorpión pica; la recién aparecida no se rompe; 1J jugado con teclas reales; oleada y zona
+superada; tres picaduras sin perder el nivel; 2J.
+
+**Arte provisorio:** vasijas, tapa, pinzas y pedazos dibujados con código.
+
+### Las cinco variantes, para elegir
+
+| Variante | Zona de prueba | Qué pide | Arte que falta (Layer) |
+|---|---|---|---|
+| Memoria con luces | La Ventana (8) | Memoria y orden | 4 lámparas de Janucá, prendidas y apagadas |
+| ¿Dónde está el anillo? | Puerta del Rey (5) | Seguir con la vista | 3 máscaras de Purim, anillo, pedestal |
+| La estatua del camino | Vía Apia (10) | Paciencia y reflejos | Estatua romana de espaldas y de frente, corona |
+| El piso que se rompe | Los Recuerdos (19) | Moverse y leer avisos | Baldosa sana, agrietada y abierta, chispa |
+| Las vasijas del muelle | Muelle del Nilo (0) | Velocidad y atención | Vasija de barro, dorada, con escorpión y rota |
+
+Todas se pueden jugar solo y de a dos, y fallar nunca hace perder el nivel. **Falta que Gabriel elija** cuáles
+quedan en la campaña y en qué zonas; hasta entonces solo se juegan desde sus enlaces de práctica.
+
+![Vasijas](evidencia/2026-12-31/MG-04/vasijas-tipos.jpg)
 
 ![Piso](evidencia/2026-12-31/MG-04/piso-aviso.jpg)
 
