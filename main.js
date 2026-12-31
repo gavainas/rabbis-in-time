@@ -2070,7 +2070,7 @@ for(let k of ['cd','inv','stun','atk'])a[k]=max(0,a[k]-d)
 if(!a.fly&&!a.caught){a.x+=a.vx*d;a.vx*=Math.exp(-9*d);a.vy-=22*d;a.y=max(0,a.y+a.vy*d);if(!a.y)a.vy=0}
 const prevX=a.x,prevZ=a.z
 if(a.i<4)enEscena(mar)?caminar(mar,a,d):subiendo(fiesta)?subir(fiesta,a,d):player(a,d);else enemy(a,upbeat>0?.32*d:d)
-if(!a.fly&&a!==boss){a.x=clamp(a.x,-7.25,7.25);a.z=clamp(a.z,-3.3,fondoZ())}
+if(!a.fly&&a!==boss){if(ruta)limitarRuta(ruta,a,heroes);else{a.x=clamp(a.x,-7.25,7.25);a.z=clamp(a.z,-3.3,fondoZ())}}
 if(a.pending&&(a.pending.delay-=d)<=0){let hit=a.pending;a.pending=null;connect(a,hit.k,hit.range)}
 if(a.y>.001)a.raised=true
 else if(a.raised){if(a.slammed){thud(a,-a.dir,true);a.slammed=false}else if(a.kind===6||a.stun>0||pilot&&(a.i<4||a.dead))dust.push({x:a.x,z:a.z,t:time});a.landed=time+.19;a.raised=false
@@ -2352,6 +2352,9 @@ let toolDemo=false
 // MG-01: el arco del guardián (Leon.html#arco), práctica en La Arena de Roma.
 import {crearArco,moverArco,moverArquero,tomarPelota,dibujarArco,dibujarPelota,dibujarMarcador} from './arco.js'
 let arco=null,arcoDemo=false
+// RUTA-01: el camino gira hacia el fondo (Leon.html#ruta), práctica en la Vía Apia.
+import {crearRuta,moverRuta,limitarRuta,zoomRuta,dibujarRuta} from './ruta.js'
+let ruta=null,rutaDemo=false
 const toolEnv={
  get heroes(){return heroes},get foes(){return foes},hit:(a,d,dir,f)=>hit(a,d,dir,f),
  pop:(a,t)=>pop(a,t,gold),sound:(...a)=>sound(...a),say:(t,d)=>say(t,d),
@@ -2588,6 +2591,15 @@ const arcoEnv={
  apunta:a=>{const k=controls[a.id];return held.has(k[3])?1:held.has(k[2])?-1:0},
  pop:(a,t)=>pop(a,t,gold),say:(t,d)=>say(t,d),notice(t){notice=t;cue=time+1.4},sound:(...a)=>sound(...a),azar:()=>r()
 }
+// RUTA-01: guardias de cada tramo (a la derecha en el costado, arriba en el giro).
+function rutaGuardias(k,donde){
+ for(let j=0;j<k;j++){
+  spawn(foes.length);const e=foes.at(-1);e.era=eraAt(chapter).id;e.flank=false
+  if(donde==='arriba'){e.x=-1.8+j*1.8;e.z=-9.4+(j%2)*.6;e.side=0}
+  else{e.x=3.6+j*1.1;e.z=[-1.6,1.4,0,-2.6,2.2][j%5];e.side=-1}
+ }
+}
+const rutaEnv={get heroes(){return heroes},foes:()=>foes,spawn:rutaGuardias,notice(t){notice=t;cue=time+1.5},say:(t,d)=>say(t,d)}
 function jugarArco(d){
  moverArco(arco,d,arcoEnv)
  if(arco.fin!=null){
@@ -2627,7 +2639,8 @@ function readStart(){
  // #practica-mar: directo a la batalla del Mar Rojo.
  if(hash==='practica-mar'){startAt=0;practice=bossRun=true;directo=3;return true}
  directo=0
- arcoDemo=hash==='arco'
+ arcoDemo=hash==='arco';rutaDemo=hash==='ruta'
+ if(rutaDemo){startAt=0;practice=true;bossRun=false;directo=first;return true}
  if(arcoDemo){startAt=0;practice=true;bossRun=false;directo=first+2;return true}
  if(toolDemo){startAt=0;practice=bossRun=false;return true}
  const idx=hashes.indexOf(single?hash.slice(9):hash)
@@ -2692,6 +2705,14 @@ function enterEgypt(index){
   for(let j=0;j<n;j++){spawn(1+j);const e=foes.at(-1);e.x=2+j*1.5;e.z=j?-1.5:1.5;e.side=-1;e.era=eraAt(index).id}
   notice='EL ARCO DEL GUARDIÁN';cue=time+1.8
   say('Pateá la pelota con el golpe o agarrala y lanzala. Aturdí al guardián para que no ataje.',5)
+ }
+ // RUTA-01: oleada lateral, giro hacia el fondo con otra oleada arriba y vuelta al costado.
+ ruta=rutaDemo&&index===first?crearRuta(n):null
+ if(ruta){
+  for(const e of foes){scene.remove(e.root)};foes=[];fiesta=null;jars=[];horde=9
+  // Práctica limpia: sin el polvo ni los premios de herramientas de la Vía Apia.
+  tools.points=[];rutaGuardias(n+1,'derecha')
+  notice='LA VÍA APIA  ·  EL CAMINO GIRA';cue=time+1.8
  }
  // Solo jefes: la primera oleada no cuenta, el jefe llega enseguida.
  if(bossRun&&index!==courtIndex&&index!==2&&wavesHere()>1)for(const e of foes){e.hp=0;e.dead=.001}
@@ -2873,6 +2894,7 @@ function advanceEgypt(d){
  if(luces)encender(d)
  if(fiesta)festejar(d)
  if(arco){jugarArco(d);return}
+ if(ruta){if(moverRuta(ruta,d,rutaEnv)==='fin')practiceWin();return}
  if(foes.length)return
  if(horde<wavesHere()){reinforce();return}
  if(luces&&luces.fase!=='listo')return
@@ -3075,7 +3097,7 @@ function leonFrame(d){
   if(state==='lost')leonMode='lost'
  }
  const {nile,foreground,fighter,face,bar,oval,local,path}=art2
- const a=heroes[0],X=b=>640+74*b.x,alto=mar?.alto||0,Y=b=>539-alto+b.z*31
+ const a=heroes[0],X=b=>640+74*b.x,alto=mar?.alto||(ruta?ruta.cam:0),Y=b=>539-alto+b.z*31
  if([...document.images].some(img=>!img.complete)){
   bar(0,0,W,H,ink);txt('CARGANDO EGIPTO…',640,360,34,gold);return
  }
@@ -3083,7 +3105,9 @@ function leonFrame(d){
  if(leonMode==='ready'){selection();return}
  if(leonMode==='trans'){dibujarTransicion(c,transicion,W,H,txt,touchHints);return}
  c.save();if(mar&&!travel)camaraMar(c,mar)
+ if(ruta){c.save();zoomRuta(c,ruta)}
  const view=backdrop(d)
+ if(ruta)c.restore()
  if(mar&&!travel){moshe(c,mar,time);marcasMar(c,mar,Y)}
  if(chapter===2){
   const negativa=crown&&curse<.8&&!hazard&&recoil<=0
@@ -3249,6 +3273,7 @@ function leonFrame(d){
  if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt,true)
  if(!chapter&&!travel)foreground()
  if(mar&&!travel){carro(c,mar,time);regaloMar(c,mar)}
+ if(ruta)dibujarRuta(c,ruta,X,Y,txt,time)
  if(arco){if(!pelotaLista)dibujarPelota(c,arco,time);c.save();c.setTransform(1,0,0,1,0,0);dibujarMarcador(c,arco,txt);c.restore()}
  for(const a of heroes)if(a.grip){
   c.save();c.translate(0,-alto);drawFlight(c,a.grip,view);c.restore()
@@ -3297,7 +3322,7 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=leonMode==='finished'||arco||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':luces&&luces.fase!=='listo'||fiesta&&!fiesta.listo?'':'AVANZÁ  →'):chapter===3?mar.fase==='orilla'?'CORRÉ A LA ORILLA  →':mar.fase!=='pelea'?'':mar.ataque?(mar.ataque.plan[mar.ataque.i].tipo==='latigo'?'¡SALTÁ O CAMBIÁ DE FILA!':'¡MOVETE DE COSTADO!'):'LANZÁ GUARDIAS CONTRA EL CARRO  •  C × 2':chapter===2?!crown?'':hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ let hint=leonMode==='finished'||arco||ruta||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':luces&&luces.fase!=='listo'||fiesta&&!fiesta.listo?'':'AVANZÁ  →'):chapter===3?mar.fase==='orilla'?'CORRÉ A LA ORILLA  →':mar.fase!=='pelea'?'':mar.ataque?(mar.ataque.plan[mar.ataque.i].tipo==='latigo'?'¡SALTÁ O CAMBIÁ DE FILA!':'¡MOVETE DE COSTADO!'):'LANZÁ GUARDIAS CONTRA EL CARRO  •  C × 2':chapter===2?!crown?'':hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
  if(mar&&(mar.fase==='pelea'||mar.fase==='clavado')&&!travel){
   bar(468,136,344,13,ink)
   const w=338/mar.max
@@ -3341,9 +3366,9 @@ function leonFrame(d){
   bar(0,0,W,H,'#09061cb8')
   plaque(306,143,668,434,night,gold)
   txt(label+'    /    '+score+' PTS',640,190,25,gold,'center','B')
-  txt(end?(practice?(arco?'¡PASO ABIERTO!':'¡JEFE VENCIDO!'):'¡VOLVIMOS A CASA!'):lost?'CAÍSTE EN COMBATE':'PAUSA',640,260,58,lost?'#ff8264':white)
+  txt(end?(practice?(arco?'¡PASO ABIERTO!':ruta?'¡CAMINO RECORRIDO!':'¡JEFE VENCIDO!'):'¡VOLVIMOS A CASA!'):lost?'CAÍSTE EN COMBATE':'PAUSA',640,260,58,lost?'#ff8264':white)
   if(end&&practice){
-   txt(arco?'EL ARCO DEL GUARDIÁN   ·   3 TANTOS':'PRÁCTICA   ·   '+startNames[startAt],640,345,31,aqua)
+   txt(ruta?'LA VÍA APIA   ·   EL CAMINO GIRA':arco?'EL ARCO DEL GUARDIÁN   ·   3 TANTOS':'PRÁCTICA   ·   '+startNames[startAt],640,345,31,aqua)
    txt('Tu partida guardada sigue intacta',640,395,24,white,'center','B')
   }else if(end){
    txt('MONTEVIDEO   ·   CUATRO SEGUNDOS DE CINTA',640,326,22,gold,'center','B')
