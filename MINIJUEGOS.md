@@ -180,8 +180,25 @@ anillo sigue bajo la misma; no se puede elegir antes; el reloj no corre mientras
 
 **Arte provisorio:** máscaras, anillo y pedestales dibujados con código.
 
-**Variantes que siguen** (de a una, eligiendo según diversión en 1J y costo de arte): estatuas (Roma), piso
-peligroso y bonus de vasijas.
+**La estatua del camino** (tercera variante) · Vía Apia (zona 10, Roma) · `Leon.html#estatuas`
+
+- Al empezar, los héroes van a la salida. Una estatua de mármol al fondo del camino da la espalda («¡AVANZÁ!»),
+  tiembla para avisar («¡QUIETOS!», 0,55 s) y se da vuelta a mirar con los ojos rojos («TE ESTÁ MIRANDO…»).
+- Mientras mira, el que se mueve (pasado un instante de gracia) vuelve a la salida («¡TE VIO!»). Quedarse
+  quieto no cuenta. Las duraciones cambian al azar, pero el aviso siempre llega antes de mirar.
+- Gana el primero que llega a la corona de laurel. Tres veces visto o 25 s sin llegar: sin premio, y la zona sigue.
+- De a dos avanzan los dos; el que llega primero gana para los dos.
+
+**Pruebas:** `evidencia/2026-12-31/MG-04/estatuas.cjs` (15 comprobaciones): el ciclo siempre pasa por el aviso;
+quieto no cuenta; moverse mientras mira devuelve a la salida; 1J jugado con teclas reales (avanzar de espaldas,
+frenar con el aviso); oleada y zona superada; tres errores y reloj sin perder el nivel; 2J.
+
+**Arte provisorio:** la estatua, la corona y la mirada se dibujan con código; falta una estatua romana con Layer
+(de espaldas y de frente).
+
+**Variantes que siguen** (de a una, eligiendo según diversión en 1J y costo de arte): piso peligroso y bonus de vasijas.
+
+![Estatua](evidencia/2026-12-31/MG-04/estatua-mira.jpg)
 
 ![Máscaras](evidencia/2026-12-31/MG-04/mascaras-muestra.jpg)
 ![Mezcla](evidencia/2026-12-31/MG-04/mascaras-mezcla.jpg)

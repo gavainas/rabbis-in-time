@@ -7,6 +7,7 @@
 // MG-04 (variantes por época, de a una):
 //   memoria  luces de Janucá: se prenden en orden y hay que repetirlo golpeando junto a cada lámpara.
 //   mascaras Purim: el anillo del rey queda bajo una de tres máscaras que se mezclan; golpeá la que lo tiene.
+//   estatuas Roma: avanzá mientras la estatua da la espalda; si te ve moverte, volvés a la salida.
 // En 2J los dos suman: comparten intentos en el péndulo y empujan juntos el carro, con menos fuerza cada uno
 // para que jugar solo siga siendo posible y de a dos sea una ventaja, no un requisito.
 //
@@ -19,6 +20,7 @@ const {abs,min,max,sin,cos,PI,floor,ceil}=Math
 export const DESAFIOS={
  pendulo:{titulo:'EL PÉNDULO DEL TALLER',como:['Golpeá cuando el péndulo pase por la franja dorada.','Tres aciertos en seis intentos. Apurarse gasta intentos.'],limite:24,meta:3,intentos:6},
  empujar:{titulo:'EL CARRO TRABADO',como:['Parate detrás del carro y golpeá una y otra vez para empujarlo.','Si parás, el carro vuelve para atrás. Llevalo hasta la marca.'],limite:18,meta:1},
+ estatuas:{titulo:'LA ESTATUA DEL CAMINO',como:['Avanzá hacia la corona de laurel mientras la estatua da la espalda.','Cuando tiembla, quedate quieto: si te ve moverte, volvés a la salida.'],limite:25,meta:1,errores:3},
  mascaras:{titulo:'¿DÓNDE ESTÁ EL ANILLO?',como:['El anillo del rey queda bajo una máscara y las máscaras se mezclan.','Seguila con la vista y golpeala. Tres rondas; tres errores y se termina.'],limite:20,meta:3,errores:3},
  memoria:{titulo:'LAS LUCES DE LA VENTANA',como:['Mirá el orden en que se prenden las lámparas.','Repetilo golpeando junto a cada una. Tres rondas; tres errores y se apagan.'],limite:30,meta:3,errores:3}
 }
@@ -30,6 +32,8 @@ export const CARRO={desde:-3.2,hasta:3,fuerza:[.2,.13],vuelve:.8,suelta:.12,z:0,
 export const MEMORIA={lamparas:[-3.3,-1.1,1.1,3.3],z:-1.9,cerca:1,muestra:.62,pausa:.26,largo:[2,3,4]}
 // Máscaras: tres lugares; cada ronda mezcla más veces y más rápido. El reloj solo corre mientras elegís.
 export const MASCARAS={lugares:[-2.4,0,2.4],z:-1.6,cerca:1,muestra:1.3,revela:1.1,cambios:[3,5,7],rapidez:[.6,.48,.38]}
+// Estatuas: espalda (se puede avanzar), aviso (tiembla: frená) y mira (quieto). Duraciones al azar dentro del rango.
+export const ESTATUA={x:6.4,z:-1.9,salida:-5.6,meta:4.6,espalda:[1.6,3],aviso:.55,mira:[1.4,2.2],gracia:.12,tolera:.06}
 const INSTRUCCIONES=1.2,RESULTADO=2.4
 
 export function crearDesafio(tipo,n,{reloj=true,azar=Math.random}={}){
@@ -42,10 +46,15 @@ export function crearDesafio(tipo,n,{reloj=true,azar=Math.random}={}){
   // memoria
   ronda:0,secuencia:[],paso:0,mostrando:0,luz:[0,0,0,0],errores:0,
   // máscaras: lugar de cada máscara, cuál tiene el anillo, etapa (muestra, mezcla, elige, revela) y cambios pendientes
-  lugar:[0,1,2],anillo:0,etapa:'',et:0,cambios:[],cambio:null,elegida:-1}
+  lugar:[0,1,2],anillo:0,etapa:'',et:0,cambios:[],cambio:null,elegida:-1,
+  // estatuas: estado de la estatua, cuánto le queda, y dónde estaba cada héroe al empezar a mirar
+  estatua:'espalda',queda2:0,quietos:{}}
 }
 
-function empezar(D){D.fase='juego';D.t=0;D.queda=D.def.limite;if(D.tipo==='memoria')nuevaRonda(D,true);if(D.tipo==='mascaras')mezclar(D)}
+function empezar(D,env){D.fase='juego';D.t=0;D.queda=D.def.limite;if(D.tipo==='memoria')nuevaRonda(D,true);if(D.tipo==='mascaras')mezclar(D)
+ if(D.tipo==='estatuas'){for(const h of env.heroes){h.x=ESTATUA.salida;h.z=h.id?.9:-.3};girar(D,'espalda')}}
+const entre=(D,[a,b])=>a+(b-a)*D.azar()
+function girar(D,e){D.estatua=e;D.queda2=e==='espalda'?entre(D,ESTATUA.espalda):e==='aviso'?ESTATUA.aviso:entre(D,ESTATUA.mira);D.quietos={}}
 // Máscaras: muestra el anillo y prepara los cambios de la ronda (pares de lugares).
 function mezclar(D){
  D.anillo=Math.floor(D.azar()*3);D.etapa='muestra';D.et=0;D.elegida=-1;D.cambio=null
@@ -82,7 +91,7 @@ function terminar(D,logrado,env){
 export function tocarDesafio(D,h,{golpe,abajo},env){
  if(D.fase==='instrucciones'){
   if(abajo){D.reloj=!D.reloj;env.sonidoCorto()}
-  if(golpe&&D.t>INSTRUCCIONES)empezar(D)
+  if(golpe&&D.t>INSTRUCCIONES)empezar(D,env)
   return
  }
  if(D.fase!=='juego'||!golpe)return
@@ -134,6 +143,26 @@ export function moverDesafio(D,d,env){
  D.t+=d
  if(D.fase==='instrucciones')return null
  if(D.fase==='resultado')return D.t>RESULTADO?'fin':null
+ if(D.tipo==='estatuas'){
+  D.queda2-=d
+  if(D.queda2<=0)girar(D,D.estatua==='espalda'?'aviso':D.estatua==='aviso'?'mira':'espalda')
+  for(const h of env.heroes){
+   if(h.hp<=0)continue
+   if(h.x>=ESTATUA.meta){terminar(D,true,env);return null}
+   // Mirando: después de un instante de gracia, el que se mueve vuelve a la salida.
+   if(D.estatua==='mira'){
+    const q=D.quietos[h.id]
+    if(!q){D.quietos[h.id]={x:h.x,z:h.z,t:0};continue}
+    q.t+=d
+    if(q.t<ESTATUA.gracia){q.x=h.x;q.z=h.z;continue}
+    if(abs(h.x-q.x)+abs(h.z-q.z)>ESTATUA.tolera){
+     D.errores++;env.pop(h,'¡TE VIO!',false);env.sonido(false)
+     h.x=ESTATUA.salida;h.vx=0;h.inv=.6;D.quietos[h.id]={x:h.x,z:h.z,t:-.4}
+     if(D.errores>=D.def.errores){terminar(D,false,env);return null}
+    }
+   }
+  }
+ }
  if(D.tipo==='mascaras'){
   D.et+=d
   if(D.etapa==='muestra'){if(D.et>=MASCARAS.muestra){D.etapa='mezcla';D.et=0}return null}
@@ -185,6 +214,7 @@ export function dibujarDesafio(c,D,X,Y,txt,t,dibujarCarro){
  if(D.tipo==='pendulo')pendulo(c,D,txt,t)
  else if(D.tipo==='memoria')memoria(c,D,X,Y,txt,t)
  else if(D.tipo==='mascaras')mascaras(c,D,X,Y,txt,t)
+ else if(D.tipo==='estatuas')estatuas(c,D,X,Y,txt,t)
  else carro(c,D,X,Y,txt,t,dibujarCarro)
  // Reloj (si está prendido) y progreso.
  if(D.fase==='juego'){
@@ -291,6 +321,38 @@ function mascaras(c,D,X,Y,txt,t){
   const msg={muestra:['¡MIRÁ DÓNDE ESTÁ!','#54ffdb'],mezcla:['SEGUILA…','#54ffdb'],elige:['¿CUÁL ES?  GOLPEALA','#ffd24a'],revela:[D.elegida===D.anillo?'¡BIEN!':'ERA ESTA','#ffd24a']}[D.etapa]
   if(msg)txt(msg[0],640,186,24,msg[1],'center','B',4)
   for(let i=0;i<D.def.meta;i++){const x=640+(i-1)*34;c.save();c.fillStyle=i<D.ronda?'#ffd24a':'#151129aa';c.strokeStyle='#151129';c.lineWidth=3;c.beginPath();c.arc(x,152,11,0,7);c.fill();c.stroke();c.restore()}
+  for(let i=0;i<D.def.errores;i++)txt(i<D.errores?'✕':'·',820+i*22,160,22,i<D.errores?'#ff5a4a':'#f6efe066','center','B')
+ }
+}
+
+function estatuas(c,D,X,Y,txt,t){
+ // Línea de salida y corona de laurel en la meta.
+ const linea=(x,col)=>{c.save();c.strokeStyle=col;c.lineWidth=6;c.setLineDash([12,10]);c.beginPath();c.moveTo(X({x,z:-2.4}),Y({x,z:-2.4}));c.lineTo(X({x,z:2.4}),Y({x,z:2.4}));c.stroke();c.restore()}
+ linea(ESTATUA.salida+.4,'#f6efe088');linea(ESTATUA.meta,'#ffd24a')
+ const m={x:ESTATUA.meta+.5,z:.4},mx=X(m),my=Y(m)
+ c.save();c.strokeStyle='#3f8a3a';c.lineWidth=9;c.beginPath();c.ellipse(mx,my-8,34,14,0,0,7);c.stroke()
+ c.fillStyle='#6fc25a';for(let k=0;k<10;k++){const a=k/10*PI*2;c.beginPath();c.ellipse(mx+34*cos(a),my-8+14*sin(a),7,4,a,0,7);c.fill()}
+ c.restore()
+ // La estatua: pedestal, cuerpo y cabeza de mármol. De espaldas, con laurel; mirando, ojos encendidos.
+ const p={x:ESTATUA.x,z:ESTATUA.z},px=X(p)+(D.estatua==='aviso'?4*sin(t*60):0),py=Y(p)
+ c.save()
+ c.fillStyle='#2c102b70';c.beginPath();c.ellipse(px,py,60,13,0,0,7);c.fill()
+ c.fillStyle='#d8d2c4';c.strokeStyle='#151129';c.lineWidth=4
+ c.fillRect(px-46,py-60,92,60);c.strokeRect(px-46,py-60,92,60)
+ c.beginPath();c.moveTo(px-40,py-60);c.lineTo(px-30,py-190);c.lineTo(px+30,py-190);c.lineTo(px+40,py-60);c.closePath();c.fill();c.stroke()
+ c.beginPath();c.arc(px,py-222,34,0,7);c.fill();c.stroke()
+ if(D.estatua==='mira'&&D.fase==='juego'){
+  c.fillStyle='#ff4a3a';for(const s of [-1,1]){c.beginPath();c.arc(px+s*12,py-226,6,0,7);c.fill()}
+  c.globalAlpha=.25+.15*sin(t*12);c.fillStyle='#ff4a3a'
+  c.beginPath();c.moveTo(px-20,py-226);c.lineTo(X({x:ESTATUA.salida-1,z:2.6}),Y({x:0,z:2.6}));c.lineTo(X({x:ESTATUA.salida-1,z:-2.6}),Y({x:0,z:-2.6}));c.closePath();c.fill();c.globalAlpha=1
+  c.strokeStyle='#151129';c.lineWidth=3;c.beginPath();c.moveTo(px-10,py-206);c.lineTo(px+10,py-206);c.stroke()
+ }else{
+  c.strokeStyle='#3f8a3a';c.lineWidth=6;c.beginPath();c.arc(px,py-226,30,PI*.9,PI*2.1);c.stroke()
+ }
+ c.restore()
+ if(D.fase==='juego'){
+  const msg={espalda:['¡AVANZÁ!','#54ffdb'],aviso:['¡QUIETOS!','#ffd24a'],mira:['TE ESTÁ MIRANDO…','#ff6a5a']}[D.estatua]
+  txt(msg[0],640,186,26,msg[1],'center','B',4)
   for(let i=0;i<D.def.errores;i++)txt(i<D.errores?'✕':'·',820+i*22,160,22,i<D.errores?'#ff5a4a':'#f6efe066','center','B')
  }
 }
