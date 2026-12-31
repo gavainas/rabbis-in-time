@@ -1,9 +1,9 @@
 // MG-01 y MG-02 · Un jugador automático juega el arco (o la cesta) con teclas reales: marea al guardián y tira.
 // No toca la pelota ni al guardián; solo lee el estado. Sirve para ver que se puede ganar y cuánto tarda.
-// Uso: python3 build.py && node evidencia/2026-12-31/MG-01/jugar-arco.cjs <repo> [1|2] [captura.png|-] [arco|cesta]
+// Uso: python3 build.py && node evidencia/2026-12-31/MG-01/jugar-arco.cjs <repo> [1|2] [captura.png|-] [arco|cesta] [borem|shlomi]
 const path=require('path'),fs=require('fs')
 const {chromium}=require('/opt/node-tools/node_modules/playwright')
-const [repo,jug='1',shotArg,tipo='arco']=process.argv.slice(2),shot=shotArg==='-'?null:shotArg
+const [repo,jug='1',shotArg,tipo='arco',heroe='borem']=process.argv.slice(2),shot=shotArg==='-'?null:shotArg
 const esbuild=require(path.join(repo,'node_modules/esbuild'))
 const extra=`window.__G={get heroes(){return heroes},get foes(){return foes},get mode(){return leonMode},get arco(){return arco}}`
 const r=esbuild.buildSync({stdin:{contents:fs.readFileSync(path.join(repo,'main.js'),'utf8')+extra,resolveDir:repo,sourcefile:'g.js'},bundle:true,minify:true,write:false})
@@ -16,6 +16,7 @@ const K=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','KeyC'],[
   window.__step=n=>{for(let i=0;i<n;i++){now+=1000/60;const c=cbs;cbs=[];c.forEach(f=>f(now))}}})
  const p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message))
  await p.goto('file://'+file+'#'+tipo);await p.waitForTimeout(1000);await p.evaluate(()=>__step(5))
+ if(heroe==='shlomi'){await p.keyboard.press('ArrowRight');await p.evaluate(()=>__step(3))}
  await p.keyboard.press(jug==='2'?'Digit2':'Enter');await p.evaluate(()=>__step(20))
  const down=new Set;let frames=0,derrotas=0
  while(frames<60*240){
@@ -41,7 +42,7 @@ const K=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','KeyC'],[
     if(tira&&s.b.mano!==j&&!(s.heroes.length>1&&s.b.mano!=null)){go(s.b.x-.5,s.b.z,.3);if(Math.abs(h.x-s.b.x)<1&&Math.abs(h.z-s.b.z)<.5&&frames%12===0)taps.push(c);return}
     if(marea&&s.k.m<=.6&&(s.heroes.length===1||s.b.mano!=null)){go(s.k.x-1.5,s.k.z);if(Math.abs(h.x-(s.k.x-1.5))<.4&&Math.abs(h.z-s.k.z)<.3&&h.dir>0&&frames%6===0)taps.push(z);return}
     if(marea&&!tira){go(s.k.x-1.6,s.k.z+1.2);return}
-    if(s.b.mano===j){go(2.4,0,.3);if(h.dir<0&&Math.abs(h.x-2.4)<.45)want.add(K[j][1]);if(Math.abs(h.x-2.4)<.45&&Math.abs(h.z)<.3&&h.dir>0&&s.k.m>.9){if(h.y===0&&!h.salto){taps.push(x);h.salto=1}else if(h.y>1)taps.push(c)}}
+    if(s.b.mano===j){go(2.4,0,.3);if(h.dir<0&&Math.abs(h.x-2.4)<.45){want.delete(K[j][0]);want.add(K[j][1])}if(Math.abs(h.x-2.4)<.45&&Math.abs(h.z)<.3&&h.dir>0&&s.k.m>.9){if(h.y===0&&!h.salto){taps.push(x);h.salto=1}else if(h.y>1)taps.push(c)}}
     return
    }
    // Un jugador: agarra la pelota, la lleva, marea al guardián sin soltarla y la tira con el guardián mareado.
@@ -49,7 +50,8 @@ const K=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','KeyC'],[
     const c=K[j][6]
     if(s.b.mano!==j){go(s.b.x-.5,s.b.z,.3);if(Math.abs(h.x-s.b.x)<1&&Math.abs(h.z-s.b.z)<.5&&frames%12===0)taps.push(c);return}
     if(s.k.m<=.4){go(s.k.x-1.5,s.k.z);if(Math.abs(h.x-(s.k.x-1.5))<.4&&Math.abs(h.z-s.k.z)<.3&&h.dir>0&&frames%6===0)taps.push(z);return}
-    go(3.6,0,.3);if(Math.abs(h.x-3.6)<.5&&Math.abs(h.z)<.3&&h.dir>0)taps.push(c);return
+    // Mirando al arco antes de tirar (Shlomi pega desde más lejos y llega al punto de tiro caminando hacia atrás).
+    go(3.6,0,.3);if(h.dir<0&&Math.abs(h.x-3.6)<.5){want.delete(l);want.add(rr)}if(Math.abs(h.x-3.6)<.5&&Math.abs(h.z)<.3&&h.dir>0)taps.push(c);return
    }
    // J1 marea al guardián si está atento y la pelota está cerca del arco; J2 (si hay) va siempre a la pelota.
    if(j===0&&s.k&&s.k.m<=0&&s.b.x>1.5){go(s.k.x-1.5,s.k.z);if(Math.abs(h.x-(s.k.x-1.5))<.4&&Math.abs(h.z-s.k.z)<.3&&frames%6===0)taps.push(z);return}
