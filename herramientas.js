@@ -19,7 +19,7 @@ const ROPE={reach:6,pull:5.5}
 //  {kind:'gancho',x,z,premio?,bloquea?,texto?}  la soga tira de él (palanca, toldo, puerta alta)
 //  {kind:'oculto',x,z,premio?,bloquea?,texto?}  solo se ve con los lentes; B lo abre
 //  {kind:'humo',x,z,w,d,dano?}               resta vida si no tenés el pañuelo puesto
-// premio: 'comida' | 'poder' | 'puntos' | 'casete' (1000 puntos y poder lleno para los que están en pie).
+// premio: 'comida' | 'poder' | 'puntos' | 'recuerdo' (con recuerdo:id; ya guardado, da puntos) | 'casete' (1000 puntos y poder lleno para los que están en pie).
 // bloquea: true impide salir de la zona hasta resolverlo. look:'grieta' dibuja el muro rajado del mercado.
 // HERR-02 (28/12): contenido de Egipto y Shushán. Nada bloquea la salida: todo es opcional.
 // Números de zona: 0 muelle, 1 mercado, 4 calles de Shushán, 5 puerta del rey, 6 patio de Hamán.
@@ -43,10 +43,14 @@ export const LAYOUT={
  // Al empezar una época desde el selector, la primera zona ofrece las herramientas que esa época usa.
  // Los Olivos: la soga sacude una rama alta y caen aceitunas.
  7:[{kind:'regalo',x:-4.4,z:1.6,tool:'soga'},
-    {kind:'gancho',x:3.6,z:-2.2,premio:'comida',texto:'¡CAYERON ACEITUNAS!'}],
+    {kind:'gancho',x:3.6,z:-2.2,premio:'comida',texto:'¡CAYERON ACEITUNAS!'},
+    // REC-02: secreto con la soga; guarda un recuerdo (recuerdos.js).
+    {kind:'gancho',x:-.8,z:-2.2,premio:'recuerdo',recuerdo:'judea-olivos',texto:'¡ALGO COLGABA DE LA RAMA!'}],
  // La Ventana: los lentes muestran una lámpara guardada detrás del muro (las vasijas quedan al fondo).
  8:[{kind:'regalo',x:-5,z:1.6,tool:'lentes'},
-    {kind:'oculto',x:4.6,z:1.6,premio:'poder',texto:'¡UNA LÁMPARA GUARDADA!'}],
+    {kind:'oculto',x:4.6,z:1.6,premio:'poder',texto:'¡UNA LÁMPARA GUARDADA!'},
+    // REC-02: secreto con los lentes; guarda un recuerdo (recuerdos.js).
+    {kind:'oculto',x:-4.8,z:-2.2,look:'grieta',premio:'recuerdo',recuerdo:'judea-ventana',texto:'¡UN SECRETO EN EL MURO!'}],
  // Vía Apia: el polvo del camino; con el pañuelo se cruza sin perder vida.
  10:[{kind:'regalo',x:-4.4,z:1.6,tool:'panuelo'},{kind:'regalo',x:-4.4,z:-1.6,tool:'soga'},
      {kind:'humo',x:1.6,z:-1.2,w:2.6,d:2.8,dano:4}],
@@ -104,7 +108,7 @@ function finish(T,p,env){
  p.done=true
  if(p.key&&p.premio)T.pending.push(p.key)
  // El premio cae un poco hacia el centro, para que se vea antes de juntarlo.
- if(p.premio)env.reward(p.premio,p.x+(p.x>0?-1.8:1.8),p.z)
+ if(p.premio)env.reward(p.premio,p.x+(p.x>0?-1.8:1.8),p.z,p)
  env.notice(p.texto||'¡LISTO!')
  env.sound(523,.4,.14,'triangle',784)
 }
@@ -224,10 +228,13 @@ function grieta(c,p,x,y,time,key='B'){
  if(p.done){
   const hueco=new Path2D('M-56 -22L-22 -30L-9 -24L38 -29L57 -10L49 11L56 22L17 27L-43 25L-59 8Z')
   c.fillStyle='#24152e';c.fill(hueco);c.stroke(hueco)
-  // Casete del lado B, dentro del hueco.
-  c.shadowBlur=0;c.fillStyle='#ffbe52';c.fillRect(-25,-16,50,32)
-  c.fillStyle='#341638';c.fillRect(-20,-9,40,13)
-  c.fillStyle='#fffada';for(const i of [-12,12]){c.beginPath();c.arc(i,-3,4,0,7);c.fill()}
+  // Casete del lado B dentro del hueco; si el premio es otro (un recuerdo), queda el hueco con un brillo.
+  c.shadowBlur=0
+  if(p.premio==='casete'){
+   c.fillStyle='#ffbe52';c.fillRect(-25,-16,50,32)
+   c.fillStyle='#341638';c.fillRect(-20,-9,40,13)
+   c.fillStyle='#fffada';for(const i of [-12,12]){c.beginPath();c.arc(i,-3,4,0,7);c.fill()}
+  }else{c.globalAlpha=.35+.2*sin(time*4);c.fillStyle='#ffd24a';c.beginPath();c.ellipse(0,0,30,14,0,0,7);c.fill();c.globalAlpha=1}
   const t=min(1,(time-p.open)/.65)
   if(t<1){
    c.fillStyle='#d9b27a';c.globalAlpha=1-t

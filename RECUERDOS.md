@@ -44,3 +44,36 @@ menú) y cuántos habrá por época.
 
 ![Panel](evidencia/2026-12-31/REC-01/panel-tarjeta.jpg)
 ![Juntado](evidencia/2026-12-31/REC-01/juntado.jpg)
+
+## REC-02 · Secretos con herramientas
+
+Dos recuerdos más, escondidos en escenas que ya existen (Judea). Cada uno pide una herramienta, y la misma
+zona la ofrece si no la tenés, así que **siempre se puede jugando solo**, con Bórem o con Shlomi, y también
+empezando la época desde el selector.
+
+| Recuerdo | Zona | Herramienta | Cómo |
+|---|---|---|---|
+| La rama más alta | Los Olivos (7) | Soga | La viga con el aro, a la izquierda del olivo: usá la soga (S solo, B o K de a dos) mirándola. Cae la tarjeta. |
+| Detrás del revoque | La Ventana (8) | Lentes | Prendé los lentes cerca del muro de la izquierda, al lado del sello: aparece la grieta. Otra vez el botón la abre y cae la tarjeta. |
+
+- La tarjeta se junta pasando por encima, igual que la de la vasija del mercado. El contador del menú
+  ahora marca **0 / 3**.
+- Si el recuerdo ya estaba guardado (partida nueva o reintento), el secreto da 500 puntos y no otra tarjeta.
+- Reintentar la zona devuelve sus premios, igual que el puntaje (la regla de las herramientas).
+- El secreto del muro queda lejos de las vasijas del desafío del sello. Abierto, el hueco brilla en lugar de
+  mostrar un casete.
+
+**Cómo agregar otro:** sumar el recuerdo en `RECUERDOS` (`recuerdos.js`) con `via:'soga'|'lentes'`, y el punto
+en `LAYOUT` (`herramientas.js`) con `premio:'recuerdo',recuerdo:'<id>'`. La vasija del mercado no cambia:
+`vasijaRecuerdo` ignora los recuerdos con `via`.
+
+**Pruebas:** `evidencia/2026-12-31/REC-02/secretos.cjs` (17 comprobaciones, dentro de `node pruebas.cjs`).
+- 1J empezando sin herramientas: cada zona ofrece la suya; soga y lentes abren su secreto; se guardan con su
+  época; sin los lentes el secreto no se ve; el contador pasa a 2 / 3; reintentar da puntos y no duplica.
+- 2J: J2 encuentra y junta los dos con su botón (K).
+
+**Para después (sin comprometer las 21 ilustraciones):** tres por época saldrían de reutilizar ganchos y muros
+que ya existen. Faltan textos definitivos (esperan HISTORIA.md) y el arte de cada tarjeta con Layer.
+
+![Lentes](evidencia/2026-12-31/REC-02/ventana-lentes.jpg)
+![Tarjeta](evidencia/2026-12-31/REC-02/tarjeta.jpg)
