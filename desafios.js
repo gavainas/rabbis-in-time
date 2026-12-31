@@ -8,6 +8,7 @@
 //   memoria  luces de Janucá: se prenden en orden y hay que repetirlo golpeando junto a cada lámpara.
 //   mascaras Purim: el anillo del rey queda bajo una de tres máscaras que se mezclan; golpeá la que lo tiene.
 //   estatuas Roma: avanzá mientras la estatua da la espalda; si te ve moverte, volvés a la salida.
+//   piso     La Grieta: las baldosas avisan y se abren; juntá cinco chispas sin caer en los huecos.
 // En 2J los dos suman: comparten intentos en el péndulo y empujan juntos el carro, con menos fuerza cada uno
 // para que jugar solo siga siendo posible y de a dos sea una ventaja, no un requisito.
 //
@@ -20,6 +21,7 @@ const {abs,min,max,sin,cos,PI,floor,ceil}=Math
 export const DESAFIOS={
  pendulo:{titulo:'EL PÉNDULO DEL TALLER',como:['Golpeá cuando el péndulo pase por la franja dorada.','Tres aciertos en seis intentos. Apurarse gasta intentos.'],limite:24,meta:3,intentos:6},
  empujar:{titulo:'EL CARRO TRABADO',como:['Parate detrás del carro y golpeá una y otra vez para empujarlo.','Si parás, el carro vuelve para atrás. Llevalo hasta la marca.'],limite:18,meta:1},
+ piso:{titulo:'EL PISO QUE SE ROMPE',como:['Juntá cinco chispas. Las baldosas que tiemblan en rojo se abren enseguida.','Salí de ellas a tiempo: caer en un hueco cuenta. Tres caídas y se termina.'],limite:25,meta:5,errores:3},
  estatuas:{titulo:'LA ESTATUA DEL CAMINO',como:['Avanzá hacia la corona de laurel mientras la estatua da la espalda.','Cuando tiembla, quedate quieto: si te ve moverte, volvés a la salida.'],limite:25,meta:1,errores:3},
  mascaras:{titulo:'¿DÓNDE ESTÁ EL ANILLO?',como:['El anillo del rey queda bajo una máscara y las máscaras se mezclan.','Seguila con la vista y golpeala. Tres rondas; tres errores y se termina.'],limite:20,meta:3,errores:3},
  memoria:{titulo:'LAS LUCES DE LA VENTANA',como:['Mirá el orden en que se prenden las lámparas.','Repetilo golpeando junto a cada una. Tres rondas; tres errores y se apagan.'],limite:30,meta:3,errores:3}
@@ -34,6 +36,9 @@ export const MEMORIA={lamparas:[-3.3,-1.1,1.1,3.3],z:-1.9,cerca:1,muestra:.62,pa
 export const MASCARAS={lugares:[-2.4,0,2.4],z:-1.6,cerca:1,muestra:1.3,revela:1.1,cambios:[3,5,7],rapidez:[.6,.48,.38]}
 // Estatuas: espalda (se puede avanzar), aviso (tiembla: frená) y mira (quieto). Duraciones al azar dentro del rango.
 export const ESTATUA={x:6.4,z:-1.9,salida:-5.6,meta:4.6,espalda:[1.6,3],aviso:.55,mira:[1.4,2.2],gracia:.12,tolera:.06}
+// Piso: 4 × 3 baldosas. Cada tanto algunas avisan (tiemblan) y después se abren un rato.
+// Cuantas más chispas, más baldosas a la vez. Nunca se abre la de la chispa.
+export const PISO={xs:[-4.5,-1.5,1.5,4.5],zs:[-1.7,0,1.7],ancho:1.45,hondo:.82,cada:1.7,aviso:.9,hueco:1.1,cuantas:[2,2,3,3,4],toma:.75}
 const INSTRUCCIONES=1.2,RESULTADO=2.4
 
 export function crearDesafio(tipo,n,{reloj=true,azar=Math.random}={}){
@@ -48,11 +53,17 @@ export function crearDesafio(tipo,n,{reloj=true,azar=Math.random}={}){
   // máscaras: lugar de cada máscara, cuál tiene el anillo, etapa (muestra, mezcla, elige, revela) y cambios pendientes
   lugar:[0,1,2],anillo:0,etapa:'',et:0,cambios:[],cambio:null,elegida:-1,
   // estatuas: estado de la estatua, cuánto le queda, y dónde estaba cada héroe al empezar a mirar
-  estatua:'espalda',queda2:0,quietos:{}}
+  estatua:'espalda',queda2:0,quietos:{},
+  // piso: estado de cada baldosa {aviso,hueco}, la chispa, cuántas se juntaron y el próximo turno
+  baldosas:Array.from({length:12},()=>({aviso:0,hueco:0})),chispa:-1,juntadas:0,turno:0,caidas:{}}
 }
 
 function empezar(D,env){D.fase='juego';D.t=0;D.queda=D.def.limite;if(D.tipo==='memoria')nuevaRonda(D,true);if(D.tipo==='mascaras')mezclar(D)
- if(D.tipo==='estatuas'){for(const h of env.heroes){h.x=ESTATUA.salida;h.z=h.id?.9:-.3};girar(D,'espalda')}}
+ if(D.tipo==='estatuas'){for(const h of env.heroes){h.x=ESTATUA.salida;h.z=h.id?.9:-.3};girar(D,'espalda')}
+ if(D.tipo==='piso'){D.turno=1;nuevaChispa(D)}}
+const baldosa=k=>({x:PISO.xs[k%4],z:PISO.zs[Math.floor(k/4)]})
+function baldosaDe(p){for(let k=0;k<12;k++){const b=baldosa(k);if(abs(p.x-b.x)<PISO.ancho&&abs(p.z-b.z)<PISO.hondo)return k};return -1}
+function nuevaChispa(D){const libres=[...Array(12).keys()].filter(k=>k!==D.chispa&&!D.baldosas[k].aviso&&!D.baldosas[k].hueco);D.chispa=libres[Math.floor(D.azar()*libres.length)]}
 const entre=(D,[a,b])=>a+(b-a)*D.azar()
 function girar(D,e){D.estatua=e;D.queda2=e==='espalda'?entre(D,ESTATUA.espalda):e==='aviso'?ESTATUA.aviso:entre(D,ESTATUA.mira);D.quietos={}}
 // Máscaras: muestra el anillo y prepara los cambios de la ronda (pares de lugares).
@@ -143,6 +154,35 @@ export function moverDesafio(D,d,env){
  D.t+=d
  if(D.fase==='instrucciones')return null
  if(D.fase==='resultado')return D.t>RESULTADO?'fin':null
+ if(D.tipo==='piso'){
+  for(const b of D.baldosas){
+   if(b.aviso>0){b.aviso-=d;if(b.aviso<=0){b.aviso=0;b.hueco=PISO.hueco}}
+   else if(b.hueco>0)b.hueco=max(0,b.hueco-d)
+  }
+  D.turno-=d
+  if(D.turno<=0){
+   D.turno=PISO.cada
+   const libres=[...Array(12).keys()].filter(k=>k!==D.chispa&&!D.baldosas[k].aviso&&!D.baldosas[k].hueco)
+   for(let i=0;i<PISO.cuantas[min(D.juntadas,4)]&&libres.length;i++)D.baldosas[libres.splice(Math.floor(D.azar()*libres.length),1)[0]].aviso=PISO.aviso
+  }
+  for(const h of env.heroes){
+   if(h.hp<=0)continue
+   const k=baldosaDe(h)
+   // Chispa: se junta al pasar cerca del centro de su baldosa.
+   const c=baldosa(D.chispa)
+   if(abs(h.x-c.x)<PISO.toma&&abs(h.z-c.z)<PISO.toma){
+    D.juntadas++;env.pop(h,'¡CHISPA!',true);env.sonidoNota(D.juntadas%4)
+    if(D.juntadas>=D.def.meta){terminar(D,true,env);return null}
+    nuevaChispa(D)
+   }
+   // Hueco: el que está encima cae, una vez por hueco, y queda un instante a salvo.
+   if(k>=0&&D.baldosas[k].hueco>0&&!(h.inv>0)&&D.caidas[h.id]!==D.baldosas[k]){
+    D.caidas[h.id]=D.baldosas[k];D.errores++;h.inv=1;h.vx=0
+    env.pop(h,'¡CAÍSTE!',false);env.sonido(false)
+    if(D.errores>=D.def.errores){terminar(D,false,env);return null}
+   }
+  }
+ }
  if(D.tipo==='estatuas'){
   D.queda2-=d
   if(D.queda2<=0)girar(D,D.estatua==='espalda'?'aviso':D.estatua==='aviso'?'mira':'espalda')
@@ -215,6 +255,7 @@ export function dibujarDesafio(c,D,X,Y,txt,t,dibujarCarro){
  else if(D.tipo==='memoria')memoria(c,D,X,Y,txt,t)
  else if(D.tipo==='mascaras')mascaras(c,D,X,Y,txt,t)
  else if(D.tipo==='estatuas')estatuas(c,D,X,Y,txt,t)
+ else if(D.tipo==='piso')piso(c,D,X,Y,txt,t)
  else carro(c,D,X,Y,txt,t,dibujarCarro)
  // Reloj (si está prendido) y progreso.
  if(D.fase==='juego'){
@@ -321,6 +362,28 @@ function mascaras(c,D,X,Y,txt,t){
   const msg={muestra:['¡MIRÁ DÓNDE ESTÁ!','#54ffdb'],mezcla:['SEGUILA…','#54ffdb'],elige:['¿CUÁL ES?  GOLPEALA','#ffd24a'],revela:[D.elegida===D.anillo?'¡BIEN!':'ERA ESTA','#ffd24a']}[D.etapa]
   if(msg)txt(msg[0],640,186,24,msg[1],'center','B',4)
   for(let i=0;i<D.def.meta;i++){const x=640+(i-1)*34;c.save();c.fillStyle=i<D.ronda?'#ffd24a':'#151129aa';c.strokeStyle='#151129';c.lineWidth=3;c.beginPath();c.arc(x,152,11,0,7);c.fill();c.stroke();c.restore()}
+  for(let i=0;i<D.def.errores;i++)txt(i<D.errores?'✕':'·',820+i*22,160,22,i<D.errores?'#ff5a4a':'#f6efe066','center','B')
+ }
+}
+
+function piso(c,D,X,Y,txt,t){
+ for(let k=0;k<12;k++){
+  const b=baldosa(k),e=D.baldosas[k],jx=e.aviso>0?3*sin(t*50+k):0
+  const esq=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sz])=>[X({x:b.x+sx*(PISO.ancho-.08),z:b.z})+jx,Y({x:0,z:b.z+sz*(PISO.hondo-.06)})])
+  c.save();c.beginPath();esq.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()
+  if(e.hueco>0){c.fillStyle='#120a22';c.fill();c.globalAlpha=.5+.3*sin(t*9);c.strokeStyle='#b05cff';c.lineWidth=6;c.stroke()}
+  else if(e.aviso>0){c.fillStyle='#ff4a3a'+(sin(t*30)>0?'66':'33');c.fill();c.strokeStyle='#ff4a3a';c.lineWidth=4;c.stroke()
+   const cx=X(b)+jx,cy=Y(b);c.strokeStyle='#151129';c.lineWidth=3;c.beginPath();c.moveTo(cx-40,cy-6);c.lineTo(cx-8,cy+4);c.lineTo(cx+14,cy-8);c.lineTo(cx+44,cy+6);c.stroke()}
+  else{c.strokeStyle='#15112955';c.lineWidth=3;c.stroke()}
+  c.restore()
+ }
+ if(D.fase==='juego'&&D.chispa>=0){
+  const b=baldosa(D.chispa),x=X(b),y=Y(b)-34+6*sin(t*5)
+  c.save();c.globalAlpha=.35;c.fillStyle='#fff4c0';c.beginPath();c.arc(x,y,30,0,7);c.fill();c.globalAlpha=1;c.restore()
+  txt('✦',x,y+14,44,'#ffd24a','center','B',5)
+ }
+ if(D.fase==='juego'){
+  txt('CHISPAS  '+D.juntadas+' / '+D.def.meta,640,186,24,'#ffd24a','center','B',4)
   for(let i=0;i<D.def.errores;i++)txt(i<D.errores?'✕':'·',820+i*22,160,22,i<D.errores?'#ff5a4a':'#f6efe066','center','B')
  }
 }

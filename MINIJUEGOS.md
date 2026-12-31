@@ -196,7 +196,23 @@ frenar con el aviso); oleada y zona superada; tres errores y reloj sin perder el
 **Arte provisorio:** la estatua, la corona y la mirada se dibujan con código; falta una estatua romana con Layer
 (de espaldas y de frente).
 
-**Variantes que siguen** (de a una, eligiendo según diversión en 1J y costo de arte): piso peligroso y bonus de vasijas.
+**El piso que se rompe** (cuarta variante) · Los Recuerdos (zona 19, La Grieta) · `Leon.html#piso`
+
+- Doce baldosas (4 × 3). Juntá cinco chispas, que aparecen de a una.
+- Cada 1,7 s algunas baldosas tiemblan en rojo con una grieta (0,9 s de aviso) y se abren un rato (1,1 s).
+  Con más chispas juntadas se abren más a la vez (de 2 a 4). La baldosa de la chispa nunca se abre.
+- Caer en un hueco cuenta una vez y deja un instante a salvo. Tres caídas o 25 s: sin premio, y la zona sigue.
+- De a dos, las chispas de los dos suman al mismo contador.
+
+**Pruebas:** `evidencia/2026-12-31/MG-04/piso.cjs` (15 comprobaciones): ninguna baldosa se abre sin avisar; la
+de la chispa nunca se abre; la caída cuenta una vez por hueco; 1J jugado con teclas reales esquivando huecos;
+oleada y zona superada; tres caídas sin perder el nivel; 2J.
+
+**Arte provisorio:** baldosas, grietas y chispa dibujadas con código sobre el fondo de Los Recuerdos.
+
+**Variante que sigue:** bonus de vasijas.
+
+![Piso](evidencia/2026-12-31/MG-04/piso-aviso.jpg)
 
 ![Estatua](evidencia/2026-12-31/MG-04/estatua-mira.jpg)
 
