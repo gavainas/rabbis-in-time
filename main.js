@@ -2368,8 +2368,9 @@ let perse=null,perseDemo=false
 // MG-03: desafíos breves (Leon.html#pendulo en El Taller, #empujar en el mercado).
 import {crearDesafio,tocarDesafio,moverDesafio,dibujarDesafio} from './desafios.js'
 let desafio=null,desafioDemo=null
-// Zona de práctica de cada desafío (MG-04: la memoria con luces va en La Ventana, con la menorá de fondo).
-const DESAFIO_ZONA={pendulo:first+4,empujar:1,memoria:8}
+// Zona de práctica de cada desafío (MG-04: la memoria con luces va en La Ventana, con la menorá de fondo;
+// las máscaras de Purim, en la Puerta del Rey de Shushán).
+const DESAFIO_ZONA={pendulo:first+4,empujar:1,memoria:8,mascaras:5}
 const toolEnv={
  get heroes(){return heroes},get foes(){return foes},hit:(a,d,dir,f)=>hit(a,d,dir,f),
  pop:(a,t)=>pop(a,t,gold),sound:(...a)=>sound(...a),say:(t,d)=>say(t,d),
@@ -3417,7 +3418,7 @@ function leonFrame(d){
   txt(label+'    /    '+score+' PTS',640,190,25,gold,'center','B')
   txt(end?(practice?(arco?'¡PASO ABIERTO!':ruta?'¡CAMINO RECORRIDO!':perse?'¡LLEGARON AL ANDÉN!':desafioDemo?'¡ZONA SUPERADA!':'¡JEFE VENCIDO!'):'¡VOLVIMOS A CASA!'):lost?'CAÍSTE EN COMBATE':'PAUSA',640,260,58,lost?'#ff8264':white)
   if(end&&practice){
-   txt(desafioDemo?({pendulo:'EL TALLER   ·   EL PÉNDULO',empujar:'EL MERCADO   ·   EL CARRO TRABADO',memoria:'LA VENTANA   ·   LAS LUCES'}[desafioDemo]):perse?'LA TERMINAL   ·   PERSECUCIÓN':ruta?'LA VÍA APIA   ·   EL CAMINO GIRA':arco?(arco.tipo==='cesta'?'LA CESTA DE LOS ARCOS   ·   3 CESTAS':'EL ARCO DEL GUARDIÁN   ·   3 TANTOS'):'PRÁCTICA   ·   '+startNames[startAt],640,345,31,aqua)
+   txt(desafioDemo?({pendulo:'EL TALLER   ·   EL PÉNDULO',empujar:'EL MERCADO   ·   EL CARRO TRABADO',memoria:'LA VENTANA   ·   LAS LUCES',mascaras:'LA PUERTA DEL REY   ·   LAS MÁSCARAS'}[desafioDemo]):perse?'LA TERMINAL   ·   PERSECUCIÓN':ruta?'LA VÍA APIA   ·   EL CAMINO GIRA':arco?(arco.tipo==='cesta'?'LA CESTA DE LOS ARCOS   ·   3 CESTAS':'EL ARCO DEL GUARDIÁN   ·   3 TANTOS'):'PRÁCTICA   ·   '+startNames[startAt],640,345,31,aqua)
    txt('Tu partida guardada sigue intacta',640,395,24,white,'center','B')
   }else if(end){
    txt('MONTEVIDEO   ·   CUATRO SEGUNDOS DE CINTA',640,326,22,gold,'center','B')

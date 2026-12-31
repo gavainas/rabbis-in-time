@@ -6,6 +6,7 @@
 //   empujar  pulsaciones: golpeá una y otra vez detrás del carro trabado hasta llevarlo a la marca.
 // MG-04 (variantes por época, de a una):
 //   memoria  luces de Janucá: se prenden en orden y hay que repetirlo golpeando junto a cada lámpara.
+//   mascaras Purim: el anillo del rey queda bajo una de tres máscaras que se mezclan; golpeá la que lo tiene.
 // En 2J los dos suman: comparten intentos en el péndulo y empujan juntos el carro, con menos fuerza cada uno
 // para que jugar solo siga siendo posible y de a dos sea una ventaja, no un requisito.
 //
@@ -18,6 +19,7 @@ const {abs,min,max,sin,cos,PI,floor,ceil}=Math
 export const DESAFIOS={
  pendulo:{titulo:'EL PÉNDULO DEL TALLER',como:['Golpeá cuando el péndulo pase por la franja dorada.','Tres aciertos en seis intentos. Apurarse gasta intentos.'],limite:24,meta:3,intentos:6},
  empujar:{titulo:'EL CARRO TRABADO',como:['Parate detrás del carro y golpeá una y otra vez para empujarlo.','Si parás, el carro vuelve para atrás. Llevalo hasta la marca.'],limite:18,meta:1},
+ mascaras:{titulo:'¿DÓNDE ESTÁ EL ANILLO?',como:['El anillo del rey queda bajo una máscara y las máscaras se mezclan.','Seguila con la vista y golpeala. Tres rondas; tres errores y se termina.'],limite:20,meta:3,errores:3},
  memoria:{titulo:'LAS LUCES DE LA VENTANA',como:['Mirá el orden en que se prenden las lámparas.','Repetilo golpeando junto a cada una. Tres rondas; tres errores y se apagan.'],limite:30,meta:3,errores:3}
 }
 // Péndulo: amplitud y franja en radianes; el período se acorta con cada acierto.
@@ -26,6 +28,8 @@ export const PENDULO={amplitud:1,franja:.17,periodo:[1.7,1.45,1.25],espera:.35}
 export const CARRO={desde:-3.2,hasta:3,fuerza:[.2,.13],vuelve:.8,suelta:.12,z:0,medio:1.45}
 // Memoria: cuatro lámparas al fondo; la ronda k pide 2+k luces. El reloj solo corre mientras repetís.
 export const MEMORIA={lamparas:[-3.3,-1.1,1.1,3.3],z:-1.9,cerca:1,muestra:.62,pausa:.26,largo:[2,3,4]}
+// Máscaras: tres lugares; cada ronda mezcla más veces y más rápido. El reloj solo corre mientras elegís.
+export const MASCARAS={lugares:[-2.4,0,2.4],z:-1.6,cerca:1,muestra:1.3,revela:1.1,cambios:[3,5,7],rapidez:[.6,.48,.38]}
 const INSTRUCCIONES=1.2,RESULTADO=2.4
 
 export function crearDesafio(tipo,n,{reloj=true,azar=Math.random}={}){
@@ -36,10 +40,26 @@ export function crearDesafio(tipo,n,{reloj=true,azar=Math.random}={}){
   // carro
   x:CARRO.desde,golpes:0,empuje:0,
   // memoria
-  ronda:0,secuencia:[],paso:0,mostrando:0,luz:[0,0,0,0],errores:0}
+  ronda:0,secuencia:[],paso:0,mostrando:0,luz:[0,0,0,0],errores:0,
+  // máscaras: lugar de cada máscara, cuál tiene el anillo, etapa (muestra, mezcla, elige, revela) y cambios pendientes
+  lugar:[0,1,2],anillo:0,etapa:'',et:0,cambios:[],cambio:null,elegida:-1}
 }
 
-function empezar(D){D.fase='juego';D.t=0;D.queda=D.def.limite;if(D.tipo==='memoria')nuevaRonda(D,true)}
+function empezar(D){D.fase='juego';D.t=0;D.queda=D.def.limite;if(D.tipo==='memoria')nuevaRonda(D,true);if(D.tipo==='mascaras')mezclar(D)}
+// Máscaras: muestra el anillo y prepara los cambios de la ronda (pares de lugares).
+function mezclar(D){
+ D.anillo=Math.floor(D.azar()*3);D.etapa='muestra';D.et=0;D.elegida=-1;D.cambio=null
+ D.cambios=[];for(let i=0;i<MASCARAS.cambios[D.ronda];i++){const a=Math.floor(D.azar()*3);D.cambios.push([a,(a+1+Math.floor(D.azar()*2))%3])}
+}
+// Posición de cada máscara en el mundo, con el arco del cambio en curso.
+export function posMascara(D,i){
+ const c=D.cambio
+ if(c&&(c.a===i||c.b===i)){
+  const u=Math.min(1,c.t/c.dur),de=MASCARAS.lugares[c.a===i?c.desde[0]:c.desde[1]],a=MASCARAS.lugares[c.a===i?c.desde[1]:c.desde[0]]
+  return {x:de+(a-de)*u,z:MASCARAS.z+(c.a===i?1:-1)*.9*Math.sin(u*PI)}
+ }
+ return {x:MASCARAS.lugares[D.lugar[i]],z:MASCARAS.z}
+}
 // Suma una luz a la secuencia (o la repite tras un error) y la vuelve a mostrar.
 function nuevaRonda(D,sumar){
  if(sumar)while(D.secuencia.length<MEMORIA.largo[D.ronda]){let k;do k=Math.floor(D.azar()*4);while(k===D.secuencia.at(-1));D.secuencia.push(k)}
@@ -75,6 +95,15 @@ export function tocarDesafio(D,h,{golpe,abajo},env){
   env.pop(h,bien?'¡JUSTO!':'¡TARDE!',bien)
   if(D.aciertos>=D.def.meta)terminar(D,true,env)
   else if(D.aciertos+D.fallos>=D.def.intentos)terminar(D,false,env)
+ }else if(D.tipo==='mascaras'){
+  if(D.etapa!=='elige')return
+  let k=-1,mejor=MASCARAS.cerca
+  for(let i=0;i<3;i++){const p=posMascara(D,i),dx=abs(h.x-p.x);if(dx<mejor&&abs(h.z-p.z)<1.6){mejor=dx;k=i}}
+  if(k<0)return
+  D.elegida=k;D.etapa='revela';D.et=0
+  if(k===D.anillo){
+   D.ronda++;env.pop(h,'¡ACÁ ESTABA!',true);env.sonido(true)
+  }else{D.errores++;env.pop(h,'¡NO ERA!',false);env.sonido(false)}
  }else if(D.tipo==='memoria'){
   if(mostrandoAhora(D))return
   // La lámpara más cercana, si el héroe está junto a ella.
@@ -105,6 +134,31 @@ export function moverDesafio(D,d,env){
  D.t+=d
  if(D.fase==='instrucciones')return null
  if(D.fase==='resultado')return D.t>RESULTADO?'fin':null
+ if(D.tipo==='mascaras'){
+  D.et+=d
+  if(D.etapa==='muestra'){if(D.et>=MASCARAS.muestra){D.etapa='mezcla';D.et=0}return null}
+  if(D.etapa==='mezcla'){
+   const dur=MASCARAS.rapidez[D.ronda]
+   if(!D.cambio){
+    const par=D.cambios.shift()
+    if(!par){D.etapa='elige';D.et=0;return null}
+    // Las dos máscaras que están en esos lugares intercambian lugar.
+    const a=D.lugar.indexOf(par[0]),b=D.lugar.indexOf(par[1])
+    D.cambio={a,b,desde:[par[0],par[1]],t:0,dur};env.sonidoCorto()
+   }
+   D.cambio.t+=d
+   if(D.cambio.t>=D.cambio.dur){const c=D.cambio;D.lugar[c.a]=c.desde[1];D.lugar[c.b]=c.desde[0];D.cambio=null}
+   return null
+  }
+  if(D.etapa==='revela'){
+   if(D.et>=MASCARAS.revela){
+    if(D.ronda>=D.def.meta)terminar(D,true,env)
+    else if(D.errores>=D.def.errores)terminar(D,false,env)
+    else mezclar(D)
+   }
+   return null
+  }
+ }
  if(D.tipo==='memoria'){
   D.luz=D.luz.map(v=>max(0,v-d))
   // Mientras se muestra la secuencia el reloj no corre.
@@ -130,6 +184,7 @@ export function moverDesafio(D,d,env){
 export function dibujarDesafio(c,D,X,Y,txt,t,dibujarCarro){
  if(D.tipo==='pendulo')pendulo(c,D,txt,t)
  else if(D.tipo==='memoria')memoria(c,D,X,Y,txt,t)
+ else if(D.tipo==='mascaras')mascaras(c,D,X,Y,txt,t)
  else carro(c,D,X,Y,txt,t,dibujarCarro)
  // Reloj (si está prendido) y progreso.
  if(D.fase==='juego'){
@@ -199,6 +254,42 @@ function memoria(c,D,X,Y,txt,t){
  })
  if(D.fase==='juego'){
   txt(mostrandoAhora(D)?'MIRÁ…':'TU TURNO  ·  '+D.paso+' / '+D.secuencia.length,640,186,24,mostrandoAhora(D)?'#54ffdb':'#ffd24a','center','B',4)
+  for(let i=0;i<D.def.meta;i++){const x=640+(i-1)*34;c.save();c.fillStyle=i<D.ronda?'#ffd24a':'#151129aa';c.strokeStyle='#151129';c.lineWidth=3;c.beginPath();c.arc(x,152,11,0,7);c.fill();c.stroke();c.restore()}
+  for(let i=0;i<D.def.errores;i++)txt(i<D.errores?'✕':'·',820+i*22,160,22,i<D.errores?'#ff5a4a':'#f6efe066','center','B')
+ }
+}
+
+function mascaras(c,D,X,Y,txt,t){
+ const colores=['#d94a6a','#3fa7d6','#9b5de5']
+ // Pedestales fijos en los tres lugares.
+ for(const x of MASCARAS.lugares){const p={x,z:MASCARAS.z},px=X(p),py=Y(p)
+  c.save();c.fillStyle='#2c102b70';c.beginPath();c.ellipse(px,py,46,11,0,0,7);c.fill()
+  c.fillStyle='#c9a46a';c.strokeStyle='#151129';c.lineWidth=4;c.fillRect(px-34,py-46,68,46);c.strokeRect(px-34,py-46,68,46);c.restore()}
+ const alzada=i=>D.fase==='resultado'?i===D.anillo:D.fase==='juego'&&(D.etapa==='muestra'&&i===D.anillo||D.etapa==='revela'&&(i===D.anillo||i===D.elegida))
+ // De atrás para adelante, para que la que pasa por delante tape a la otra.
+ const orden=[0,1,2].map(i=>({i,p:posMascara(D,i)})).sort((a,b)=>a.p.z-b.p.z)
+ for(const {i,p} of orden){
+  const px=X(p),py=Y(p)-46,sube=alzada(i)?52:0
+  c.save()
+  if(alzada(i)&&i===D.anillo){
+   // El anillo del rey, brillando sobre el pedestal.
+   c.globalAlpha=.4+.2*sin(t*8);c.fillStyle='#fff4c0';c.beginPath();c.arc(px,py-14,30,0,7);c.fill();c.globalAlpha=1
+   c.strokeStyle='#ffd24a';c.lineWidth=7;c.beginPath();c.ellipse(px,py-14,15,11,0,0,7);c.stroke()
+   c.fillStyle='#ff4a6a';c.beginPath();c.arc(px,py-27,6,0,7);c.fill()
+  }
+  // Máscara de Purim: óvalo de color con ojos, adornos y plumas.
+  const my=py-38-sube
+  c.fillStyle=colores[i];c.strokeStyle='#151129';c.lineWidth=4
+  c.beginPath();c.ellipse(px,my,42,30,0,0,7);c.fill();c.stroke()
+  c.fillStyle='#151129';for(const s of [-1,1]){c.beginPath();c.ellipse(px+s*16,my-4,11,7,s*.3,0,7);c.fill()}
+  c.fillStyle='#ffd24a';for(let k=-2;k<=2;k++){c.beginPath();c.arc(px+k*14,my+20,4,0,7);c.fill()}
+  c.strokeStyle='#ffd24a';c.lineWidth=5;for(const s of [-1,1]){c.beginPath();c.moveTo(px+s*30,my-20);c.quadraticCurveTo(px+s*44,my-58,px+s*22,my-70);c.stroke()}
+  if(D.etapa==='revela'&&i===D.elegida&&i!==D.anillo){c.strokeStyle='#ff5a4a';c.lineWidth=8;c.beginPath();c.moveTo(px-26,my-22);c.lineTo(px+26,my+22);c.moveTo(px+26,my-22);c.lineTo(px-26,my+22);c.stroke()}
+  c.restore()
+ }
+ if(D.fase==='juego'){
+  const msg={muestra:['¡MIRÁ DÓNDE ESTÁ!','#54ffdb'],mezcla:['SEGUILA…','#54ffdb'],elige:['¿CUÁL ES?  GOLPEALA','#ffd24a'],revela:[D.elegida===D.anillo?'¡BIEN!':'ERA ESTA','#ffd24a']}[D.etapa]
+  if(msg)txt(msg[0],640,186,24,msg[1],'center','B',4)
   for(let i=0;i<D.def.meta;i++){const x=640+(i-1)*34;c.save();c.fillStyle=i<D.ronda?'#ffd24a':'#151129aa';c.strokeStyle='#151129';c.lineWidth=3;c.beginPath();c.arc(x,152,11,0,7);c.fill();c.stroke();c.restore()}
   for(let i=0;i<D.def.errores;i++)txt(i<D.errores?'✕':'·',820+i*22,160,22,i<D.errores?'#ff5a4a':'#f6efe066','center','B')
  }

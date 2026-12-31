@@ -165,8 +165,26 @@ La tarea pide probar las variantes de a una, sobre el marco de MG-03. Primera: *
 
 **Arte provisorio:** lámparas, llamas y carteles dibujados con código; faltan lámparas de aceite con Layer.
 
-**Variantes que siguen** (de a una, eligiendo según diversión en 1J y costo de arte): seguimiento de máscaras
-(Shushán), estatuas (Roma), piso peligroso y bonus de vasijas.
+**¿Dónde está el anillo?** (segunda variante) · Puerta del Rey (zona 5, Shushán, Purim) · `Leon.html#mascaras`
+
+- Tres máscaras de Purim sobre pedestales. Una se levanta y muestra el anillo del rey («¡MIRÁ DÓNDE ESTÁ!»);
+  después se mezclan de a pares, con la que pasa adelante tapando a la otra («SEGUILA…»).
+- Al terminar de mezclar, golpeá la máscara que tiene el anillo («¿CUÁL ES?»). Antes no cuenta.
+- Tres rondas: 3, 5 y 7 cambios, cada vez más rápidos. Un error muestra dónde estaba y repite la ronda con
+  otra mezcla; tres errores terminan sin premio y la zona sigue.
+- El reloj (20 s, opcional) solo corre mientras elegís. De a dos, cualquiera elige.
+
+**Pruebas:** `evidencia/2026-12-31/MG-04/mascaras.cjs` (16 comprobaciones): la mezcla mueve las máscaras y el
+anillo sigue bajo la misma; no se puede elegir antes; el reloj no corre mientras se mira; error y repetición;
+1J logrado, oleada y zona superada; tres errores sin perder el nivel; 2J turnándose.
+
+**Arte provisorio:** máscaras, anillo y pedestales dibujados con código.
+
+**Variantes que siguen** (de a una, eligiendo según diversión en 1J y costo de arte): estatuas (Roma), piso
+peligroso y bonus de vasijas.
+
+![Máscaras](evidencia/2026-12-31/MG-04/mascaras-muestra.jpg)
+![Mezcla](evidencia/2026-12-31/MG-04/mascaras-mezcla.jpg)
 
 ![Mirá](evidencia/2026-12-31/MG-04/memoria-mira.jpg)
 ![Tu turno](evidencia/2026-12-31/MG-04/memoria-1j.jpg)
