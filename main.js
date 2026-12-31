@@ -5,6 +5,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 const W=1280,H=720, pi=Math.PI,{sin,cos,abs,max,min,random:r}=Math,clamp=(v,a,b)=>max(a,min(v,b))
 function canvas(){let c=document.createElement('canvas');c.width=W;c.height=H;return c}
+import {conversacion,entradaPoder} from './retratos.js'
 const pilot=document.body.hasAttribute('data-leon')
 let bg=canvas(),ui=canvas(),g=bg.getContext('2d'),c=ui.getContext('2d'),gl=pilot?{domElement:canvas(),shadowMap:{}}:new T.WebGLRenderer({alpha:true,antialias:true})
 if(!pilot)gl.setSize(1280,720,false);document.body.append(bg,gl.domElement,ui)
@@ -2984,7 +2985,12 @@ function advanceEgypt(d){
  for(const a of alive){a.x+=(-4.3+a.id*1.5-a.x)*min(1,3*d);a.walk=sin(time*15)}
  if(travel>=1280)enterEgypt(nextZone(chapter))
 }
+let charla=pilot&&location.search==='?dialogos=1'&&conversacion([
+ {actor:0,texto:'¿Listo para probar los controles?'},
+ {actor:1,texto:'¡Listo! Cuando se llene la barra, usá el botón de poder.'}
+])
 function leonInput(k){
+ if(charla){if(charla.tecla(k))charla=null;return}
  if([...document.images].some(img=>!img.complete))return
  if(k==='KeyR'){resetLeon();return}
  if(leonMode==='finished'){if(k==='Enter')resetLeon();return}
@@ -3124,6 +3130,12 @@ function plagueOver(){
  c.restore()
 }
 function leonFrame(d){
+ if(charla){
+  const fondo=document.getElementById('mercado')
+  if(fondo.naturalWidth)c.drawImage(fondo,0,0,1280,720)
+  charla.dibujar(c,txt,d)
+  return
+ }
  leerJoysticks(joy,input,held,j=>controls[j],j=>toolKeys[j],()=>leonMode)
  if(leonMode==='trans'){const z=moverTransicion(transicion,d);if(z!=null){enterEgypt(z);leonMode='live'}}
  if(leonMode==='live'){
@@ -3302,9 +3314,6 @@ function leonFrame(d){
    c.strokeStyle=color;c.lineWidth=width;c.stroke()
   }
   c.restore()
-  // Separar rótulos incluso cuando los dos jugadores están en la misma fila.
-  const offset=a.id&&burst.length>1?48:0
-  txt(water?'PULSO DEL NILO':'LEÓN DE JUDÁ',clamp(X(a),130,1150),Y(a)-244-offset,36,tone,'center','A',7)
   c.restore()
  }
  for(let b of fx)if(b.impact&&!b.hide)local(640+(b.x-640)*74/80,b.y+57-alto,0,()=>{
@@ -3402,6 +3411,8 @@ function leonFrame(d){
   c.font='700 25px B';const w=c.measureText(msg).width+44
   bar(640-w/2,628,w,38,'#151129e8');bar(640-w/2,628,w,3,aqua);txt(msg,640,648,25,white,'center','B')
  }
+ c.save()
+ if(burst.length)c.translate(0,76)
  if(cue>time){
   if(chapter>=first){
    bar(422,149,436,53,'#151129ee');bar(422,200,436,3,gold)
@@ -3409,6 +3420,8 @@ function leonFrame(d){
   }else txt(notice,640,205,52,gold,'center','A',8)
  }
  if(chapter===2&&crown&&curse<.8&&!hazard&&recoil<=0)txt('¡NO LOS DEJO IR!',640,180,28,gold,'center','A',6)
+ c.restore()
+ if(leonMode==="live")for(const efecto of burst)entradaPoder(c,txt,efecto)
  if(corte)cartelCorte(c,corte,X,Y,txt,touchHints)
  bar(0,670,1280,50,'#130f25f5')
  txt(joy.conectados?(n===1||joy.conectados>1?'':'J2   WASD   F G H J        ')+'Mover   Palanca     □   Golpe     ✕   Salto     ○ × 2   Lanzar     △   Poder'+(tools.have.length?'     R1   Objeto     L1   Cambiar':'')+'     OPTIONS   Pausa':n===1?(tools.have.length?'Flechas   Mover     Z   Combo     X   Saltar     C × 2   Lanzar     A   Poder     S   Objeto     D   Cambiar     Enter   Pausa':'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       A   Poder       Enter   Pausa       R   Reiniciar'):'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Enter   Pausa',640,695,22,white,'center','B')
@@ -3530,6 +3543,7 @@ if(pilot){
  resetLeon()
  mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip,()=>tools.have.length)
  ui.onclick=e=>{
+  if(charla){leonInput("Enter");return}
   if(leonMode==='live'){if(enEscena(mar))saltarEscena(mar);return}
   if(leonMode==='ready'){
    const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
