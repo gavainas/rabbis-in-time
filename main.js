@@ -1158,6 +1158,7 @@ function collect(a){
 let item=loot.find(o=>near(a,o,.76,.86))
 if(!item)return
 loot.splice(loot.indexOf(item),1)
+if(item.recuerdo){if(guardarRecuerdo(item.recuerdo)){const r=RECUERDOS.find(r=>r.id===item.recuerdo);pop(a,'¡RECUERDO!',gold);notice='RECUERDO  ·  '+r.nombre.toUpperCase();cue=time+2.2;score+=500;sound(660,.6,.16,'triangle',990)};return}
 let friend=heroes.find(p=>p.hp<=0)
 if(friend){friend.hp=48;friend.inv=1.9;friend.x=a.x;friend.z=a.z;pop(a,'¡VOLVIÓ J'+(friend.id+1)+'!',aqua)}
 else if(item.power){a.mp=100;pop(a,'¡ESPECIAL!',aqua)}
@@ -1840,7 +1841,7 @@ if(pilot){
  // or Bórem's standing combo whiffs its second hit.
  if(!special)range+=k===2?kits[a.i].kickReach:kits[a.i].reach+(k===1?kits[a.i].push:0)
  for(const jar of jars)if(!jar.broken&&near(a,jar,range,special?3:1.13)&&(special||a.dir*(jar.x-a.x)>-.52)){
-  jar.broken=true;loot.push({x:jar.x,z:jar.z,power:jar.power});score+=100
+  jar.broken=true;loot.push({x:jar.x,z:jar.z,power:jar.power,recuerdo:jar.recuerdo&&!tieneRecuerdo(jar.recuerdo)?jar.recuerdo:null});score+=100
   thud(jar,a.dir,true);sound(680,.17,.12,'square',85)
  }
  for(const o of shots)if(!o.gone&&near(a,o,range,special?3:1.13)&&(special||a.dir*(o.x-a.x)>-.52)){
@@ -2355,6 +2356,9 @@ let arco=null,arcoDemo=false
 // RUTA-01: el camino gira hacia el fondo (Leon.html#ruta), práctica en la Vía Apia.
 import {crearRuta,moverRuta,limitarRuta,zoomRuta,dibujarRuta} from './ruta.js'
 let ruta=null,rutaDemo=false
+// REC-01: colección persistente de recuerdos (aparte de la partida guardada).
+import {registrar as guardarRecuerdo,tiene as tieneRecuerdo,vasijaRecuerdo,dibujarRecuerdo,dibujarContador,dibujarPanel,zonaContador,RECUERDOS} from './recuerdos.js'
+let panelRecuerdos=false
 const toolEnv={
  get heroes(){return heroes},get foes(){return foes},hit:(a,d,dir,f)=>hit(a,d,dir,f),
  pop:(a,t)=>pop(a,t,gold),sound:(...a)=>sound(...a),say:(t,d)=>say(t,d),
@@ -2693,6 +2697,7 @@ function enterEgypt(index){
   cue=time+2
  }
  if(index===1)jars=[{x:-6,z:2},{x:5,z:-2.8,power:true}]
+ {const v=vasijaRecuerdo(index);if(v)jars.push(v)}
  enlistTroops()
  toolsZone(tools,index,toolDemo&&index===0)
  // Sala de prueba de herramientas: sin guardias en el muelle.
@@ -2952,6 +2957,8 @@ function leonInput(k){
   if(k==='ArrowLeft'||k==='ArrowRight'){pick=1-pick;return}
   if(k==='Digit5'){startAt=(startAt+1)%starts.length;return}
   if(k==='Digit6'||k==='Digit7'){toggleMode(k==='Digit7');return}
+  if(panelRecuerdos){if(['KeyM','Escape','Enter','Space'].includes(k))panelRecuerdos=false;return}
+  if(k==='KeyM'){panelRecuerdos=true;return}
   if(k==='KeyC'){resume();return}
   if(k==='Digit2')n=2
   else if(!['Enter','Digit1','KeyZ'].includes(k))return
@@ -3137,7 +3144,8 @@ function leonFrame(d){
  for(let b of loot){
   oval(X(b),Y(b),22,7,'#39163269')
   const y=Y(b)-25+4*sin(time*6)
-  if(b.power)txt('★',X(b),y,39,aqua,'center','B',5)
+  if(b.recuerdo)dibujarRecuerdo(c,X(b),y,time)
+  else if(b.power)txt('★',X(b),y,39,aqua,'center','B',5)
   else local(X(b),y,-.25,()=>{
    oval(0,0,27,15,ink);oval(0,0,24,12,'#db7026');oval(-2,-3,21,8,gold)
    for(let i=-11;i<=11;i+=11)path('M'+i+' -9l-5 11',null,3,'#993916')
@@ -3322,7 +3330,7 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=leonMode==='finished'||arco||ruta||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':luces&&luces.fase!=='listo'||fiesta&&!fiesta.listo?'':'AVANZÁ  →'):chapter===3?mar.fase==='orilla'?'CORRÉ A LA ORILLA  →':mar.fase!=='pelea'?'':mar.ataque?(mar.ataque.plan[mar.ataque.i].tipo==='latigo'?'¡SALTÁ O CAMBIÁ DE FILA!':'¡MOVETE DE COSTADO!'):'LANZÁ GUARDIAS CONTRA EL CARRO  •  C × 2':chapter===2?!crown?'':hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ let hint=leonMode==='finished'||arco||ruta||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':luces&&luces.fase!=='listo'||fiesta&&!fiesta.listo?'':'AVANZÁ  →'):chapter===3?mar.fase==='orilla'?'CORRÉ A LA ORILLA  →':mar.fase!=='pelea'?'':mar.ataque?(mar.ataque.plan[mar.ataque.i].tipo==='latigo'?'¡SALTÁ O CAMBIÁ DE FILA!':'¡MOVETE DE COSTADO!'):'LANZÁ GUARDIAS CONTRA EL CARRO  •  C × 2':chapter===2?!crown?'':hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken&&!('recuerdo' in b))?'ROMPÉ LAS VASIJAS':''
  if(mar&&(mar.fase==='pelea'||mar.fase==='clavado')&&!travel){
   bar(468,136,344,13,ink)
   const w=338/mar.max
@@ -3458,6 +3466,8 @@ function selection(){
   txt(practice?['FARAÓN','HAMÁN','ANTÍOCO',...erasFinales.map(e=>nombre(e.boss))][i]:name,x+82,673,21,active?night:white,'center','B')
   c.strokeStyle=active?gold:'#70617c';c.lineWidth=active?4:1;c.strokeRect(x,596,165,94)
  })
+ dibujarContador(c,txt,touchHints)
+ if(panelRecuerdos)dibujarPanel(c,txt,touchHints)
 }
 let last=performance.now()
 function frame(now){
@@ -3482,6 +3492,8 @@ if(pilot){
    const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
    // Solo cuentan los límites visibles que dibuja selection(): tarjetas y botones
    const hit=(cx,cy,w,h)=>x>=cx&&x<=cx+w&&y>=cy&&y<=cy+h
+   if(panelRecuerdos){panelRecuerdos=false;return}
+   if(hit(zonaContador.x,zonaContador.y,zonaContador.w,zonaContador.h)){panelRecuerdos=true;return}
    for(let i=0;i<starts.length;i++)if(hit(tileX(i),596,165,94)){startAt=i;return}
    if(hit(20,550,400,40)){toggleMode(practice);return}
    if(hit(650,550,160,40)){input('Digit5');return}
