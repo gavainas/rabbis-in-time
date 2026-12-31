@@ -101,5 +101,38 @@ Las dos prácticas de la ruta y los desafíos de MG-03 y MG-04 no dependen del h
 ## Próximas acciones
 
 1. ~~Bisecar los 4,5 s de más del Mar Rojo~~: es la transición de PROG-03 (4,6 s), agregada a propósito.
-2. Correr la campaña con tres semillas (`node prueba-egipto.cjs todos 3`) para comparar el balance de jefes con datos.
+2. ~~Correr la campaña con tres semillas~~: hecho, ver «Campaña con tres semillas» abajo.
 3. Que Gabriel pruebe el joystick y el táctil en sus dispositivos, y avise si algo no responde.
+
+## Campaña con tres semillas (31/12, tarea nocturna)
+
+`node prueba-egipto.cjs todos 3`: las nueve partidas terminan las 22 zonas sin errores.
+
+| Modo | Semilla 1 | Semilla 2 | Semilla 3 | Derrotas | Daño recibido |
+|---|---|---|---|---|---|
+| Bórem | 711,9 s | 621,4 s | 725,8 s | 4 / 1 / 4 | 1221 / 918 / 1237 |
+| Shlomi | 566,4 s | 567,0 s | 571,7 s | 0 / 0 / 0 | 393 / 457 / 488 |
+| De a dos | 433,5 s | 433,6 s | 423,6 s | 0 / 0 / 0 | 540 / 611 / 570 |
+
+**Lo único que se desvía es Bórem contra el Relojero (zona 16 de la lista, Jerusalén).** Tarda 186 s con 3 derrotas en
+las semillas 1 y 3, y 75 s con 1 derrota en la 2. Shlomi lo gana en 43-46 s sin perder. El resto de las zonas da
+tiempos parecidos entre semillas (diferencias de pocos segundos).
+
+Qué se midió para entenderlo (copia de prueba de `main.js` que registra cada golpe del Relojero):
+
+- **No es la vida con que llega.** Al reintentar, los héroes se crean de nuevo con la vida llena (`start()`), y
+  arrancando desde Jerusalén (`DESDE=jerusalen`) Bórem le gana sin perder en las tres semillas (42 s, ~95 de daño).
+- **La pelea le cuesta a Bórem entre 96 y 125 de daño sobre 120 de vida**, sobre todo por el aterrizaje del salto
+  (15) y el contacto con el cuerpo (14), que a Shlomi no lo tocan: a Shlomi solo lo alcanza la onda (12), 24-36 en total.
+- **Los cuatro intentos perdidos de la semilla 1 son idénticos** golpe por golpe (125 de daño cada uno): el bot repite
+  la misma jugada. Una persona cambiaría de estrategia, así que el número de derrotas exagera; el margen chico de
+  Bórem (≈ 0-24 de vida de sobra cuando gana) sí es real.
+- La velocidad para caminar es la misma; la diferencia está en el golpe de Bórem (más lento) y su tamaño (1,12),
+  que lo dejan más tiempo cerca del Relojero.
+
+**Para que decida Gabriel** (cambia daño o tiempos, por eso no lo toqué): probar a mano a Bórem contra el Relojero.
+Si cuesta de verdad, opciones de menor a mayor: alargar el aviso del salto (hoy 1,05 s de vuelo), bajar el daño
+del contacto en esa pelea, o recargar algo de vida antes de cada jefe.
+
+`DETALLE=1 node prueba-egipto.cjs …` ahora suma una línea con el daño de cada zona y la vida con que se entra, para
+repetir esta comparación sin copias de prueba.
