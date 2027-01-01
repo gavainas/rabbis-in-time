@@ -274,14 +274,18 @@ export function moverDesafio(D,d,env){
 }
 
 // ——— Dibujo ———
-export function dibujarDesafio(c,D,X,Y,txt,t,dibujarCarro){
- if(D.tipo==='pendulo')pendulo(c,D,txt,t)
- else if(D.tipo==='memoria')memoria(c,D,X,Y,txt,t)
- else if(D.tipo==='mascaras')mascaras(c,D,X,Y,txt,t)
- else if(D.tipo==='estatuas')estatuas(c,D,X,Y,txt,t)
- else if(D.tipo==='piso')piso(c,D,X,Y,txt,t)
- else if(D.tipo==='vasijas')vasijas(c,D,X,Y,txt,t)
- else carro(c,D,X,Y,txt,t,dibujarCarro)
+// capa 'mundo': los objetos del escenario, que van antes que los personajes (así el héroe queda adelante) y con
+// la cámara; capa 'frente': reloj, marcadores, instrucciones y el péndulo, que es fijo en pantalla. Sin capa, las dos.
+export function dibujarDesafio(c,D,X,Y,txt,t,dibujarCarro,capa){
+ const mundo=capa!=='frente',frente=capa!=='mundo'
+ if(D.tipo==='pendulo'){if(frente)pendulo(c,D,txt,t)}
+ else if(D.tipo==='memoria')memoria(c,D,X,Y,txt,t,capa)
+ else if(D.tipo==='mascaras')mascaras(c,D,X,Y,txt,t,capa)
+ else if(D.tipo==='estatuas')estatuas(c,D,X,Y,txt,t,capa)
+ else if(D.tipo==='piso')piso(c,D,X,Y,txt,t,capa)
+ else if(D.tipo==='vasijas')vasijas(c,D,X,Y,txt,t,capa)
+ else if(mundo)carro(c,D,X,Y,txt,t,dibujarCarro)
+ if(!frente)return
  // Reloj (si está prendido) y progreso.
  if(D.fase==='juego'){
   if(D.reloj){
@@ -330,7 +334,8 @@ function pendulo(c,D,txt,t){
  c.restore()
 }
 
-function memoria(c,D,X,Y,txt,t){
+function memoria(c,D,X,Y,txt,t,capa){
+ if(capa!=='frente'){
  const mostrada=D.fase==='juego'&&mostrandoAhora(D)?luzMostrada(D):-1
  const colores=['#ffd24a','#7fd6ff','#ff8a5a','#b9ff7a']
  MEMORIA.lamparas.forEach((x,k)=>{
@@ -348,14 +353,16 @@ function memoria(c,D,X,Y,txt,t){
   }else{c.fillStyle='#151129';c.beginPath();c.arc(px+38,py-92,3,0,7);c.fill()}
   c.restore()
  })
- if(D.fase==='juego'){
+ }
+ if(capa!=='mundo'&&D.fase==='juego'){
   txt(mostrandoAhora(D)?'MIRÁ…':'TU TURNO  ·  '+D.paso+' / '+D.secuencia.length,640,186,24,mostrandoAhora(D)?'#54ffdb':'#ffd24a','center','B',4)
   for(let i=0;i<D.def.meta;i++){const x=640+(i-1)*34;c.save();c.fillStyle=i<D.ronda?'#ffd24a':'#151129aa';c.strokeStyle='#151129';c.lineWidth=3;c.beginPath();c.arc(x,152,11,0,7);c.fill();c.stroke();c.restore()}
   for(let i=0;i<D.def.errores;i++)txt(i<D.errores?'✕':'·',820+i*22,160,22,i<D.errores?'#ff5a4a':'#f6efe066','center','B')
  }
 }
 
-function mascaras(c,D,X,Y,txt,t){
+function mascaras(c,D,X,Y,txt,t,capa){
+ if(capa!=='frente'){
  const colores=['#d94a6a','#3fa7d6','#9b5de5']
  // Pedestales fijos en los tres lugares.
  for(const x of MASCARAS.lugares){const p={x,z:MASCARAS.z},px=X(p),py=Y(p)
@@ -383,7 +390,8 @@ function mascaras(c,D,X,Y,txt,t){
   if(D.etapa==='revela'&&i===D.elegida&&i!==D.anillo){c.strokeStyle='#ff5a4a';c.lineWidth=8;c.beginPath();c.moveTo(px-26,my-22);c.lineTo(px+26,my+22);c.moveTo(px+26,my-22);c.lineTo(px-26,my+22);c.stroke()}
   c.restore()
  }
- if(D.fase==='juego'){
+ }
+ if(capa!=='mundo'&&D.fase==='juego'){
   const msg={muestra:['¡MIRÁ DÓNDE ESTÁ!','#54ffdb'],mezcla:['SEGUILA…','#54ffdb'],elige:['¿CUÁL ES?  GOLPEALA','#ffd24a'],revela:[D.elegida===D.anillo?'¡BIEN!':'ERA ESTA','#ffd24a']}[D.etapa]
   if(msg)txt(msg[0],640,186,24,msg[1],'center','B',4)
   for(let i=0;i<D.def.meta;i++){const x=640+(i-1)*34;c.save();c.fillStyle=i<D.ronda?'#ffd24a':'#151129aa';c.strokeStyle='#151129';c.lineWidth=3;c.beginPath();c.arc(x,152,11,0,7);c.fill();c.stroke();c.restore()}
@@ -391,7 +399,8 @@ function mascaras(c,D,X,Y,txt,t){
  }
 }
 
-function vasijas(c,D,X,Y,txt,t){
+function vasijas(c,D,X,Y,txt,t,capa){
+ if(capa!=='frente'){
  // Las de atrás primero, para que las de adelante las tapen.
  D.vasijas.forEach((v,k)=>{
   const p=lugarVasija(k),x=X(p)+(v.tipo==='escorpion'?3*sin(t*34+k):0),y=Y(p)
@@ -417,13 +426,15 @@ function vasijas(c,D,X,Y,txt,t){
   }
   c.restore()
  })
- if(D.fase==='juego'){
+ }
+ if(capa!=='mundo'&&D.fase==='juego'){
   txt('PUNTOS  '+D.puntos+' / '+D.def.meta,640,186,24,'#ffd24a','center','B',4)
   for(let i=0;i<D.def.errores;i++)txt(i<D.errores?'✕':'·',820+i*22,160,22,i<D.errores?'#ff5a4a':'#f6efe066','center','B')
  }
 }
 
-function piso(c,D,X,Y,txt,t){
+function piso(c,D,X,Y,txt,t,capa){
+ if(capa!=='frente'){
  for(let k=0;k<12;k++){
   const b=baldosa(k),e=D.baldosas[k],jx=e.aviso>0?3*sin(t*50+k):0
   const esq=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sz])=>[X({x:b.x+sx*(PISO.ancho-.08),z:b.z})+jx,Y({x:0,z:b.z+sz*(PISO.hondo-.06)})])
@@ -439,13 +450,15 @@ function piso(c,D,X,Y,txt,t){
   c.save();c.globalAlpha=.35;c.fillStyle='#fff4c0';c.beginPath();c.arc(x,y,30,0,7);c.fill();c.globalAlpha=1;c.restore()
   txt('✦',x,y+14,44,'#ffd24a','center','B',5)
  }
- if(D.fase==='juego'){
+ }
+ if(capa!=='mundo'&&D.fase==='juego'){
   txt('CHISPAS  '+D.juntadas+' / '+D.def.meta,640,186,24,'#ffd24a','center','B',4)
   for(let i=0;i<D.def.errores;i++)txt(i<D.errores?'✕':'·',820+i*22,160,22,i<D.errores?'#ff5a4a':'#f6efe066','center','B')
  }
 }
 
-function estatuas(c,D,X,Y,txt,t){
+function estatuas(c,D,X,Y,txt,t,capa){
+ if(capa!=='frente'){
  // Línea de salida y corona de laurel en la meta.
  const linea=(x,col)=>{c.save();c.strokeStyle=col;c.lineWidth=6;c.setLineDash([12,10]);c.beginPath();c.moveTo(X({x,z:-2.4}),Y({x,z:-2.4}));c.lineTo(X({x,z:2.4}),Y({x,z:2.4}));c.stroke();c.restore()}
  linea(ESTATUA.salida+.4,'#f6efe088');linea(ESTATUA.meta,'#ffd24a')
@@ -470,7 +483,8 @@ function estatuas(c,D,X,Y,txt,t){
   c.strokeStyle='#3f8a3a';c.lineWidth=6;c.beginPath();c.arc(px,py-226,30,PI*.9,PI*2.1);c.stroke()
  }
  c.restore()
- if(D.fase==='juego'){
+ }
+ if(capa!=='mundo'&&D.fase==='juego'){
   const msg={espalda:['¡AVANZÁ!','#54ffdb'],aviso:['¡QUIETOS!','#ffd24a'],mira:['TE ESTÁ MIRANDO…','#ff6a5a']}[D.estatua]
   txt(msg[0],640,186,26,msg[1],'center','B',4)
   for(let i=0;i<D.def.errores;i++)txt(i<D.errores?'✕':'·',820+i*22,160,22,i<D.errores?'#ff5a4a':'#f6efe066','center','B')
