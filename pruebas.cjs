@@ -1,7 +1,7 @@
 // Corre todas las pruebas del juego con un solo comando y muestra una tabla con el resultado.
 // Uso:
 //   node pruebas.cjs            todas menos la campaña completa (unos 4 minutos)
-//   node pruebas.cjs completo   además prueba-egipto.cjs con Bórem, Shlomi y cooperativo (unos 12 minutos más)
+//   node pruebas.cjs completo   además prueba-egipto.cjs con Bórem, Shlomi y cooperativo, y los 27 enlaces de práctica (unos 15 minutos más)
 //   node pruebas.cjs herramientas   solo las que tienen esa palabra en el nombre
 // Compila antes (npm ci y python3 build.py) y restaura las capturas que algunas pruebas reescriben.
 // Sale con código 1 si alguna falla. Corre hasta tres pruebas a la vez: todas usan reloj y azar fijos.
@@ -41,7 +41,7 @@ const T=[
  ['EG-01 táctil','node',['evidencia/2026-12-16/EG-01-prueba-tactil.cjs',path.join(repo,'Leon.html'),tmp]],
  ...['eg02','shushan','mar','mascaras','palacio','judea','epocas','tropas','musica','arte-epocas','fiestas','luces'].map(t=>['prueba-'+t,'node',['prueba-'+t+'.cjs']]),
  ...['poderes','interfaz','impactos','fondos'].map(t=>['prueba-'+t,'node',['prueba-'+t+'.cjs',path.join(tmp,'dist')]]),
- ...(completo?[['prueba-egipto · campaña completa','node',['prueba-egipto.cjs','todos','1']]]:[]),
+ ...(completo?[['prueba-egipto · campaña completa','node',['prueba-egipto.cjs','todos','1']],['2027-01-01/ENLACES/enlaces','node',['evidencia/2027-01-01/ENLACES/enlaces.cjs',repo]]]:[]),
 ].filter(t=>!filtro||t[0].includes(filtro))
 const corre=([nombre,cmd,args,ok=sinFalla])=>new Promise(res=>{
  const t0=Date.now();let o=''

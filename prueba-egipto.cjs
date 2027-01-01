@@ -140,7 +140,9 @@ async function play(browser,file,who,seed){
  await p.keyboard.press(who==='coop'?'Digit2':'Enter')
  let perZone=[],entry=[],dz=0,s=await p.evaluate(()=>__step(2)),down=new Set,frames=0,deaths=0,damage=0,zone=-1,started=0,zones=[],captain=false,seen=new Set
  while(s.mode!=='finished'&&s.chapter<until&&frames<LIMIT){
-  if(s.mode==='lost'){deaths++;for(const k of down)await p.keyboard.up(k);down.clear();await p.keyboard.press('Enter')}
+  // Después de perder, el bot espera un rato distinto antes de volver a entrar (medio segundo más por derrota),
+  // como una persona que toma aire: si no, repite golpe por golpe el mismo intento perdido.
+  if(s.mode==='lost'){deaths++;for(const k of down)await p.keyboard.up(k);down.clear();await p.keyboard.press('Enter');s=await p.evaluate(n=>__step(n),30*deaths);frames+=30*deaths}
   if(s.chapter!==zone){if(zone>=0){zones.push(((frames-started)/60).toFixed(1));perZone.push(Math.round(dz))};dz=0;entry.push(s.heroes.map(a=>Math.round(a.hp)).join('+'));zone=s.chapter;started=frames
    if(shots){fs.mkdirSync(shots,{recursive:true});await p.evaluate(()=>__step(40));frames+=40;await p.screenshot({path:`${shots}/${who}-zona${zone+1}.png`})}}
   const want=new Set,taps=[]
