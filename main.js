@@ -3177,6 +3177,8 @@ function leonFrame(d){
  if(chapter===1)drawCarts(c,carts,time,X,Y,txt,heroes.map(cartNear).find(v=>v!=null))
  if(chapter===workshopIndex)drawClock(c,gears,time,X,Y,txt,heroes.map(clockNear).find(v=>v!=null))
  if(corte&&corte.real.hp>0)pisoCorte(c,corte,X,Y,txt)
+ // MG-03/MG-04: los objetos de los desafíos van antes que los personajes, como los carros y el reloj.
+ if(desafio)dibujarDesafio(c,desafio,X,Y,txt,time,(c,x,z,em,t)=>dibujarCarro(c,X,Y,x+(em>0?.06*sin(t*90):0),z,t),'mundo')
  drawToolsWorld(c,tools,X,Y,time)
  if(arco)dibujarArco(c,arco)
  if(!travel)fiestaPiso(c,fiesta,X,Y,time)
@@ -3324,7 +3326,7 @@ function leonFrame(d){
  if(mar&&!travel){carro(c,mar,time);regaloMar(c,mar)}
  if(ruta)dibujarRuta(c,ruta,X,Y,txt,time)
  if(perse)dibujarPersecucion(c,perse,X,Y,txt,time)
- if(desafio)dibujarDesafio(c,desafio,X,Y,txt,time,(c,x,z,em,t)=>dibujarCarro(c,X,Y,x+(em>0?.06*sin(t*90):0),z,t))
+ if(desafio)dibujarDesafio(c,desafio,X,Y,txt,time,null,'frente')
  if(arco){if(!pelotaLista)dibujarPelota(c,arco,time);c.save();c.setTransform(1,0,0,1,0,0);dibujarMarcador(c,arco,txt);c.restore()}
  for(const a of heroes)if(a.grip){
   c.save();c.translate(0,-alto);drawFlight(c,a.grip,view);c.restore()
