@@ -1901,7 +1901,7 @@ if(pilot&&toolKeys[a.id]&&a.stun<=0&&!a.glass){const [use,next]=toolKeys[a.id];i
 a.dodge=max(0,(a.dodge||0)-d)
 // JF-06: encerrado en la vitrina; sale con cinco golpes o con uno del compañero.
 if(a.glass){a.vx=a.atk=a.walk=0;a.stun=0;if(press.has(z)){a.glass.left--;sound(900,.08,.08,'square',1200);if(a.glass.left<=0){a.glass=null;a.inv=.8;pop(a,'¡LIBRE!',aqua)}}return}
-if(pilot&&desafio)tocarDesafio(desafio,a,{golpe:press.has(z),abajo:press.has(b)},desafioEnv)
+if(pilot&&desafio)tocarDesafio(desafio,a,{golpe:press.has(z),abajo:press.has(b),salto:press.has(x)},desafioEnv)
 if(press.has(z))for(const o of heroes)if(o!==a&&o.glass&&abs(o.x-a.x)<1.8&&abs(o.z-a.z)<1){o.glass=null;o.inv=.8;pop(o,'¡LIBRE!',aqua)}
 if(a.stun>0)return
 a.follow=max(0,(a.follow||0)-d)
@@ -2368,6 +2368,9 @@ let perse=null,perseDemo=false
 // MG-03: desafíos breves (Leon.html#pendulo en El Taller, #empujar en el mercado).
 import {crearDesafio,tocarDesafio,moverDesafio,dibujarDesafio} from './desafios.js'
 let desafio=null,desafioDemo=null
+// MG-05: en la campaña cada desafío aparece al final de su zona, sin guardias y antes de salir (una vez por visita).
+let desafioListo=false
+const DESAFIO_CAMPANA=()=>({0:'vasijas',1:'empujar',[gateIndex]:'mascaras',[windowIndex]:'memoria',[first]:'estatuas',[workshopIndex]:'pendulo',[first+9]:'piso'})
 // Zona de práctica de cada desafío (MG-04: la memoria con luces va en La Ventana, con la menorá de fondo;
 // las máscaras de Purim, en la Puerta del Rey de Shushán; la estatua, en la Vía Apia; el piso que se rompe,
 // en Los Recuerdos de La Grieta; las vasijas, en el muelle del Nilo).
@@ -2737,7 +2740,7 @@ function enterEgypt(index){
   say(cesta?'Agarrá la pelota, saltá y lanzala en el aire. Solo cuenta si baja por el aro.':'Pateá la pelota con el golpe o agarrala y lanzala. Aturdí al guardián para que no ataje.',5)
  }
  // MG-03: el desafío va primero; al terminar (con premio o sin él) llega la última oleada de la zona.
- desafio=desafioDemo&&index===DESAFIO_ZONA[desafioDemo]?crearDesafio(desafioDemo,n):null
+ desafio=desafioDemo&&index===DESAFIO_ZONA[desafioDemo]?crearDesafio(desafioDemo,n):null;desafioListo=false
  if(desafio){
   for(const e of foes){scene.remove(e.root)};foes=[];fiesta=null;jars=[];tools.points=[];horde=wavesHere()-1
   notice='';cue=0;ttl=0
@@ -2976,6 +2979,10 @@ function advanceEgypt(d){
   if(carts.done){const f=carts.carts[0];carts.out+=d*4;f.show=f.pos+carts.out}
   else return
  }
+ // MG-05: el desafío de la zona, con la zona ya limpia; al terminar (o saltearlo) se sigue hacia la salida.
+ if(!travel&&!desafioListo&&!practice&&!bossRun&&!toolDemo&&DESAFIO_CAMPANA()[chapter]){
+  desafioListo=true;desafio=crearDesafio(DESAFIO_CAMPANA()[chapter],n);desafio.campana=true;notice='';cue=0;ttl=0;return
+ }
  // HERR-01: un punto que bloquea (por ejemplo, una puerta escondida) hay que resolverlo antes de salir.
  const lock=!travel&&toolLock(tools)
  if(lock){if(alive.some(a=>a.x>4&&held.has(controls[a.id][1]))&&ttl<=0)say(lock.kind==='oculto'?'Algo está escondido acá: probá con los lentes':'Falta resolver algo antes de seguir',2.2);return}
@@ -3173,9 +3180,11 @@ function leonFrame(d){
  c.translate(-view,0)
  if(shake>0&&leonMode==='live')c.translate(4*sin(time*145),2*cos(time*85))
  if(chapter===plazaIndex)drawCourier(c,courier,time,X,Y,txt)
- if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt)
- if(chapter===1)drawCarts(c,carts,time,X,Y,txt,heroes.map(cartNear).find(v=>v!=null))
- if(chapter===workshopIndex)drawClock(c,gears,time,X,Y,txt,heroes.map(clockNear).find(v=>v!=null))
+ // MG-05: mientras dura el desafío de la campaña, lo que quedó del acertijo de la zona (ya resuelto) no se dibuja.
+ const acertijo=!desafio?.campana
+ if(chapter===windowIndex&&acertijo)drawSeal(c,seal,time,X,Y,heroes,txt)
+ if(chapter===1&&acertijo)drawCarts(c,carts,time,X,Y,txt,heroes.map(cartNear).find(v=>v!=null))
+ if(chapter===workshopIndex&&acertijo)drawClock(c,gears,time,X,Y,txt,heroes.map(clockNear).find(v=>v!=null))
  if(corte&&corte.real.hp>0)pisoCorte(c,corte,X,Y,txt)
  // MG-03/MG-04: los objetos de los desafíos van antes que los personajes, como los carros y el reloj.
  if(desafio)dibujarDesafio(c,desafio,X,Y,txt,time,(c,x,z,em,t)=>dibujarCarro(c,X,Y,x+(em>0?.06*sin(t*90):0),z,t),'mundo')
@@ -3321,7 +3330,7 @@ function leonFrame(d){
  if(corte)markReal(c,tools,corte.real,X,Y)
  for(const h of heroes)if(h.glass&&h.hp>0)glassMarker(c,h,X,Y)
  for(const e of foes)if(e.leader==='PREFECTO'&&e.act===2&&e.tag!=null&&e.hp>0&&heroes[e.tag]&&heroes[e.tag].hp>0)tagMarker(c,heroes[e.tag],X,Y,time)
- if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt,true)
+ if(chapter===windowIndex&&!desafio?.campana)drawSeal(c,seal,time,X,Y,heroes,txt,true)
  if(!chapter&&!travel)foreground()
  if(mar&&!travel){carro(c,mar,time);regaloMar(c,mar)}
  if(ruta)dibujarRuta(c,ruta,X,Y,txt,time)

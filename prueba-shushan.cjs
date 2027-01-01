@@ -94,7 +94,8 @@ const read=file=>fs.readFileSync(file,'utf8')
    heroes[0].x=5.1
    held.add('ArrowRight')
    const prev=chapter
-   for(let j=0;j<140&&chapter===prev;j++)leonFrame(1/60,true)
+   // MG-05: el desafío de la campaña que aparece al final de la zona se saltea, como con SALTO.
+   for(let j=0;j<140&&chapter===prev;j++){leonFrame(1/60,true);if(desafio?.campana)desafio=null}
    held.clear()
   }
  }`
