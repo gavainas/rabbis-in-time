@@ -136,3 +136,22 @@ del contacto en esa pelea, o recargar algo de vida antes de cada jefe.
 
 `DETALLE=1 node prueba-egipto.cjs …` ahora suma una línea con el daño de cada zona y la vida con que se entra, para
 repetir esta comparación sin copias de prueba.
+
+### Bot más humano al reintentar (01/01, tarea nocturna)
+
+Después de perder, el bot de `prueba-egipto.cjs` ahora espera medio segundo más por cada derrota antes de volver a
+entrar, como alguien que toma aire, en vez de repetir golpe por golpe el intento perdido. Con Bórem y tres semillas
+(`DETALLE=1 node prueba-egipto.cjs borem 3`):
+
+| Semilla | Antes | Ahora | Relojero antes → ahora |
+|---|---|---|---|
+| 1 | 711,9 s, 4 derrotas | 635,5 s, 3 derrotas | 185,8 s → 78,9 s |
+| 2 | 621,4 s, 1 derrota | 611,5 s, 1 derrota | 74,9 s → 78,1 s |
+| 3 | 725,8 s, 4 derrotas | 616,6 s, 1 derrota | 186,3 s → 78,1 s |
+
+El Relojero le cuesta a Bórem **una derrota** en las tres semillas (antes, tres en dos de ellas). Sigue siendo la
+pelea más ajustada para él, así que la recomendación de probarla a mano no cambia.
+
+También se suma `evidencia/2027-01-01/ENLACES/enlaces.cjs` a `node pruebas.cjs completo` (tarda unos 2,5 min): carga los 27 enlaces de práctica
+(los del README más `#practica-mar`, `#herramientas` y `#egipto`) en 1J y 2J, juega 10 s con teclas reales y revisa
+que no haya errores y que arranquen en la zona correcta. Hoy los 54 casos pasan.
