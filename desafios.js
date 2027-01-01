@@ -15,7 +15,8 @@
 //
 // Uso desde main.js:
 //   crearDesafio(tipo,n)                     estado
-//   tocarDesafio(D,heroe,{golpe,abajo},env)  pulsaciones de cada héroe (abajo cambia el reloj en las instrucciones)
+//   tocarDesafio(D,heroe,{golpe,abajo,salto},env)  pulsaciones de cada héroe (abajo cambia el reloj en las instrucciones;
+//                                             en la campaña, salto lo saltea)
 //   moverDesafio(D,d,env)                    devuelve 'fin' cuando hay que volver al combate
 //   dibujarDesafio(c,D,X,Y,txt,t,dibujarCarro)
 const {abs,min,max,sin,cos,PI,floor,ceil}=Math
@@ -110,8 +111,10 @@ function terminar(D,logrado,env){
  env.notice(logrado?'¡LOGRADO!  +'+D.premio:'¡CASI!  SEGUÍ PELEANDO');env.sonido(logrado)
 }
 
-export function tocarDesafio(D,h,{golpe,abajo},env){
+export function tocarDesafio(D,h,{golpe,abajo,salto},env){
  if(D.fase==='instrucciones'){
+  // MG-05: en la campaña el desafío es opcional; SALTO lo saltea sin premio.
+  if(salto&&D.campana){D.fase='resultado';D.saltado=true;D.logrado=null;D.t=RESULTADO+1;env.sonidoCorto();return}
   if(abajo){D.reloj=!D.reloj;env.sonidoCorto()}
   if(golpe&&D.t>INSTRUCCIONES)empezar(D,env)
   return
@@ -307,7 +310,7 @@ export function dibujarDesafio(c,D,X,Y,txt,t,dibujarCarro,capa){
   txt(D.def.titulo,640,240,34,'#ffd24a','center','B',5)
   D.def.como.forEach((l,i)=>txt(l,640,288+i*32,21,'#f6efe0','center','B'))
   txt('RELOJ: '+(D.reloj?'SÍ ('+D.def.limite+' s)':'NO')+'   ·   ABAJO lo cambia',640,368,18,'#54ffdb','center','B')
-  if(D.t>INSTRUCCIONES)txt('GOLPE para empezar',640,400,20,'#ffd24a','center','B',4)
+  if(D.t>INSTRUCCIONES)txt(D.campana?'GOLPE para empezar   ·   SALTO para seguir de largo':'GOLPE para empezar',640,400,20,'#ffd24a','center','B',4)
  }
 }
 

@@ -15,6 +15,8 @@ Tocá **Práctica** o pulsá **7**, elegí un jefe y arrancá con Enter o 2. Se 
 
 [La cesta](https://rabbis-nilo-leon.batistutu.chatgpt.site/#cesta) (MG-02, práctica en Los Arcos): saltá y lanzá en el aire; solo cuenta la pelota que baja por el aro.
 
+**En la campaña (MG-05):** los siete desafíos de abajo aparecen al final de su zona, con los guardias vencidos. Son opcionales: SALTO los saltea. Los enlaces sirven para practicarlos sueltos.
+
 Desafíos breves (MG-03): [el péndulo](https://rabbis-nilo-leon.batistutu.chatgpt.site/#pendulo) en El Taller y [el carro trabado](https://rabbis-nilo-leon.batistutu.chatgpt.site/#empujar) en el mercado. Fallar no hace perder el nivel.
 
 Variantes por época (MG-04): [las luces de la ventana](https://rabbis-nilo-leon.batistutu.chatgpt.site/#memoria), una memoria con las lámparas de Janucá, y [¿dónde está el anillo?](https://rabbis-nilo-leon.batistutu.chatgpt.site/#mascaras), seguir la máscara de Purim que lo tapa, y [la estatua del camino](https://rabbis-nilo-leon.batistutu.chatgpt.site/#estatuas), avanzar solo cuando no mira, y [el piso que se rompe](https://rabbis-nilo-leon.batistutu.chatgpt.site/#piso), juntar chispas sin caer en los huecos, y [las vasijas del muelle](https://rabbis-nilo-leon.batistutu.chatgpt.site/#vasijas), romper vasijas sin tocar la del escorpión.

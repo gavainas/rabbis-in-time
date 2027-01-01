@@ -235,7 +235,7 @@ superada; tres picaduras sin perder el nivel; 2J.
 | Las vasijas del muelle | Muelle del Nilo (0) | Velocidad y atención | Vasija de barro, dorada, con escorpión y rota |
 
 Todas se pueden jugar solo y de a dos, y fallar nunca hace perder el nivel. **Falta que Gabriel elija** cuáles
-quedan en la campaña y en qué zonas; hasta entonces solo se juegan desde sus enlaces de práctica.
+quedan en la campaña y en qué zonas. **Decidido el 01/01: van los siete (MG-05, abajo).**
 
 ![Vasijas](evidencia/2026-12-31/MG-04/vasijas-tipos.jpg)
 
@@ -248,3 +248,44 @@ quedan en la campaña y en qué zonas; hasta entonces solo se juegan desde sus e
 
 ![Mirá](evidencia/2026-12-31/MG-04/memoria-mira.jpg)
 ![Tu turno](evidencia/2026-12-31/MG-04/memoria-1j.jpg)
+
+## MG-05 · Los siete desafíos en la campaña
+
+**Decisión de Gabriel (01/01):** «Ponelos los 7». Los cinco de MG-04 y los dos de MG-03 ya son parte de la campaña.
+
+| Zona | Desafío |
+|---|---|
+| Muelle del Nilo (0) | Las vasijas del muelle |
+| El Mercado (1) | El carro trabado |
+| La Puerta del Rey (5) | ¿Dónde está el anillo? |
+| La Ventana (8) | Las luces de la ventana |
+| La Vía Apia (10) | La estatua del camino |
+| El Taller (14) | El péndulo del taller |
+| Los Recuerdos (19) | El piso que se rompe |
+
+- **Cuándo aparece:** al final de su zona, con los guardias ya vencidos y el acertijo propio resuelto (los carros
+  del mercado, el sello de La Ventana, las ruedas del Taller), antes de salir. Así no cambia ninguna pelea ni oleada.
+  Mientras dura, lo que quedó del acertijo ya resuelto no se dibuja, para que no se mezcle con el desafío.
+- **Opcional:** en las instrucciones, **SALTO lo saltea** y se sigue hacia la salida sin premio. GOLPE lo empieza.
+  Fallar nunca hace perder el nivel.
+- **Una vez por visita:** si se saltea o se termina, no vuelve a aparecer en esa zona.
+- **Dónde no aparece:** en Solo jefes, en las prácticas de época (`#practica-…`) y en la sala de herramientas.
+  Las prácticas sueltas (`#vasijas`, `#memoria`, etc.) siguen igual: el desafío apenas empieza la zona.
+- **Premio:** el de siempre, 500 puntos más 50 por segundo que sobre si el reloj está prendido, y el poder lleno.
+
+**Pruebas:** `evidencia/2027-01-01/MG-05/campana.cjs`, en 1J y 2J:
+- aparece el desafío correcto en cada una de las siete zonas y en ninguna otra;
+- no aparece con guardias vivos ni antes de resolver el acertijo de la zona;
+- SALTO lo saltea, no vuelve en la misma visita y después se sale;
+- jugado da su premio;
+- no aparece en Solo jefes ni en las prácticas de época.
+
+El bot de la campaña (`prueba-egipto.cjs`) los saltea con SALTO; con `DESAFIOS=1` los juega, para medir el tiempo.
+
+**Cuánto suman:** con Shlomi y la semilla 1, la campaña del bot pasa de 571,9 s (salteándolos) a 726,3 s (jugándolos):
+unos 2,5 minutos más, casi todo por zonas donde el bot se queda sin tiempo (muelle +29 s, mercado +22 s, Puerta del Rey
++27 s, La Ventana +37 s, Los Recuerdos +27 s). Una persona que los juegue todos sumará entre 3 y 4 minutos; con eso la
+primera partida queda en unos 23 a 29 minutos (estimación, falta medirla con alguien jugando).
+
+![Mercado](evidencia/2027-01-01/MG-05/campana-zona1.jpg)
+![Taller](evidencia/2027-01-01/MG-05/campana-zona14.jpg)
