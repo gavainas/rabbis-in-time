@@ -5,7 +5,7 @@ const [repo,out]=process.argv.slice(2)
 const esbuild=require(path.join(repo,'node_modules/esbuild'))
 const extra=`
 window.__G={get heroes(){return heroes},get foes(){return foes},get chapter(){return chapter},get mode(){return leonMode},get tools(){return tools},
-get loot(){return loot},get notice(){return notice},get msg(){return ttl>0?msg:''},get travel(){return travel},get corte(){return corte},get shots(){return shots},get score(){return score},enter:i=>enterEgypt(i),spawn:()=>{spawn(0);return foes.at(-1)}}
+get loot(){return loot},get notice(){return notice},get msg(){return ttl>0?msg:''},get travel(){return travel},get corte(){return corte},get shots(){return shots},get score(){return score},get des(){return desafio},saltarDesafio(){if(desafio?.campana)desafio=null},enter:i=>enterEgypt(i),spawn:()=>{spawn(0);return foes.at(-1)}}
 `
 const r=esbuild.buildSync({stdin:{contents:fs.readFileSync(path.join(repo,'main.js'),'utf8')+extra,resolveDir:repo,sourcefile:'g.js'},bundle:true,minify:true,write:false})
 const game=fs.readFileSync(path.join(repo,'game.js'),'utf8')

@@ -155,3 +155,11 @@ pelea más ajustada para él, así que la recomendación de probarla a mano no c
 También se suma `evidencia/2027-01-01/ENLACES/enlaces.cjs` a `node pruebas.cjs completo` (tarda unos 2,5 min): carga los 27 enlaces de práctica
 (los del README más `#practica-mar`, `#herramientas` y `#egipto`) en 1J y 2J, juega 10 s con teclas reales y revisa
 que no haya errores y que arranquen en la zona correcta. Hoy los 54 casos pasan.
+
+## Con los desafíos en la campaña (02/01, tarea nocturna)
+
+Después de MG-05 (#82), el bot saltea cada desafío con SALTO. Shlomi tarda 571,9 s y termina sin derrotas; Bórem
+tarda 665 s con la semilla 1 y pierde 3 veces, las tres contra el Coleccionista (zona 21, al que llega con 74 de 120
+de vida). Con la misma semilla, antes de MG-05 las derrotas caían en el Relojero. Lo mismo da `main` sin el arreglo
+MG-05-HUMO de esta noche, así que no viene de ese cambio: los cuadros de más que agregan los desafíos mueven el azar
+de las peleas siguientes. El margen de Bórem contra los últimos jefes sigue siendo chico; conviene probarlo a mano.

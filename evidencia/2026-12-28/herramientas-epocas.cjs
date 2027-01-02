@@ -12,7 +12,7 @@ const ZONES={7:'LOS OLIVOS',8:'LA VENTANA',10:'VÍA APIA',11:'LOS ARCOS',13:'LA 
  const ctx=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1});await ctx.addInitScript(clock)
  const p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message))
  const tap=async k=>{await p.keyboard.down(k);await p.evaluate(()=>__step(2));await p.keyboard.up(k);await p.evaluate(()=>__step(2))}
- const calm=n=>p.evaluate(n=>{for(let k=0;k<n;k++){for(const e of __G.foes){e.hp=0;e.atk=e.wind=0;e.dead=e.dead||.001};__G.shots.length=0;__step(1)}},n)
+ const calm=n=>p.evaluate(n=>{for(let k=0;k<n;k++){for(const e of __G.foes){e.hp=0;e.atk=e.wind=0;e.dead=e.dead||.001};__G.shots.length=0;__G.saltarDesafio();__step(1)}},n) // MG-05: el desafío de la campaña se saltea, como con SALTO
  const enter=async i=>{await p.evaluate(i=>__G.enter(i),i);await calm(20)}
  const put=(x,z,dir=1)=>p.evaluate(([x,z,dir])=>{const h=__G.heroes[0];h.x=x;h.z=z;h.dir=dir;h.stun=0;h.hp=Math.max(h.hp,100);__step(1)},[x,z,dir])
  const pts=()=>p.evaluate(()=>__G.tools.points.map(q=>({...q})))

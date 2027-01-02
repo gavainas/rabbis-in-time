@@ -2376,6 +2376,7 @@ const DESAFIO_CAMPANA=()=>({0:'vasijas',1:'empujar',[gateIndex]:'mascaras',[wind
 // en Los Recuerdos de La Grieta; las vasijas, en el muelle del Nilo).
 const DESAFIO_ZONA={pendulo:first+4,empujar:1,memoria:8,mascaras:5,estatuas:first,piso:first+9,vasijas:0}
 const toolEnv={
+ get pausaHumo(){return !!desafio?.campana},
  get heroes(){return heroes},get foes(){return foes},hit:(a,d,dir,f)=>hit(a,d,dir,f),
  pop:(a,t)=>pop(a,t,gold),sound:(...a)=>sound(...a),say:(t,d)=>say(t,d),
  notice(t){notice=t;cue=time+1.6},
@@ -3188,7 +3189,7 @@ function leonFrame(d){
  if(corte&&corte.real.hp>0)pisoCorte(c,corte,X,Y,txt)
  // MG-03/MG-04: los objetos de los desafíos van antes que los personajes, como los carros y el reloj.
  if(desafio)dibujarDesafio(c,desafio,X,Y,txt,time,(c,x,z,em,t)=>dibujarCarro(c,X,Y,x+(em>0?.06*sin(t*90):0),z,t),'mundo')
- drawToolsWorld(c,tools,X,Y,time)
+ if(!desafio?.campana)drawToolsWorld(c,tools,X,Y,time)
  if(arco)dibujarArco(c,arco)
  if(!travel)fiestaPiso(c,fiesta,X,Y,time)
  if(corte&&horde!==3&&foes.some(e=>e.haman&&e.hp>0))drawSweep(c,time,foes.filter(e=>e.haman&&e.hp>0&&!e.fly&&!e.caught).map(X))
