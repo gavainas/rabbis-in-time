@@ -160,7 +160,8 @@ export function updateTools(T,d,env){
    env.notice('¡CONSEGUISTE '+(p.tool==='lentes'?'LOS ':'LA ')+TOOLS[p.tool].name+'!');env.say(TOOLS[p.tool].hint.replace('(B)','('+(T.useKey||'B')+')'),4)
    env.sound(659,.5,.15,'triangle',988)
   }
-  const smoke=inSmoke(T,h)
+  // MG-05: durante un desafío de la campaña el humo no lastima (el desafío no puede hacer perder el nivel).
+  const smoke=!env.pausaHumo&&inSmoke(T,h)
   if(smoke&&!T.scarf[id]){
    T.tick[id]-=d
    // El humo resta vida de a poco, sin empujar ni frenar.

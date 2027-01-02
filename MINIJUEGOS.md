@@ -266,6 +266,7 @@ quedan en la campaña y en qué zonas. **Decidido el 01/01: van los siete (MG-05
 - **Cuándo aparece:** al final de su zona, con los guardias ya vencidos y el acertijo propio resuelto (los carros
   del mercado, el sello de La Ventana, las ruedas del Taller), antes de salir. Así no cambia ninguna pelea ni oleada.
   Mientras dura, lo que quedó del acertijo ya resuelto no se dibuja, para que no se mezcle con el desafío.
+  Tampoco se dibujan los puntos de herramienta, y el humo de la Vía Apia y Los Recuerdos no lastima (MG-05-HUMO).
 - **Opcional:** en las instrucciones, **SALTO lo saltea** y se sigue hacia la salida sin premio. GOLPE lo empieza.
   Fallar nunca hace perder el nivel.
 - **Una vez por visita:** si se saltea o se termina, no vuelve a aparecer en esa zona.
