@@ -5,29 +5,30 @@
 // Solo jefes ni en las prácticas, y que «Continuar» no lo rompa.
 // Uso: python3 build.py && node evidencia/2027-01-01/MG-05/campana.cjs <repo> [carpeta de capturas]
 const path=require('path'),fs=require('fs')
-const {chromium}=require('/opt/node-tools/node_modules/playwright')
-const [repo,shots]=process.argv.slice(2)
+const {chromium}=require('playwright')
+const [root,shots]=process.argv.slice(2),repo=path.resolve(root||'.')
 const esbuild=require(path.join(repo,'node_modules/esbuild'))
 // La prueba entra directo a cada zona con enterEgypt y cierra los acertijos de la zona; el resto se juega igual.
 const extra=`window.__G={get heroes(){return heroes},get foes(){return foes},get chapter(){return chapter},get mode(){return leonMode},get des(){return desafio},get travel(){return travel},get score(){return score},
  entrar(k){enterEgypt(k)},limpiar(){for(const e of foes){e.hp=0;e.dead=e.dead||.001};horde=wavesHere()},cerrar(){if(seal)seal.done=true;if(gears)gears.done=true;if(carts)carts.done=true;if(courier)courier.done=true},
+ get bossRun(){return bossRun},get practice(){return practice},
  get sello(){return seal},get carros(){return carts},get reloj(){return gears}}`
 const r=esbuild.buildSync({stdin:{contents:fs.readFileSync(path.join(repo,'main.js'),'utf8')+extra,resolveDir:repo,sourcefile:'g.js'},bundle:true,minify:true,write:false})
 const game=fs.readFileSync(path.join(repo,'game.js'),'utf8'),html=fs.readFileSync(path.join(repo,'Leon.html'),'utf8'),i=html.indexOf(game)
 if(i<0)throw new Error('corré python3 build.py antes')
-const file=path.join(require('os').tmpdir(),'mg05-'+process.pid+'.html')
-fs.writeFileSync(file,html.slice(0,i)+r.outputFiles[0].text.replace(/<\/script/g,'<\\/script')+html.slice(i+game.length))
+const demo=html.slice(0,i)+r.outputFiles[0].text.replace(/<\/script/g,'<\\/script')+html.slice(i+game.length)
 let fails=0
 const check=(ok,msg)=>{console.log((ok?'ok   ':'FALLA')+'\t'+msg);if(!ok)fails++}
 if(shots)fs.mkdirSync(shots,{recursive:true})
 const ZONAS={0:'vasijas',1:'empujar',5:'mascaras',8:'memoria',10:'estatuas',14:'pendulo',19:'piso'}
-;(async()=>{const b=await chromium.launch()
+;(async()=>{const b=await chromium.launch({executablePath:require(path.join(repo,'navegador.cjs'))})
  async function partida(hash,tecla){
   const ctx=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1})
   await ctx.addInitScript(()=>{let now=0,cbs=[],q=9;Math.random=()=>((q=(q*1103515245+12345)%2147483648)/2147483648);performance.now=()=>now;window.requestAnimationFrame=f=>{cbs.push(f);return 1}
    window.__step=n=>{for(let i=0;i<n;i++){now+=1000/60;const c=cbs;cbs=[];c.forEach(f=>f(now))}}})
   const p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message))
-  await p.goto('file://'+file+hash);await p.waitForTimeout(800);await p.evaluate(()=>__step(5))
+  await p.route('https://mg05.test/',r=>r.fulfill({contentType:'text/html',body:demo}))
+  await p.goto('https://mg05.test/'+hash);await p.waitForTimeout(800);await p.evaluate(()=>__step(5))
   if(tecla)await p.keyboard.press(tecla);await p.evaluate(()=>__step(90))
   return {p,ctx,errs}
  }
@@ -88,15 +89,17 @@ const ZONAS={0:'vasijas',1:'empujar',5:'mascaras',8:'memoria',10:'estatuas',14:'
   await ctx.close()}
 
  // Solo jefes y prácticas: nunca aparece.
- {let {p,ctx,errs}=await partida('','Digit7');await p.keyboard.press('Enter');await p.evaluate(()=>__step(90))
+ {let {p,ctx,errs}=await partida('','Digit6');await p.keyboard.press('Enter');await p.evaluate(()=>__step(90))
+  check(await p.evaluate(()=>__G.mode==='live'&&__G.bossRun&&!__G.practice),'6 + Enter activa Solo jefes sin Práctica')
   const {despues}=await zonaLimpia(p,1);check(!despues.d,'Solo jefes: la zona 1 no tiene desafío')
   await ctx.close()}
  {let {p,ctx,errs}=await partida('#practica-egipto','Enter')
+  check(await p.evaluate(()=>__G.mode==='live'&&__G.practice),'#practica-egipto activa Práctica')
   const {despues}=await zonaLimpia(p,8);check(!despues.d,'práctica de época: no aparece')
   await ctx.close()}
  // Las prácticas sueltas de cada desafío siguen igual: el desafío al empezar la zona.
  {let {p,ctx,errs}=await partida('#memoria','Enter');const s=await st(p)
   check(s.d?.tipo==='memoria'&&!s.d.campana,'la práctica #memoria sigue arrancando con el desafío')
   await ctx.close()}
- await b.close();fs.rmSync(file)
+ await b.close()
  console.log(fails?fails+' FALLAS':'TODO OK');process.exitCode=fails?1:0})()
