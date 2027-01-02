@@ -9,6 +9,26 @@
 
 Tocá **Práctica** o pulsá **7**, elegí un jefe y arrancá con Enter o 2. Se juega una pelea completa sin modificar la partida guardada. Volvé a pulsar 7 para salir del modo. Con 6 se juega la serie de jefes y se guarda el progreso. [Ver selector](evidencia/jf03/practica.jpg).
 
+### Minijuegos
+
+[El arco del guardián](https://rabbis-nilo-leon.batistutu.chatgpt.site/#arco) (MG-01, práctica en La Arena): tres tantos con una pelota mientras siguen llegando guardias. Reglas, pruebas y lo que falta en [MINIJUEGOS.md](MINIJUEGOS.md).
+
+[La cesta](https://rabbis-nilo-leon.batistutu.chatgpt.site/#cesta) (MG-02, práctica en Los Arcos): saltá y lanzá en el aire; solo cuenta la pelota que baja por el aro.
+
+**En la campaña (MG-05):** los siete desafíos de abajo aparecen al final de su zona, con los guardias vencidos. Son opcionales: SALTO los saltea. Los enlaces sirven para practicarlos sueltos.
+
+Desafíos breves (MG-03): [el péndulo](https://rabbis-nilo-leon.batistutu.chatgpt.site/#pendulo) en El Taller y [el carro trabado](https://rabbis-nilo-leon.batistutu.chatgpt.site/#empujar) en el mercado. Fallar no hace perder el nivel.
+
+Variantes por época (MG-04): [las luces de la ventana](https://rabbis-nilo-leon.batistutu.chatgpt.site/#memoria), una memoria con las lámparas de Janucá, y [¿dónde está el anillo?](https://rabbis-nilo-leon.batistutu.chatgpt.site/#mascaras), seguir la máscara de Purim que lo tapa, y [la estatua del camino](https://rabbis-nilo-leon.batistutu.chatgpt.site/#estatuas), avanzar solo cuando no mira, y [el piso que se rompe](https://rabbis-nilo-leon.batistutu.chatgpt.site/#piso), juntar chispas sin caer en los huecos, y [las vasijas del muelle](https://rabbis-nilo-leon.batistutu.chatgpt.site/#vasijas), romper vasijas sin tocar la del escorpión.
+
+[El camino gira](https://rabbis-nilo-leon.batistutu.chatgpt.site/#ruta) (RUTA-01, práctica en la Vía Apia): el avance lateral gira hacia el fondo con la cámara subiendo y vuelve al costado. Detalles en [RUTAS.md](RUTAS.md).
+
+[La persecución](https://rabbis-nilo-leon.batistutu.chatgpt.site/#persecucion) (RUTA-02, práctica en La Terminal): el tramo avanza solo; saltá las valijas y cambiá de fila con los carros.
+
+### Recuerdos
+
+En el menú, **M** (o tocar el contador) muestra los recuerdos encontrados. Se guardan en el navegador, aparte de la partida. El primero está escondido en el mercado de Egipto. Detalles en [RECUERDOS.md](RECUERDOS.md).
+
 **v0.12** · [Portada](evidencia/interfaz/menu.jpg) · [Cooperativo](evidencia/interfaz/duo.jpg) · [Pausa](evidencia/interfaz/pausa.jpg)
 
 Tocá una tarjeta o usá las flechas para elegir a J1. Elegí una de las siete épocas abajo o cambiá con 5. Enter inicia la partida individual y 2 inicia el cooperativo local con teclado. Esc pausa y R vuelve al menú. Con 6, o tocando «Solo jefes», se encadenan solo las siete peleas de jefe desde la época elegida, del faraón al Coleccionista, sin las zonas de paso ni la primera oleada. Si dejaste una partida a medias, C (o tocar «Continuar») la retoma en la última zona alcanzada.

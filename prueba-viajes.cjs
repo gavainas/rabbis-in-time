@@ -20,6 +20,7 @@ const path=require('node:path')
    }
    ctx.fillText=function(s,x,y,...args){
     if(y===680&&this.measureText(s).width>902)window.overflow=s
+    if(s==='SIN ENCONTRAR')window.track='recuerdos'
     if(s==='ELEGÍ TU RABINO')window.track='selector'
     return type.call(this,s,x,y,...args)
    }
@@ -32,6 +33,19 @@ const path=require('node:path')
   const saved=()=>page.evaluate(()=>JSON.stringify(localStorage))
   const before=await saved()
   await wait('selector')
+  for(const x of [235,327,417]){
+   await page.touchscreen.tap(x,570);await wait('viaje3:0')
+   await press('Escape');await wait('selector')
+  }
+  for(const x of [429,535,641,'m']){
+   if(x==='m')await press(x)
+   else await page.touchscreen.tap(x,570)
+   await wait('recuerdos')
+   await press('8')
+   await page.waitForTimeout(100)
+   assert.equal(await page.evaluate(()=>window.track),'recuerdos')
+   await press('Escape');await wait('selector')
+  }
   await press('8')
   for(const [i,id] of ['3:0','0:0','0:1','1:0','1:1','2:0','2:1','3:1'].entries()){
    await wait('viaje'+id)
@@ -41,7 +55,7 @@ const path=require('node:path')
    else await press('Enter')
   }
   await wait('selector')
-  await page.touchscreen.tap(526,570);await wait('viaje3:0')
+  await page.touchscreen.tap(327,570);await wait('viaje3:0')
   await press('Escape');await wait('selector')
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.setViewportSize({width:800,height:450})

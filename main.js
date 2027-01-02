@@ -1159,6 +1159,7 @@ function collect(a){
 let item=loot.find(o=>near(a,o,.76,.86))
 if(!item)return
 loot.splice(loot.indexOf(item),1)
+if(item.recuerdo){if(guardarRecuerdo(item.recuerdo)){const r=RECUERDOS.find(r=>r.id===item.recuerdo);pop(a,'¡RECUERDO!',gold);notice='RECUERDO  ·  '+r.nombre.toUpperCase();cue=time+2.2;score+=500;sound(660,.6,.16,'triangle',990)};return}
 let friend=heroes.find(p=>p.hp<=0)
 if(friend){friend.hp=48;friend.inv=1.9;friend.x=a.x;friend.z=a.z;pop(a,'¡VOLVIÓ J'+(friend.id+1)+'!',aqua)}
 else if(item.power){a.mp=100;pop(a,'¡ESPECIAL!',aqua)}
@@ -1841,7 +1842,7 @@ if(pilot){
  // or Bórem's standing combo whiffs its second hit.
  if(!special)range+=k===2?kits[a.i].kickReach:kits[a.i].reach+(k===1?kits[a.i].push:0)
  for(const jar of jars)if(!jar.broken&&near(a,jar,range,special?3:1.13)&&(special||a.dir*(jar.x-a.x)>-.52)){
-  jar.broken=true;loot.push({x:jar.x,z:jar.z,power:jar.power});score+=100
+  jar.broken=true;loot.push({x:jar.x,z:jar.z,power:jar.power,recuerdo:jar.recuerdo&&!tieneRecuerdo(jar.recuerdo)?jar.recuerdo:null});score+=100
   thud(jar,a.dir,true);sound(680,.17,.12,'square',85)
  }
  for(const o of shots)if(!o.gone&&near(a,o,range,special?3:1.13)&&(special||a.dir*(o.x-a.x)>-.52)){
@@ -1901,6 +1902,7 @@ if(pilot&&toolKeys[a.id]&&a.stun<=0&&!a.glass){const [use,next]=toolKeys[a.id];i
 a.dodge=max(0,(a.dodge||0)-d)
 // JF-06: encerrado en la vitrina; sale con cinco golpes o con uno del compañero.
 if(a.glass){a.vx=a.atk=a.walk=0;a.stun=0;if(press.has(z)){a.glass.left--;sound(900,.08,.08,'square',1200);if(a.glass.left<=0){a.glass=null;a.inv=.8;pop(a,'¡LIBRE!',aqua)}}return}
+if(pilot&&desafio)tocarDesafio(desafio,a,{golpe:press.has(z),abajo:press.has(b),salto:press.has(x)},desafioEnv)
 if(press.has(z))for(const o of heroes)if(o!==a&&o.glass&&abs(o.x-a.x)<1.8&&abs(o.z-a.z)<1){o.glass=null;o.inv=.8;pop(o,'¡LIBRE!',aqua)}
 if(a.stun>0)return
 a.follow=max(0,(a.follow||0)-d)
@@ -1959,8 +1961,11 @@ if(pilot&&a.buffer&&a.y===0&&seal&&!foes.length&&useSeal(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&gears&&!foes.length&&useClock(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&carts&&!foes.length&&useCarts(a))a.buffer=0
 if(pilot&&a.buffer&&a.y===0&&fiesta&&prenderFogata(fiesta,a)){a.buffer=0;pop(a,'¡LAG BAOMER!',gold);sound(196,.7,.18,'sawtooth',392);return}
+if(pilot&&a.buffer&&a.y===0&&arco&&tomarPelota(arco,a,arcoEnv)){a.buffer=0;return}
+// MG-02: con la pelota en la mano, el agarre en el aire es el tiro en salto.
+if(pilot&&a.buffer&&a.y>0&&arco&&arco.pelota.mano===a&&tomarPelota(arco,a,arcoEnv))a.buffer=0
 if(a.buffer&&a.y===0){a.buffer=0
-let e=foes.filter(e=>e!==boss&&e!==chief&&!e.captain&&e.troop!=='grandote'&&!(e.vanish>0)&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
+let e=foes.filter(e=>e!==boss&&e!==chief&&!e.captain&&!e.arquero&&e.troop!=='grandote'&&!(e.vanish>0)&&e.hp>0&&!e.fly&&!e.caught&&near(a,e,2.03,1.34)).sort((p,q)=>abs(p.x-a.x)-abs(q.x-a.x))[0]
 if(e){a.grip=e;e.caught=true;if(pilot){e.dir=e.x>a.x?-1:1;e.atk=0;}e.air=0;rings=rings.filter(o=>o.source!==e);e.vx=e.vy=e.wind=e.dash=0;a.hold=3;a.dir=e.x>a.x?1:-1;sound(384);pop(a,boss?'¡OTRA VEZ!':'¡TIRÁ!',aqua)}
 else if(pilot&&foes.some(e=>(e.captain||e.troop==='grandote')&&e.hp>0&&near(a,e,2.03,1.34)))pop(a,'¡PESA MUCHO!',aqua)
 else say('Acercate más y alineate con el guardia',1)
@@ -1990,6 +1995,7 @@ else if(boss){boss.hp--;boss.stun=.52;boss.wind=0;boss.cd=0;boss.shield=5.8;boss
 else say('¡Hasta la vista, javer!',1)}
 return}
 if(pilot&&corte&&(corte.edad<1.5||corte.dados||corte.cruce||a.haman&&corte.mareo>0))return
+if(a.arquero&&arco){moverArquero(arco,a,d,arcoEnv);return}
 if(a.stun>0&&!a.leader)return
 let target=heroes.filter(b=>b.hp>0).sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z))[0]
 if(!target)return
@@ -2069,7 +2075,7 @@ for(let k of ['cd','inv','stun','atk'])a[k]=max(0,a[k]-d)
 if(!a.fly&&!a.caught){a.x+=a.vx*d;a.vx*=Math.exp(-9*d);a.vy-=22*d;a.y=max(0,a.y+a.vy*d);if(!a.y)a.vy=0}
 const prevX=a.x,prevZ=a.z
 if(a.i<4)enEscena(mar)?caminar(mar,a,d):subiendo(fiesta)?subir(fiesta,a,d):player(a,d);else enemy(a,upbeat>0?.32*d:d)
-if(!a.fly&&a!==boss){a.x=clamp(a.x,-7.25,7.25);a.z=clamp(a.z,-3.3,fondoZ())}
+if(!a.fly&&a!==boss){if(ruta)limitarRuta(ruta,a,heroes);else{a.x=clamp(a.x,-7.25,7.25);a.z=clamp(a.z,-3.3,fondoZ())}}
 if(a.pending&&(a.pending.delay-=d)<=0){let hit=a.pending;a.pending=null;connect(a,hit.k,hit.range)}
 if(a.y>.001)a.raised=true
 else if(a.raised){if(a.slammed){thud(a,-a.dir,true);a.slammed=false}else if(a.kind===6||a.stun>0||pilot&&(a.i<4||a.dead))dust.push({x:a.x,z:a.z,t:time});a.landed=time+.19;a.raised=false
@@ -2290,8 +2296,11 @@ else if(state==='pause'){if(ok||esc)show('play');if(k==='KeyQ')menu()}
 else if(esc)menu()
 else if(ok){if(state==='intro'){if(!duel&&step<3)passover(step*3);else start()}else if(state==='lost'){score=checkpoint;intro(step);page=book[step].length-2}else if(step===9)menu();else intro(step+1)}
 }
-onkeydown=e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.code==='F11')return;e.preventDefault();if(!e.repeat)input(e.code)}
-onkeyup=e=>held.delete(e.code)
+// Gabriel (30/12): jugando solo en Leon.html, J1 usa flechas y seis botones: Z X C y A S D (poder, objeto, cambiar).
+// De a dos, A S D mueven a J2, así que J1 sigue con V B N.
+const soloKeys={KeyA:'KeyV',KeyS:'KeyB',KeyD:'KeyN'},keyOf=code=>pilot&&n===1&&leonMode!=='ready'&&soloKeys[code]||code
+onkeydown=e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.code==='F11')return;e.preventDefault();if(!e.repeat)input(keyOf(e.code))}
+onkeyup=e=>held.delete(keyOf(e.code))
 onblur=()=>{if(pilot){if(leonMode==='live')leonInput('Escape');else if(leonMode==='trans')pausar(transicion,true);return}held.clear();press.clear();if(state==='play')show('pause')}
 ui.onclick=e=>{if(['menu','intro','lost','win','pesaj','sea'].includes(state))input('Enter')}
 import {updateMotion} from './movimiento.js'
@@ -2311,7 +2320,7 @@ import {drawPlaza,drawBasket} from './shushan.js'
 import {drawCourier,drawSweep} from './mensaje.js'
 import {drawSeal} from './sello.js'
 import {drawClock} from './reloj.js'
-import {drawCarts,cell as cartCell} from './carros.js'
+import {drawCarts,cell as cartCell,dibujarCarro} from './carros.js'
 import {eraAt,erasFinales,first,last as finalZone,group as lateGroup,marker,moveBoss,style} from './epocas.js'
 import {setupActs,capDamage,afterDamage,bossTimers,marking,movePrefect,prefectMarker,moveAntiochus,antiochusMarker,moveClock,clockKey,clockMarker,moveInspector,inspectorMarker,moveCollector,glassMarker,prefectTag,tagMarker} from './jefes.js'
 import {coronar,moverFaraon,faraon,bajada,huida,BAJADA,HUIDA} from './faraon.js'
@@ -2341,13 +2350,40 @@ import {enlist,forgetTroops,moveTroop,moveShots,blocks,drawThreat,drawGear,drawS
 let shots=[]
 // HERR-01: herramientas (soga, lentes, pañuelo). J1 B usa y N cambia; J2 K usa y L cambia.
 const tools=createTools(),toolKeys=[['KeyB','KeyN'],['KeyK','KeyL']]
+// JOY-01: joysticks (PS4, Xbox o genéricos). El primero es J1 y el segundo J2.
+import {crearJoysticks,leerJoysticks} from './joystick.js'
+const joy=crearJoysticks()
 let toolDemo=false
+// MG-01: el arco del guardián (Leon.html#arco), práctica en La Arena de Roma.
+import {crearArco,moverArco,moverArquero,tomarPelota,dibujarArco,dibujarPelota,dibujarMarcador} from './arco.js'
+let arco=null,arcoDemo=false,cestaDemo=false
+// RUTA-01: el camino gira hacia el fondo (Leon.html#ruta), práctica en la Vía Apia.
+import {crearRuta,moverRuta,limitarRuta,zoomRuta,dibujarRuta} from './ruta.js'
+let ruta=null,rutaDemo=false
+// REC-01: colección persistente de recuerdos (aparte de la partida guardada).
+import {registrar as guardarRecuerdo,tiene as tieneRecuerdo,vasijaRecuerdo,dibujarRecuerdo,dibujarContador,dibujarPanel,zonaContador,RECUERDOS} from './recuerdos.js'
+let panelRecuerdos=false
+// RUTA-02: persecución con avance automático (Leon.html#persecucion), práctica en La Terminal.
+import {crearPersecucion,moverPersecucion,fondoPersecucion,dibujarPersecucion} from './persecucion.js'
+let perse=null,perseDemo=false
+// MG-03: desafíos breves (Leon.html#pendulo en El Taller, #empujar en el mercado).
+import {crearDesafio,tocarDesafio,moverDesafio,dibujarDesafio} from './desafios.js'
+let desafio=null,desafioDemo=null
+// MG-05: en la campaña cada desafío aparece al final de su zona, sin guardias y antes de salir (una vez por visita).
+let desafioListo=false
+const DESAFIO_CAMPANA=()=>({0:'vasijas',1:'empujar',[gateIndex]:'mascaras',[windowIndex]:'memoria',[first]:'estatuas',[workshopIndex]:'pendulo',[first+9]:'piso'})
+// Zona de práctica de cada desafío (MG-04: la memoria con luces va en La Ventana, con la menorá de fondo;
+// las máscaras de Purim, en la Puerta del Rey de Shushán; la estatua, en la Vía Apia; el piso que se rompe,
+// en Los Recuerdos de La Grieta; las vasijas, en el muelle del Nilo).
+const DESAFIO_ZONA={pendulo:first+4,empujar:1,memoria:8,mascaras:5,estatuas:first,piso:first+9,vasijas:0}
 const toolEnv={
  get heroes(){return heroes},get foes(){return foes},hit:(a,d,dir,f)=>hit(a,d,dir,f),
  pop:(a,t)=>pop(a,t,gold),sound:(...a)=>sound(...a),say:(t,d)=>say(t,d),
  notice(t){notice=t;cue=time+1.6},
- reward(k,x,z){
-  if(k==='puntos')score+=500
+ reward(k,x,z,p){
+  // REC-02: un secreto deja la tarjeta del recuerdo; si ya estaba guardado, da puntos.
+  if(k==='recuerdo'){if(p&&p.recuerdo&&!tieneRecuerdo(p.recuerdo))loot.push({x,z,recuerdo:p.recuerdo});else score+=500}
+  else if(k==='puntos')score+=500
   else if(k==='casete'){score+=1000;shake=.21;for(const h of heroes)if(h.hp>0)h.mp=100;sound(180,.34,.22,'sawtooth',38)}
   else loot.push({x,z,power:k==='poder'})
  }
@@ -2572,6 +2608,38 @@ function toggleMode(single){
  if(single){practice=!practice;bossRun=practice}
  else{bossRun=practice||!bossRun;practice=false}
 }
+// MG-01: entorno del arco y su vuelta de juego (pelota, guardias que siguen llegando y cierre).
+const arcoEnv={
+ get heroes(){return heroes},get foes(){return foes},
+ apunta:a=>{const k=controls[a.id];return held.has(k[3])?1:held.has(k[2])?-1:0},
+ pop:(a,t)=>pop(a,t,gold),say:(t,d)=>say(t,d),notice(t){notice=t;cue=time+1.4},sound:(...a)=>sound(...a),azar:()=>r()
+}
+// RUTA-01: guardias de cada tramo (a la derecha en el costado, arriba en el giro).
+function rutaGuardias(k,donde){
+ for(let j=0;j<k;j++){
+  spawn(foes.length);const e=foes.at(-1);e.era=eraAt(chapter).id;e.flank=false
+  if(donde==='arriba'){e.x=-1.8+j*1.8;e.z=-9.4+(j%2)*.6;e.side=0}
+  else{e.x=3.6+j*1.1;e.z=[-1.6,1.4,0,-2.6,2.2][j%5];e.side=-1}
+ }
+}
+const desafioEnv={get heroes(){return heroes},premio(p){score+=p;for(const h of heroes)if(h.hp>0)h.mp=100},pop:(a,t,bien)=>pop(a,t,bien?gold:'#ff6a5a'),notice(t){notice=t;cue=time+2},
+ sonido:bien=>bien?sound(523,.6,.16,'triangle',1046):sound(220,.4,.14,'sawtooth',150),sonidoCorto:()=>sound(700,.08,.08,'square',900),
+ sonidoNota:k=>sound([392,494,587,698][k],.3,.12,'triangle',[784,988,1175,1397][k])}
+const perseEnv={get heroes(){return heroes},golpe:(h,dmg)=>hit(h,dmg,-1,.6),pop:(a,t)=>pop(a,t,gold),notice(t){notice=t;cue=time+1.6}}
+const rutaEnv={get heroes(){return heroes},foes:()=>foes,spawn:rutaGuardias,notice(t){notice=t;cue=time+1.5},say:(t,d)=>say(t,d)}
+function jugarArco(d){
+ moverArco(arco,d,arcoEnv)
+ if(arco.fin!=null){
+  for(const e of foes)if(!e.arquero&&e.hp>0){e.hp=0;e.dead=.76;e.vy=5}
+  if(arco.fin>1.6)practiceWin()
+  return
+ }
+ // Siempre hay pelea: uno o dos guardias por jugador, que vuelven cada pocos segundos.
+ arco.guardias-=d
+ if(arco.guardias<=0&&foes.filter(e=>!e.arquero&&e.hp>0).length<n){
+  arco.guardias=4;spawn(foes.length);const e=foes.at(-1);e.x=-7.1;e.z=-1.5+r()*3;e.side=1;e.era=eraAt(chapter).id
+ }
+}
 function practiceWin(){
  cue=ttl=0;leonMode='finished';held.clear();press.clear()
 }
@@ -2598,6 +2666,13 @@ function readStart(){
  // #practica-mar: directo a la batalla del Mar Rojo.
  if(hash==='practica-mar'){startAt=0;practice=bossRun=true;directo=3;return true}
  directo=0
+ arcoDemo=hash==='arco';rutaDemo=hash==='ruta';cestaDemo=hash==='cesta';perseDemo=hash==='persecucion'
+ if(perseDemo){startAt=0;practice=true;bossRun=false;directo=first+7;return true}
+ desafioDemo=DESAFIO_ZONA[hash]!=null?hash:null
+ if(desafioDemo){startAt=0;practice=true;bossRun=false;directo=DESAFIO_ZONA[hash];return true}
+ if(cestaDemo){startAt=0;practice=true;bossRun=false;directo=first+1;return true}
+ if(rutaDemo){startAt=0;practice=true;bossRun=false;directo=first;return true}
+ if(arcoDemo){startAt=0;practice=true;bossRun=false;directo=first+2;return true}
  if(toolDemo){startAt=0;practice=bossRun=false;return true}
  const idx=hashes.indexOf(single?hash.slice(9):hash)
  if(idx<0)return false
@@ -2626,7 +2701,7 @@ function breathe(){
 }
 function enterEgypt(index){
  duelCard=journey=null
- transicion=null;corte=trono=mar=null;luces=index===templeIndex?nuevasLuces():null;fiesta=index>=first&&(index-first)%3===2?nuevaFiesta(eraAt(index).boss):null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
+ transicion=null;tools.useKey=n===1?'S':'B / K';corte=trono=mar=null;luces=index===templeIndex?nuevasLuces():null;fiesta=index>=first&&(index-first)%3===2?nuevaFiesta(eraAt(index).boss):null;ttl=0;chapter=index;travel=0;checkpoint=score;courier=null;seal=null;gears=null;carts=null
  crown=3;ward=1;horde=1;cue=0;recoil=opening=0;hazard=null;curse=2;nextStrike=duo=0
  if(index>0&&!practice){saveGame();saved=loadGame()}
  for(const a of foes)scene.remove(a.root)
@@ -2658,10 +2733,43 @@ function enterEgypt(index){
   cue=time+2
  }
  if(index===1)jars=[{x:-6,z:2},{x:5,z:-2.8,power:true}]
+ {const v=vasijaRecuerdo(index);if(v)jars.push(v)}
  enlistTroops()
  toolsZone(tools,index,toolDemo&&index===0)
  // Sala de prueba de herramientas: sin guardias en el muelle.
  if(toolDemo&&index===0){for(const e of foes){e.hp=0;e.dead=.001};horde=wavesHere();say('Sala de herramientas: juntá la soga, los lentes y el pañuelo',4)}
+ // MG-01: en la práctica del arco no hay jefe ni fiesta: un guardián en el arco y guardias que siguen llegando.
+ // MG-02: la cesta (Leon.html#cesta) usa el mismo módulo en Los Arcos, con un aro elevado y un defensor.
+ arco=arcoDemo&&index===first+2?crearArco(n):cestaDemo&&index===first+1?crearArco(n,'cesta'):null
+ if(arco){
+  const cesta=arco.tipo==='cesta'
+  for(const e of foes){scene.remove(e.root)};foes=[];fiesta=null;jars=[];horde=9;tools.points=[]
+  spawn(0);const k=foes.at(-1);Object.assign(k,{arquero:true,x:cesta?4.9:5.75,z:0,dir:-1,hp:900,cd:9,flank:false,leader:null,era:eraAt(index).id})
+  for(let j=0;j<n;j++){spawn(1+j);const e=foes.at(-1);e.x=2+j*1.5;e.z=j?-1.5:1.5;e.side=-1;e.era=eraAt(index).id}
+  notice=cesta?'LA CESTA DE LOS ARCOS':'EL ARCO DEL GUARDIÁN';cue=time+1.8
+  say(cesta?'Agarrá la pelota, saltá y lanzala en el aire. Solo cuenta si baja por el aro.':'Pateá la pelota con el golpe o agarrala y lanzala. Aturdí al guardián para que no ataje.',5)
+ }
+ // MG-03: el desafío va primero; al terminar (con premio o sin él) llega la última oleada de la zona.
+ desafio=desafioDemo&&index===DESAFIO_ZONA[desafioDemo]?crearDesafio(desafioDemo,n):null;desafioListo=false
+ if(desafio){
+  for(const e of foes){scene.remove(e.root)};foes=[];fiesta=null;jars=[];tools.points=[];horde=wavesHere()-1
+  notice='';cue=0;ttl=0
+ }
+ // RUTA-02: sin guardias; obstáculos anunciados y el fondo que corre solo.
+ perse=perseDemo&&index===first+7?crearPersecucion(n):null
+ if(perse){
+  for(const e of foes){scene.remove(e.root)};foes=[];fiesta=null;jars=[];horde=9;tools.points=[]
+  notice='LA TERMINAL  ·  ¡QUE NO SE ESCAPE EL TREN!';cue=time+1.8
+  say('Avanzá hacia la derecha. Saltá las valijas y cambiá de fila con los carros.',4)
+ }
+ // RUTA-01: oleada lateral, giro hacia el fondo con otra oleada arriba y vuelta al costado.
+ ruta=rutaDemo&&index===first?crearRuta(n):null
+ if(ruta){
+  for(const e of foes){scene.remove(e.root)};foes=[];fiesta=null;jars=[];horde=9
+  // Práctica limpia: sin el polvo ni los premios de herramientas de la Vía Apia.
+  tools.points=[];rutaGuardias(n+1,'derecha')
+  notice='LA VÍA APIA  ·  EL CAMINO GIRA';cue=time+1.8
+ }
  if(index===2||index===courtIndex)introduce(index===2?0:1)
  // Solo jefes: la primera oleada no cuenta, el jefe llega enseguida.
  if(bossRun&&index!==courtIndex&&index!==2&&wavesHere()>1)for(const e of foes){e.hp=0;e.dead=.001}
@@ -2843,6 +2951,10 @@ function advanceEgypt(d){
  }
  if(luces)encender(d)
  if(fiesta)festejar(d)
+ if(arco){jugarArco(d);return}
+ if(ruta){if(moverRuta(ruta,d,rutaEnv)==='fin')practiceWin();return}
+ if(perse){if(moverPersecucion(perse,d,perseEnv)==='fin')practiceWin();return}
+ if(desafio){if(moverDesafio(desafio,d,desafioEnv)==='fin')desafio=null;return}
  if(foes.length)return
  if(horde<wavesHere()){reinforce();return}
  if(luces&&luces.fase!=='listo')return
@@ -2878,6 +2990,10 @@ function advanceEgypt(d){
   for(const o of carts.carts){o.bump=max(0,o.bump-d);o.show+=(o.pos-o.show)*min(1,12*d)}
   if(carts.done){const f=carts.carts[0];carts.out+=d*4;f.show=f.pos+carts.out}
   else return
+ }
+ // MG-05: el desafío de la zona, con la zona ya limpia; al terminar (o saltearlo) se sigue hacia la salida.
+ if(!travel&&!desafioListo&&!practice&&!bossRun&&!toolDemo&&DESAFIO_CAMPANA()[chapter]){
+  desafioListo=true;desafio=crearDesafio(DESAFIO_CAMPANA()[chapter],n);desafio.campana=true;notice='';cue=0;ttl=0;return
  }
  // HERR-01: un punto que bloquea (por ejemplo, una puerta escondida) hay que resolverlo antes de salir.
  const lock=!travel&&toolLock(tools)
@@ -2924,10 +3040,12 @@ function leonInput(k){
   return
  }
  if(leonMode==='ready'){
+  if(panelRecuerdos){if(['KeyM','Escape','Enter','Space'].includes(k))panelRecuerdos=false;return}
   if(k==='Digit8'){gallery(0);return}
   if(k==='ArrowLeft'||k==='ArrowRight'){pick=1-pick;return}
   if(k==='Digit5'){startAt=(startAt+1)%starts.length;return}
   if(k==='Digit6'||k==='Digit7'){toggleMode(k==='Digit7');return}
+  if(k==='KeyM'){panelRecuerdos=true;return}
   if(k==='KeyC'){resume();return}
   if(k==='Digit2')n=2
   else if(!['Enter','Digit1','KeyZ'].includes(k))return
@@ -2943,6 +3061,8 @@ function leonInput(k){
  if(k==='Escape'){leonMode=leonMode==='pause'?'live':'pause';held.clear();press.clear();return}
  if(leonMode==='pause'&&k!=='Enter')return
  if(k==='Enter'&&leonMode==='live'&&enEscena(mar)){saltarEscena(mar);return}
+ // Enter también pausa (Esc sigue andando); en la pausa, Enter continúa.
+ if(k==='Enter'&&leonMode==='live'){leonMode='pause';held.clear();press.clear();return}
  leonMode='live';held.add(k);press.add(k)
 }
 function backdrop(d){
@@ -3052,6 +3172,7 @@ function plagueOver(){
  c.restore()
 }
 function leonFrame(d){
+ leerJoysticks(joy,input,held,j=>controls[j],j=>toolKeys[j],()=>leonMode)
  if(leonMode==='trans'){const z=moverTransicion(transicion,d);if(z!=null){enterEgypt(z);leonMode='live'}}
  if(journey){
   document.body.classList.remove('playing')
@@ -3085,7 +3206,7 @@ function leonFrame(d){
   }
  }
  const {nile,foreground,fighter,face,bar,oval,local,path}=art2
- const a=heroes[0],X=b=>640+74*b.x,alto=mar?.alto||0,Y=b=>539-alto+b.z*31
+ const a=heroes[0],X=b=>640+74*b.x,alto=mar?.alto||(ruta?ruta.cam:0),Y=b=>539-alto+b.z*31
  if([...document.images].some(img=>!img.complete)){
   bar(0,0,W,H,ink);txt('CARGANDO EGIPTO…',640,360,34,gold);return
  }
@@ -3094,7 +3215,10 @@ function leonFrame(d){
  if(leonMode==='trans'){dibujarTransicion(c,transicion,W,H,txt,touchHints);return}
  if(duelCard){backdrop(0);drawDuel(c,duelCard,leonMode==='pause',touchHints||navigator.maxTouchPoints>0);return}
  c.save();if(mar&&!travel)camaraMar(c,mar)
- const view=backdrop(d)
+ if(ruta){c.save();zoomRuta(c,ruta)}
+ let primero=true
+ const view=perse?(fondoPersecucion(c,perse,()=>{backdrop(primero?d:0);primero=false}),0):backdrop(d)
+ if(ruta)c.restore()
  if(mar&&!travel){moshe(c,mar,time);marcasMar(c,mar,Y)}
  if(chapter===2){
   const negativa=crown&&curse<.8&&!hazard&&recoil<=0
@@ -3112,18 +3236,24 @@ function leonFrame(d){
  c.translate(-view,0)
  if(shake>0&&leonMode==='live')c.translate(4*sin(time*145),2*cos(time*85))
  if(chapter===plazaIndex)drawCourier(c,courier,time,X,Y,txt)
- if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt)
- if(chapter===1)drawCarts(c,carts,time,X,Y,txt,heroes.map(cartNear).find(v=>v!=null))
- if(chapter===workshopIndex)drawClock(c,gears,time,X,Y,txt,heroes.map(clockNear).find(v=>v!=null))
+ // MG-05: mientras dura el desafío de la campaña, lo que quedó del acertijo de la zona (ya resuelto) no se dibuja.
+ const acertijo=!desafio?.campana
+ if(chapter===windowIndex&&acertijo)drawSeal(c,seal,time,X,Y,heroes,txt)
+ if(chapter===1&&acertijo)drawCarts(c,carts,time,X,Y,txt,heroes.map(cartNear).find(v=>v!=null))
+ if(chapter===workshopIndex&&acertijo)drawClock(c,gears,time,X,Y,txt,heroes.map(clockNear).find(v=>v!=null))
  if(corte&&corte.real.hp>0)pisoCorte(c,corte,X,Y,txt)
+ // MG-03/MG-04: los objetos de los desafíos van antes que los personajes, como los carros y el reloj.
+ if(desafio)dibujarDesafio(c,desafio,X,Y,txt,time,(c,x,z,em,t)=>dibujarCarro(c,X,Y,x+(em>0?.06*sin(t*90):0),z,t),'mundo')
  drawToolsWorld(c,tools,X,Y,time,touchHints,n===2)
+ if(arco)dibujarArco(c,arco)
  if(!travel)fiestaPiso(c,fiesta,X,Y,time)
  if(corte&&horde!==3&&foes.some(e=>e.haman&&e.hp>0))drawSweep(c,time,foes.filter(e=>e.haman&&e.hp>0&&!e.fly&&!e.caught).map(X))
  for(const b of jars)if(!b.broken){oval(X(b),Y(b),46,9,'#42133088');chapter===gateIndex?drawBasket(c,X(b),Y(b)):royal(c,3,X(b),Y(b),104)}
  for(let b of loot){
   oval(X(b),Y(b),22,7,'#39163269')
   const y=Y(b)-25+4*sin(time*6)
-  if(b.power)txt('★',X(b),y,39,aqua,'center','B',5)
+  if(b.recuerdo)dibujarRecuerdo(c,X(b),y,time)
+  else if(b.power)txt('★',X(b),y,39,aqua,'center','B',5)
   else local(X(b),y,-.25,()=>{
    oval(0,0,27,15,ink);oval(0,0,24,12,'#db7026');oval(-2,-3,21,8,gold)
    for(let i=-11;i<=11;i+=11)path('M'+i+' -9l-5 11',null,3,'#993916')
@@ -3145,7 +3275,10 @@ function leonFrame(d){
   for(const b of heroes)if(b.hp>0&&!(b.down>time)&&!b.roll)
    reflejo(c,b,X(b),Y(b),()=>b.i?shlomi(c,b,time):drawBorem(b,time))
  }
+ // MG-01: la pelota se dibuja en su profundidad, entre los personajes.
+ let pelotaLista=!arco
  for(let b of cast){
+  if(!pelotaLista&&arco.pelota.z<b.z){dibujarPelota(c,arco,time);pelotaLista=true}
   const ground=b.y<.05&&!b.fly
   const width=(b.i?85:99)*(1-.13*min(3,b.y))*(b.size||1)
   oval(X(b)-10,Y(b),width,11,ground?'#39163269':'#4a204441')
@@ -3257,9 +3390,13 @@ function leonFrame(d){
  if(corte)markReal(c,tools,corte.real,X,Y)
  for(const h of heroes)if(h.glass&&h.hp>0)glassMarker(c,h,X,Y)
  for(const e of foes)if(e.leader==='PREFECTO'&&e.act===2&&e.tag!=null&&e.hp>0&&heroes[e.tag]&&heroes[e.tag].hp>0)tagMarker(c,heroes[e.tag],X,Y,time)
- if(chapter===windowIndex)drawSeal(c,seal,time,X,Y,heroes,txt,true)
+ if(chapter===windowIndex&&!desafio?.campana)drawSeal(c,seal,time,X,Y,heroes,txt,true)
  if(!chapter&&!travel)foreground()
  if(mar&&!travel){carro(c,mar,time);regaloMar(c,mar)}
+ if(ruta)dibujarRuta(c,ruta,X,Y,txt,time)
+ if(perse)dibujarPersecucion(c,perse,X,Y,txt,time)
+ if(desafio)dibujarDesafio(c,desafio,X,Y,txt,time,null,'frente')
+ if(arco){if(!pelotaLista)dibujarPelota(c,arco,time);c.save();c.setTransform(1,0,0,1,0,0);dibujarMarcador(c,arco,txt);c.restore()}
  for(const a of heroes)if(a.grip){
   c.save();c.translate(0,-alto);drawFlight(c,a.grip,view);c.restore()
   txt(mar&&abs(a.grip.x-mar.x)>PUNTERIA?'PONETE FRENTE AL CARRO':'OTRA VEZ PARA LANZAR',clamp(X(a)-view,150,1130),Y(a)-245,23,gold,'center','B',5)
@@ -3307,7 +3444,7 @@ function leonFrame(d){
   }
  })
  if(streak>1||duo>time)txt(duo>time?'¡DÚO! +300':streak+'  COMBO',116,126,30,gold,'left','A',6)
- let hint=leonMode==='finished'||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':luces&&luces.fase!=='listo'||fiesta&&!fiesta.listo?'':'AVANZÁ  →'):chapter===3?mar.fase==='orilla'?'CORRÉ A LA ORILLA  →':mar.fase!=='pelea'?'':mar.ataque?(mar.ataque.plan[mar.ataque.i].tipo==='latigo'?'¡SALTÁ O CAMBIÁ DE FILA!':'¡MOVETE DE COSTADO!'):'LANZÁ GUARDIAS CONTRA EL CARRO  •  C × 2':chapter===2?!crown?'':hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken)?'ROMPÉ LAS VASIJAS':''
+ let hint=leonMode==='finished'||arco||ruta||perse||desafio||travel&&chapter===3?'':chapter>=plazaIndex?(foes.length?(chapter===courtIndex?'MÁSCARA ':'OLEADA ')+horde+' / '+wavesHere():courier&&!courier.done?(courier.lit?'ENTREGÁ EL MENSAJE  ·  C':'PRENDÉ EL FAROL  ·  C'):seal&&!seal.done?(seal.jars.some(j=>j.held!=null)?'LLEVALA A LA LÁMPARA  ·  C':'BUSCÁ EL SELLO INTACTO  ·  C'):gears&&!gears.done?'GIRÁ LAS RUEDAS  ·  C':luces&&luces.fase!=='listo'||fiesta&&!fiesta.listo?'':'AVANZÁ  →'):chapter===3?mar.fase==='orilla'?'CORRÉ A LA ORILLA  →':mar.fase!=='pelea'?'':mar.ataque?(mar.ataque.plan[mar.ataque.i].tipo==='latigo'?'¡SALTÁ O CAMBIÁ DE FILA!':'¡MOVETE DE COSTADO!'):'LANZÁ GUARDIAS CONTRA EL CARRO  •  C × 2':chapter===2?!crown?'':hazard?(hazard.segunda?'¡OTRA FILA!   ·   SALTÁ':'¡SALTÁ O SALÍ DE LA FRANJA!'):ward?'AGUANTÁ '+(ward>1?ward+' PLAGAS':'UNA PLAGA')+' PARA ROMPER EL ESCUDO':'LANZÁ GUARDIAS A CÁMARA  •  C × 2':carts&&!carts.done&&!foes.length?'DESTRABÁ LOS CARROS  ·  C':!foes.length&&horde===hordes?'AVANZÁ  →':chapter===1&&jars.some(b=>!b.broken&&!('recuerdo' in b))?'ROMPÉ LAS VASIJAS':''
  if(mar&&(mar.fase==='pelea'||mar.fase==='clavado')&&!travel){
   bar(468,136,344,13,ink)
   const w=338/mar.max
@@ -3347,15 +3484,15 @@ function leonFrame(d){
  if(corte)cartelCorte(c,corte,X,Y,txt,touchHints)
  bar(0,670,1280,50,'#130f25f5')
  if(touchHints&&n===1)txt(tools.have.length?'OBJETO   ·   Usá la herramienta cerca del objetivo':'AGARRAR   ·   Volvé a tocar para lanzar',640,695,22,white,'center','B')
- else txt(n===1?(tools.have.length?'Flechas   Mover     Z   Combo     X   Saltar     C × 2   Lanzar     V   Poder     B   Objeto     N   Cambiar     Esc   Pausa':'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       V   Poder       Esc   Pausa       R   Reiniciar'):'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Esc   Pausa',640,695,22,white,'center','B')
+ else txt(joy.conectados?(n===1||joy.conectados>1?'':'J2   WASD   F G H J        ')+'Mover   Palanca     □   Golpe     ✕   Salto     ○ × 2   Lanzar     △   Poder'+(tools.have.length?'     R1   Objeto     L1   Cambiar':'')+'     OPTIONS   Pausa':n===1?(tools.have.length?'Flechas   Mover     Z   Combo     X   Saltar     C × 2   Lanzar     A   Poder     S   Objeto     D   Cambiar     Enter   Pausa':'Flechas   Mover       Z   Combo       X   Saltar       C × 2   Lanzar a cámara       A   Poder       Enter   Pausa       R   Reiniciar'):'Mover • Golpe • Salto • Lanzar × 2 • Poder        J1   Flechas   Z X C V        J2   WASD   F G H J        Enter   Pausa',640,695,22,white,'center','B')
  if(leonMode!=='live'){
   const end=leonMode==='finished',lost=leonMode==='lost'
   bar(0,0,W,H,'#09061cb8')
   plaque(306,143,668,434,night,gold)
   txt(label+'    /    '+score+' PTS',640,190,25,gold,'center','B')
-  txt(end?(practice?'¡JEFE VENCIDO!':'¡VOLVIMOS A CASA!'):lost?'CAÍSTE EN COMBATE':'PAUSA',640,260,58,lost?'#ff8264':white)
+  txt(end?(practice?(arco?'¡PASO ABIERTO!':ruta?'¡CAMINO RECORRIDO!':perse?'¡LLEGARON AL ANDÉN!':desafioDemo?'¡ZONA SUPERADA!':'¡JEFE VENCIDO!'):'¡VOLVIMOS A CASA!'):lost?'CAÍSTE EN COMBATE':'PAUSA',640,260,58,lost?'#ff8264':white)
   if(end&&practice){
-   txt('PRÁCTICA   ·   '+startNames[startAt],640,345,31,aqua)
+   txt(desafioDemo?({pendulo:'EL TALLER   ·   EL PÉNDULO',empujar:'EL MERCADO   ·   EL CARRO TRABADO',memoria:'LA VENTANA   ·   LAS LUCES',mascaras:'LA PUERTA DEL REY   ·   LAS MÁSCARAS',estatuas:'LA VÍA APIA   ·   LA ESTATUA',piso:'LOS RECUERDOS   ·   EL PISO',vasijas:'EL MUELLE   ·   LAS VASIJAS'}[desafioDemo]):perse?'LA TERMINAL   ·   PERSECUCIÓN':ruta?'LA VÍA APIA   ·   EL CAMINO GIRA':arco?(arco.tipo==='cesta'?'LA CESTA DE LOS ARCOS   ·   3 CESTAS':'EL ARCO DEL GUARDIÁN   ·   3 TANTOS'):'PRÁCTICA   ·   '+startNames[startAt],640,345,31,aqua)
    txt('Tu partida guardada sigue intacta',640,395,24,white,'center','B')
   }else if(end){
    txt('MONTEVIDEO   ·   CUATRO SEGUNDOS DE CINTA',640,326,22,gold,'center','B')
@@ -3434,9 +3571,9 @@ function selection(){
  }
  bar(0,542,W,178,night)
  bar(0,542,W,3,gold)
- txt(practice?'PRÁCTICA   ·   SIN GUARDAR':bossRun?'ÉPOCA INICIAL   ·   SOLO JEFES':'ÉPOCA INICIAL',29,570,22,gold,'left')
- panel(436,551,185,37,'#47223c')
- txt('8   /   HISTORIA',526,570,21,gold,'center','B')
+ txt(practice?'SIN GUARDAR':bossRun?'SOLO JEFES':'ÉPOCA INICIAL',29,570,22,gold,'left')
+ panel(241,552,174,34,'#47223c')
+ txt('8   /   HISTORIA',327,570,23,gold,'center','B')
  txt('5   /   ÉPOCA',730,570,20,white,'center','B')
  txt('6   /   SOLO JEFES',924,570,20,bossRun&&!practice?gold:white,'center','B')
  txt('7   /   PRÁCTICA',1145,570,20,practice?gold:white,'center','B')
@@ -3448,6 +3585,8 @@ function selection(){
   txt(practice?['FARAÓN','HAMÁN','ANTÍOCO',...erasFinales.map(e=>nombre(e.boss))][i]:name,x+82,673,21,active?night:white,'center','B')
   c.strokeStyle=active?gold:'#70617c';c.lineWidth=active?4:1;c.strokeRect(x,596,165,94)
  })
+ dibujarContador(c,txt,touchHints)
+ if(panelRecuerdos)dibujarPanel(c,txt,touchHints)
 }
 let last=performance.now()
 function frame(now){
@@ -3465,7 +3604,7 @@ if(pilot){
   if(readStart())resetLeon()
  })
  resetLeon()
- mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip,()=>tools.have.length>0)
+ mandos(ui,input,held,controls[0],()=>leonMode,()=>!!heroes[0].grip,()=>tools.have.length)
  ui.onclick=e=>{
   if(duelCard){leonInput('Enter');return}
   if(journey?.gallery){
@@ -3482,9 +3621,11 @@ if(pilot){
    const box=ui.getBoundingClientRect(),x=(e.clientX-box.left)*1280/box.width,y=(e.clientY-box.top)*720/box.height
    // Solo cuentan los límites visibles que dibuja selection(): tarjetas y botones
    const hit=(cx,cy,w,h)=>x>=cx&&x<=cx+w&&y>=cy&&y<=cy+h
+   if(panelRecuerdos){panelRecuerdos=false;return}
+   if(hit(zonaContador.x,zonaContador.y,zonaContador.w,zonaContador.h)){panelRecuerdos=true;return}
    for(let i=0;i<starts.length;i++)if(hit(tileX(i),596,165,94)){startAt=i;return}
-   if(hit(20,550,400,40)){toggleMode(practice);return}
-   if(hit(432,550,190,40)){input('Digit8');return}
+   if(hit(20,550,205,40)){toggleMode(practice);return}
+   if(hit(234,550,184,40)){input('Digit8');return}
    if(hit(650,550,160,40)){input('Digit5');return}
    if(hit(820,550,200,40)){input('Digit6');return}
    if(hit(1030,550,220,40)){input('Digit7');return}

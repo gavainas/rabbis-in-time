@@ -59,3 +59,9 @@ La entrada de cada jefe muestra las siete viñetas del selector. Tamaño, flecha
 
 Compilación, entradas y galería verificadas. Sin arte generado ni cambios de guion. Pendientes teléfono físico, poses y objetos reservados. Antes de integrar, resolver con Claude los conflictos de herramientas.js y main.js contra b8a9074 y repetir pruebas de controles. MG-01 sigue reservado.
 prueba-shushan.cjs completó la simulación desde el mar hasta el final en ambos modos.
+
+## TR-01 · Selector del 2 de enero
+
+Se incorporó 5f772c4 al sprint en copia aislada. Historia tiene un botón propio a la izquierda de Recuerdos. El panel de recuerdos consume el teclado antes de los atajos del selector. Se conservan los mandos y los desafíos de Claude.
+
+[Selector, entrada y combate en 1J y 2J](evidencia/tr01/duelos/selector02.jpg). En Chromium pasaron prueba-viajes (centros, extremos laterales, M, 8, Escape y guardado), prueba-interfaz, prueba-duelos y prueba-shushan. La simulación desde el mar omite los desafíos opcionales y no valida su balance. Quedan teléfono físico, pruebas específicas de minijuegos, poses y objetos reservados. Guion experimental sin publicar.

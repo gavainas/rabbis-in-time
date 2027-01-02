@@ -25,6 +25,8 @@ function box(c,X,Y,k,cart,time){
  if(cart.bump>0){c.save();c.globalAlpha=cart.bump/.3;c.strokeStyle='#ff6a5a';c.lineWidth=5;c.strokeRect(l-4,t-h-4,r-l+8,b-t+h-10);c.restore()}
  return {cx:(l+r)/2,top:t-h}
 }
+// MG-03: un carro suelto en (x,z) del mundo, para el desafío de empujar (desafios.js).
+export function dibujarCarro(c,X,Y,x,z,time){box(c,X,Y,null,{id:'family',axis:'x',len:2,row:(z+1.8)/1.2,show:(x-.95)/1.5,bump:0},time)}
 export function drawCarts(c,k,time,X,Y,txt,near){
  if(!k)return
  // Marcas de ruedas: la franja por la que puede rodar cada carro.

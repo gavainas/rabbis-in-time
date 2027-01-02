@@ -10,13 +10,14 @@ Idea de Gabriel (27/12): objetos que resuelven partes de la pantalla, como en lo
 
 | | Usar | Cambiar |
 |---|---|---|
-| J1 | **B** | **N** |
+| J1 solo | **S** (o B) | **D** (o N) |
+| J1 de a dos | **B** | **N** |
 | J2 | **K** | **L** |
-| Táctil | botón **Objeto** | (no hace falta, ver abajo) |
+| Táctil | botón **Objeto** | botón **Cambiar** (aparece con dos herramientas) |
 
 **B elige sola la herramienta cuando hay algo cerca:** si tenés un gancho al alcance, tira la soga; si los lentes están prendidos y estás junto a algo oculto, lo abre. Si no hay nada cerca, usa la herramienta elegida (la marcada en amarillo debajo del retrato). Por eso en táctil alcanza con un botón.
 
-Las herramientas se consiguen en la partida y se guardan con «Continuar». La barra de ayuda de abajo muestra B y N solo cuando ya tenés alguna.
+Las herramientas se consiguen en la partida y se guardan con «Continuar». La barra de ayuda de abajo muestra las teclas de objeto (S y D jugando solo) solo cuando ya tenés alguna, y los carteles dicen la tecla que corresponde (S solo, B / K de a dos).
 
 ## Las tres herramientas
 
@@ -134,3 +135,7 @@ El sistema no cambia a ningún jefe. Quedan como ideas:
 ## Pausa, reintento y J2 (HERR-05)
 
 En pausa los lentes no se gastan, el humo no lastima y las teclas de herramienta no hacen nada. Al perder y reintentar una zona se conservan las herramientas y los premios cobrados antes; los lentes y el pañuelo arrancan apagados y el premio de esa zona vuelve a estar. Prueba: `node evidencia/2026-12-29/HERR-05/pausa-j2.cjs <página de prueba>`.
+
+## Pantalla táctil (HERR-06)
+
+«Objeto» (B) aparece con la primera herramienta y «Cambiar» (N) con la segunda. Prueba: `node evidencia/2026-12-30/HERR-06/tactil-zonas.cjs <página de prueba>`.

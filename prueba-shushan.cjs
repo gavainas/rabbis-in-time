@@ -98,6 +98,7 @@ const read=file=>fs.readFileSync(file,'utf8')
    let track
    for(let j=0;j<520&&chapter===prev;j++){
     leonFrame(1/60,true)
+    if(desafio?.campana)desafio=null
     if(journey)track=journey.track
    }
    return track
