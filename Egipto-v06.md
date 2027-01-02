@@ -34,6 +34,10 @@ Sirven los de PS4, PS5, Xbox y los genéricos por USB o Bluetooth, sin instalar 
 
 En el selector, ✕ arranca solo y ✕ del segundo joystick arranca de a dos. En la pausa, al perder y en las transiciones, ✕ confirma como Enter. Si te conectás con un joystick, la barra de ayuda muestra los botones.
 
+### Desafíos de la campaña
+
+Siete zonas terminan con un desafío corto, cuando ya no quedan guardias: las vasijas del muelle, el carro del mercado, el anillo en la Puerta del Rey, las luces de La Ventana, la estatua de la Vía Apia, el péndulo del Taller y el piso de Los Recuerdos. Son opcionales: en la pantalla de instrucciones, **golpe** (Z, F o □) lo empieza y **salto** (X, G o ✕) lo saltea sin premio. Abajo prende o apaga el reloj. Fallar nunca hace perder el nivel y el humo no lastima mientras dura. Si lo lográs, suma puntos y llena el poder. Cada desafío se puede practicar suelto desde su enlace (README).
+
 Enter o Esc pausan, y Enter sigue; R vuelve al selector y Enter tras perder reinicia la zona. Para esquivar, pulsá dos veces una dirección horizontal.
 
 - **v0.3** Los guardias se turnan para atacar. Prestá atención al signo de admiración.
